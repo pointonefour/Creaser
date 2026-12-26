@@ -4,6 +4,9 @@ export type BoxStyle =
   | 'magnetic'
   | 'drawer'
   | 'rte'
+  | 'ste'
+  | 'crashlock'
+  | 'rsc'
   | 'reft'
   | 'bag'
   | 'gable';
@@ -39,6 +42,9 @@ export interface BoxParams {
   thumbNotchRadius: number;
   rteBottomSeal?: 'tuck' | 'glued';
   reftLockType?: 'tabs' | 'cherry';
+  crashlockHangTab?: boolean;
+  crashlockHangTabHeight?: number;
+  crashlockHangSlotShape?: 'round' | 'euro';
   gablePeakHeight?: number;
   gableHandleHeight?: number;
   gableHandleHoleWidth?: number;

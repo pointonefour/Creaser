@@ -74,7 +74,7 @@ import {
   recolorSvgDataUrl,
   sanitizeAndNormalizeSvg,
 } from '../engine/imageAdjustments';
-import { computeBagMetrics, computeGableMetrics, formatDim } from '../engine/presets';
+import { computeBagMetrics, computeCrashLockMetrics, computeGableMetrics, formatDim } from '../engine/presets';
 import {
   CURATED_WRAP_FONTS,
   FIGMA_WRAP_TEMPLATES,
@@ -620,7 +620,12 @@ export function WrapDesignView({
 
   // Pick an upright primary panel so spawned graphics default to 0 deg orientation
   const heroPanel: WrapUvPanel =
-    (params.style === 'rte' || params.style === 'bag' || params.style === 'gable'
+    (params.style === 'rte' ||
+    params.style === 'ste' ||
+    params.style === 'crashlock' ||
+    params.style === 'rsc' ||
+    params.style === 'bag' ||
+    params.style === 'gable'
       ? layout.panels.find((p) => p.role === 'front')
       : layout.panels.find((p) => p.role === 'top' && p.uprightRotation === 0) ??
         layout.panels.find((p) => p.role === 'front') ??
@@ -3485,6 +3490,50 @@ export function WrapDesignView({
                         />
                       ))}
                     </>
+                  );
+                })()}
+                {params.style === 'crashlock' && (() => {
+                  const cm = computeCrashLockMetrics(params);
+                  if (!cm.hangTabEnabled) return null;
+                  const backCx = (cm.x4 + cm.x5) / 2;
+                  const cy = cm.hangHoleCy;
+                  if (cm.hangSlotShape === 'round') {
+                    return (
+                      <circle
+                        cx={backCx}
+                        cy={cy}
+                        r={cm.hangHoleR}
+                        fill="#2f2a22"
+                        fillOpacity={0.45}
+                        stroke="#DC2626"
+                        strokeWidth={strokePx * 0.9}
+                      />
+                    );
+                  }
+                  return (
+                    <g>
+                      <rect
+                        x={backCx - cm.hangEuroW / 2}
+                        y={cy - cm.hangEuroBarH / 2}
+                        width={cm.hangEuroW}
+                        height={cm.hangEuroBarH}
+                        rx={cm.hangEuroBarH * 0.45}
+                        ry={cm.hangEuroBarH * 0.45}
+                        fill="#2f2a22"
+                        fillOpacity={0.45}
+                        stroke="#DC2626"
+                        strokeWidth={strokePx * 0.9}
+                      />
+                      <circle
+                        cx={backCx}
+                        cy={cy - cm.hangEuroBarH * 0.42}
+                        r={cm.hangEuroArchR}
+                        fill="#2f2a22"
+                        fillOpacity={0.45}
+                        stroke="#DC2626"
+                        strokeWidth={strokePx * 0.9}
+                      />
+                    </g>
                   );
                 })()}
                 {(() => {

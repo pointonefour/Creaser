@@ -89,6 +89,9 @@ const SHORT_TEMPLATE_NAMES: Record<string, string> = {
   'preset-luxury-bag': 'Paper Bag',
   'preset-mailer-reft': 'Roll-End Mailer',
   'preset-bakery-gable': 'Gable Carry',
+  'preset-shipping-rsc': 'RSC (0201)',
+  'preset-retail-ste': 'Straight Tuck',
+  'preset-retail-crashlock': 'Crash-Lock',
 };
 
 /**

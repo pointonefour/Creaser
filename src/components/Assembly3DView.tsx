@@ -3293,18 +3293,48 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                   : simProgress < 100
                     ? 'Phase 5 · Locking End Triangles Over Handle Horns'
                     : 'Assembled Gable Carry Box'
-          : params.style === 'rte'
-          ? simProgress < 42
-            ? 'Phase 1 · Folding Tube & Side Glue Flap'
-            : simProgress < 58
-              ? 'Phase 2 · Tucking Dust Flaps'
-              : simProgress < 74
-                ? 'Phase 3 · Seating Compartment & Bottom Closure'
+          : params.style === 'rsc'
+            ? simProgress < 46
+              ? 'Phase 1 · Folding Tube & Glue Joint'
+              : simProgress < 72
+                ? 'Phase 2 · Folding Bottom Slotted Flaps'
                 : simProgress < 100
-                  ? 'Phase 4 · Closing Top Tuck Lid'
-                  : params.rteBottomSeal === 'glued'
-                    ? 'Assembled Glued-Bottom Carton'
-                    : 'Assembled RTE Carton'
+                  ? 'Phase 3 · Closing Top Slotted Flaps'
+                  : 'Assembled RSC Carton (0201)'
+            : params.style === 'ste'
+              ? simProgress < 42
+                ? 'Phase 1 · Folding Tube & Side Glue Flap'
+                : simProgress < 58
+                  ? 'Phase 2 · Tucking Dust Flaps'
+                  : simProgress < 74
+                    ? 'Phase 3 · Closing Bottom Straight Tuck'
+                    : simProgress < 100
+                      ? 'Phase 4 · Closing Top Straight Tuck'
+                      : 'Assembled STE Carton'
+              : params.style === 'crashlock'
+                ? simProgress < 42
+                  ? 'Phase 1 · Folding Tube & Pre-Glued Side Seam'
+                  : simProgress < 60
+                    ? 'Phase 2 · Snapping Auto-Lock Bottom'
+                    : simProgress < 76
+                      ? 'Phase 3 · Tucking Top Dust Flaps'
+                      : simProgress < 100
+                        ? 'Phase 4 · Closing Top Tuck Cover'
+                        : params.crashlockHangTab !== false
+                          ? 'Assembled Crash-Lock Carton (Hang Slot)'
+                          : 'Assembled Crash-Lock Carton'
+                : params.style === 'rte'
+                  ? simProgress < 42
+                    ? 'Phase 1 · Folding Tube & Side Glue Flap'
+                    : simProgress < 58
+                      ? 'Phase 2 · Tucking Dust Flaps'
+                      : simProgress < 74
+                        ? 'Phase 3 · Seating Compartment & Bottom Closure'
+                        : simProgress < 100
+                          ? 'Phase 4 · Closing Top Tuck Lid'
+                          : params.rteBottomSeal === 'glued'
+                            ? 'Assembled Glued-Bottom Carton'
+                            : 'Assembled RTE Carton'
             : params.style === 'drawer'
               ? simProgress < 48
                 ? 'Phase 1 · Folding Drawer & Rigid Sleeve'
@@ -3358,7 +3388,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
 
         {/* Quiet top-right controls (open/peek lid + expand to full 3D workbench) */}
         <div className="absolute top-3 right-3 flex items-center gap-1.5 z-10">
-          {!['rte', 'reft', 'gable', 'bag'].includes(params.style) && (
+          {!['rte', 'ste', 'crashlock', 'rsc', 'reft', 'gable', 'bag'].includes(params.style) && (
             <button
               type="button"
               onClick={() => setHideLidForPeek((v) => !v)}
@@ -3676,7 +3706,13 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
               </span>
               <span className="text-[#6b6152] dark:text-[#d8d4cc]">Score Method</span>
               <span className="text-[#252019] dark:text-white font-semibold text-right">
-                {params.style === 'rte' || params.style === 'bag' || params.style === 'reft' || params.style === 'gable'
+                {params.style === 'rte' ||
+                params.style === 'ste' ||
+                params.style === 'crashlock' ||
+                params.style === 'rsc' ||
+                params.style === 'bag' ||
+                params.style === 'reft' ||
+                params.style === 'gable'
                   ? 'Steel-Rule Die'
                   : isVGroove
                     ? `${params.vGrooveAngle}° V-Groove`
@@ -3685,7 +3721,11 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
               <span className="text-[#6b6152] dark:text-[#d8d4cc]">
                 {params.style === 'bag'
                   ? 'Gusset Fold'
-                  : params.style === 'rte' || params.style === 'gable'
+                  : params.style === 'rte' ||
+                      params.style === 'ste' ||
+                      params.style === 'crashlock' ||
+                      params.style === 'rsc' ||
+                      params.style === 'gable'
                     ? 'Body Fold'
                     : params.style === 'reft'
                       ? 'Side Roll Fold'
@@ -3695,11 +3735,16 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                 {((wallFoldRad * 180) / Math.PI).toFixed(1)}°
               </span>
               <span className="text-[#6b6152] dark:text-[#d8d4cc]">
-                {params.style === 'rte' || params.style === 'reft'
+                {params.style === 'rte' ||
+                params.style === 'ste' ||
+                params.style === 'crashlock' ||
+                params.style === 'reft'
                   ? 'Dust Flap'
-                  : params.style === 'gable'
-                    ? 'Roof Slope'
-                    : 'Glue Flap'}
+                  : params.style === 'rsc'
+                    ? 'Major Flap'
+                    : params.style === 'gable'
+                      ? 'Roof Slope'
+                      : 'Glue Flap'}
               </span>
               <span className="text-[#8a6116] dark:text-[#e6b86a] font-semibold text-right">
                 {((flapFoldRad * 180) / Math.PI).toFixed(1)}°
@@ -3946,16 +3991,37 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                     { label: '78% Roof & Horns', val: 78 },
                     { label: '100% Locked', val: 100 },
                   ]
-                : params.style === 'rte'
-                ? [
-                    { label: '0% Flat', val: 0 },
-                    { label: '42% Tube', val: 42 },
-                    {
-                      label: params.rteBottomSeal === 'glued' ? '76% Sealed' : '76% Closed',
-                      val: 76,
-                    },
-                    { label: '100% Done', val: 100 },
-                  ]
+                : params.style === 'rsc'
+                  ? [
+                      { label: '0% Flat', val: 0 },
+                      { label: '46% Tube', val: 46 },
+                      { label: '72% Base Closed', val: 72 },
+                      { label: '100% Sealed', val: 100 },
+                    ]
+                  : params.style === 'ste'
+                    ? [
+                        { label: '0% Flat', val: 0 },
+                        { label: '42% Tube', val: 42 },
+                        { label: '76% Closed', val: 76 },
+                        { label: '100% Done', val: 100 },
+                      ]
+                    : params.style === 'crashlock'
+                      ? [
+                          { label: '0% Flat', val: 0 },
+                          { label: '42% Tube', val: 42 },
+                          { label: '60% Base Lock', val: 60 },
+                          { label: '100% Ready', val: 100 },
+                        ]
+                      : params.style === 'rte'
+                        ? [
+                            { label: '0% Flat', val: 0 },
+                            { label: '42% Tube', val: 42 },
+                            {
+                              label: params.rteBottomSeal === 'glued' ? '76% Sealed' : '76% Closed',
+                              val: 76,
+                            },
+                            { label: '100% Done', val: 100 },
+                          ]
                 : params.style === 'drawer'
                     ? (params.drawerCount ?? 1) > 1
                       ? [

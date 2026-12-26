@@ -12,6 +12,9 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
   thumbNotchRadius: 10,
   rteBottomSeal: 'tuck',
   reftLockType: 'tabs',
+  crashlockHangTab: true,
+  crashlockHangTabHeight: 28,
+  crashlockHangSlotShape: 'round',
   drawerCount: 1,
   drawerLayout: 'vertical',
   bagHandleDrop: 22,
@@ -239,6 +242,86 @@ export const BUILTIN_PRESETS: SavedPreset[] = [
       materialLabel: '350gsm FBB Folding Carton (0.45mm) + Clear PET Window',
     },
   },
+  {
+    id: 'preset-shipping-rsc',
+    name: 'RSC Shipping Carton (FEFCO 0201)',
+    description: '300 × 200 × 180 mm · 3.0mm B-Flute Corrugated · Regular Slotted',
+    createdAt: '2026-01-15',
+    params: {
+      ...DEFAULT_BOX_PARAMS,
+      style: 'rsc',
+      length: 300,
+      width: 200,
+      height: 180,
+      boardThickness: 3.0,
+      creaseMethod: 'double-crease',
+      glueFlapLength: 32,
+      includeGlueFlaps: true,
+      wrapThickness: 0,
+      wrapTurnIn: 0,
+      fitClearance: 0.5,
+      bleed: 3.0,
+      includeWrap: false,
+      partName: 'RSC Shipping Carton (FEFCO 0201)',
+      partNumber: 'FC-RSC-0201',
+      materialLabel: '3.0mm B-Flute Corrugated Board · Direct Print',
+    },
+  },
+  {
+    id: 'preset-retail-ste',
+    name: 'Straight Tuck End Carton (STE)',
+    description: '85 × 50 × 135 mm · 0.45mm FBB Carton · Same-Side Tuck Flaps',
+    createdAt: '2026-01-15',
+    params: {
+      ...DEFAULT_BOX_PARAMS,
+      style: 'ste',
+      length: 85,
+      width: 50,
+      height: 135,
+      thumbNotchRadius: 8,
+      boardThickness: 0.45,
+      creaseMethod: 'double-crease',
+      glueFlapLength: 14,
+      includeGlueFlaps: true,
+      wrapThickness: 0,
+      wrapTurnIn: 0,
+      fitClearance: 0.3,
+      bleed: 3.0,
+      includeWrap: false,
+      partName: 'Straight Tuck End Carton (STE)',
+      partNumber: 'FC-STE-502',
+      materialLabel: '350gsm FBB Folding Carton (0.45mm) · Direct Print',
+    },
+  },
+  {
+    id: 'preset-retail-crashlock',
+    name: 'Crash-Lock Bottom Retail Carton',
+    description: '95 × 55 × 130 mm · 0.45mm FBB · Auto-Lock Base & Hang Slot',
+    createdAt: '2026-01-15',
+    params: {
+      ...DEFAULT_BOX_PARAMS,
+      style: 'crashlock',
+      length: 95,
+      width: 55,
+      height: 130,
+      thumbNotchRadius: 8,
+      crashlockHangTab: true,
+      crashlockHangTabHeight: 28,
+      crashlockHangSlotShape: 'round',
+      boardThickness: 0.45,
+      creaseMethod: 'double-crease',
+      glueFlapLength: 15,
+      includeGlueFlaps: true,
+      wrapThickness: 0,
+      wrapTurnIn: 0,
+      fitClearance: 0.3,
+      bleed: 3.0,
+      includeWrap: false,
+      partName: 'Crash-Lock Bottom Retail Carton',
+      partNumber: 'FC-CLB-503',
+      materialLabel: '350gsm FBB Folding Carton (0.45mm) · Auto-Lock Base',
+    },
+  },
 ];
 
 export const BOARD_GRADES = [
@@ -406,6 +489,398 @@ export function computeRteMetrics(params: BoxParams): RteMetrics {
     yBotCover,
     yBotGlue,
     yBotTip,
+  };
+}
+
+export interface RscMetrics {
+  innerL: number;
+  innerW: number;
+  innerH: number;
+  T: number;
+  pMain: number;
+  pSide: number;
+  bodyH: number;
+  flapH: number;
+  slotW: number;
+  glueLap: number;
+  glueTaper: number;
+  totalW: number;
+  totalH: number;
+  x0: number;
+  x1: number;
+  x2: number;
+  x3: number;
+  x4: number;
+  x5: number;
+  yTopEdge: number;
+  y0: number;
+  y1: number;
+  yBotEdge: number;
+}
+
+/**
+ * Shared Regular Slotted Carton (RSC / FEFCO 0201) geometry metrics centered at (0, 0),
+ * synchronized across 2D CAD dieline, UV artwork studio, and 3D folding simulation.
+ */
+export function computeRscMetrics(params: BoxParams): RscMetrics {
+  const innerL = params.length;
+  const innerW = params.width;
+  const innerH = params.height;
+  const T = Math.max(0.4, params.boardThickness);
+
+  const pMain = innerL + T;
+  const pSide = innerW + T;
+  const bodyH = innerH + T;
+  const flapH = pSide / 2;
+  const slotW = Math.max(2.0, Math.min(8.0, T * 1.4));
+
+  const hasGlueFlaps = params.includeGlueFlaps !== false;
+  const glueLap = hasGlueFlaps
+    ? Math.max(18, Math.min(Math.max(params.glueFlapLength || 32, 28), innerW * 0.65, 50))
+    : 0;
+  const glueTaper = hasGlueFlaps ? Math.min(6, glueLap * 0.22) : 0;
+
+  const totalW = glueLap + pSide + pMain + pSide + pMain;
+  const x0 = -totalW / 2;
+  const x1 = x0 + glueLap;
+  const x2 = x1 + pSide;
+  const x3 = x2 + pMain;
+  const x4 = x3 + pSide;
+  const x5 = x4 + pMain;
+
+  const totalH = bodyH + 2 * flapH;
+  const yTopEdge = -totalH / 2;
+  const y0 = yTopEdge + flapH;
+  const y1 = y0 + bodyH;
+  const yBotEdge = y1 + flapH;
+
+  return {
+    innerL,
+    innerW,
+    innerH,
+    T,
+    pMain,
+    pSide,
+    bodyH,
+    flapH,
+    slotW,
+    glueLap,
+    glueTaper,
+    totalW,
+    totalH,
+    x0,
+    x1,
+    x2,
+    x3,
+    x4,
+    x5,
+    yTopEdge,
+    y0,
+    y1,
+    yBotEdge,
+  };
+}
+
+export interface SteMetrics {
+  innerL: number;
+  innerW: number;
+  innerH: number;
+  T: number;
+  pMain: number;
+  pSide: number;
+  bodyH: number;
+  glueLap: number;
+  glueTaper: number;
+  dustH: number;
+  dustRelief: number;
+  dustTaper: number;
+  tuckCoverH: number;
+  tongueH: number;
+  tongueInset: number;
+  lockLen: number;
+  notchR: number;
+  totalW: number;
+  totalH: number;
+  x0: number;
+  x1: number;
+  x2: number;
+  x3: number;
+  x4: number;
+  x5: number;
+  y0: number;
+  y1: number;
+  yTopDust: number;
+  yTopCover: number;
+  yTopTip: number;
+  yBotDust: number;
+  yBotCover: number;
+  yBotTip: number;
+}
+
+/**
+ * Shared Straight Tuck End (STE) carton geometry metrics centered at (0, 0).
+ * Unlike RTE, both top and bottom tuck covers hinge from the same Back panel (x4..x5),
+ * leaving the Front display panel (x2..x3) clean at both ends.
+ */
+export function computeSteMetrics(params: BoxParams): SteMetrics {
+  const innerL = params.length;
+  const innerW = params.width;
+  const innerH = params.height;
+  const T = Math.max(0.2, params.boardThickness);
+
+  const pMain = innerL + T;
+  const pSide = innerW + T;
+  const bodyH = innerH + 2 * T;
+
+  const hasGlueFlaps = params.includeGlueFlaps !== false;
+  const glueLap = hasGlueFlaps ? Math.max(8, Math.min(params.glueFlapLength, innerW * 0.85)) : 0;
+  const glueTaper = hasGlueFlaps ? Math.min(4, glueLap * 0.3) : 0;
+  const dustH = Math.max(10, Math.min(innerW * 0.58, 45));
+  const dustRelief = Math.max(1.2, T * 2.5);
+  const dustTaper = Math.min(6, dustH * 0.25);
+  const tuckCoverH = innerW + T;
+  const tongueH = Math.max(10, Math.min(22, innerW * 0.38, innerH * 0.35));
+  const tongueInset = Math.max(1.0, T * 2.5);
+  const lockLen = Math.min(6, pMain * 0.08);
+  const notchR =
+    params.thumbNotchRadius > 1
+      ? Math.min(params.thumbNotchRadius, pMain * 0.16, bodyH * 0.18)
+      : 0;
+
+  const totalW = glueLap + pSide + pMain + pSide + pMain;
+  const x0 = -totalW / 2;
+  const x1 = x0 + glueLap;
+  const x2 = x1 + pSide;
+  const x3 = x2 + pMain;
+  const x4 = x3 + pSide;
+  const x5 = x4 + pMain;
+
+  const totalH = bodyH + 2 * (tuckCoverH + tongueH);
+  const yTopTip = -totalH / 2;
+  const yTopCover = yTopTip + tongueH;
+  const y0 = yTopCover + tuckCoverH;
+  const yTopDust = y0 - dustH;
+  const y1 = y0 + bodyH;
+  const yBotDust = y1 + dustH;
+  const yBotCover = y1 + tuckCoverH;
+  const yBotTip = yBotCover + tongueH;
+
+  return {
+    innerL,
+    innerW,
+    innerH,
+    T,
+    pMain,
+    pSide,
+    bodyH,
+    glueLap,
+    glueTaper,
+    dustH,
+    dustRelief,
+    dustTaper,
+    tuckCoverH,
+    tongueH,
+    tongueInset,
+    lockLen,
+    notchR,
+    totalW,
+    totalH,
+    x0,
+    x1,
+    x2,
+    x3,
+    x4,
+    x5,
+    y0,
+    y1,
+    yTopDust,
+    yTopCover,
+    yTopTip,
+    yBotDust,
+    yBotCover,
+    yBotTip,
+  };
+}
+
+export interface CrashLockMetrics {
+  innerL: number;
+  innerW: number;
+  innerH: number;
+  T: number;
+  pMain: number;
+  pSide: number;
+  bodyH: number;
+  glueLap: number;
+  glueTaper: number;
+  dustH: number;
+  dustRelief: number;
+  dustTaper: number;
+  tuckCoverH: number;
+  tongueH: number;
+  tongueInset: number;
+  lockLen: number;
+  notchR: number;
+  hangTabEnabled: boolean;
+  hangTabH: number;
+  hangTabCornerR: number;
+  hangSlotShape: 'round' | 'euro';
+  hangHoleR: number;
+  hangHoleCy: number; // sheet-centered Y of the hanging hole/slot center
+  hangEuroW: number;
+  hangEuroBarH: number;
+  hangEuroArchR: number;
+  botMainH: number;
+  botSideH: number;
+  botHookInset: number;
+  botNotchDepth: number;
+  botNotchSpan: number;
+  botSideChamfer: number;
+  totalW: number;
+  totalH: number;
+  x0: number;
+  x1: number;
+  x2: number;
+  x3: number;
+  x4: number;
+  x5: number;
+  y0: number;
+  y1: number;
+  yTopDust: number;
+  yTopCover: number;
+  yTopTip: number;
+  yHangTop: number;
+  yBotSide: number;
+  yBotMain: number;
+}
+
+/**
+ * Shared Crash-Lock / Auto-Lock Bottom carton geometry metrics centered at (0, 0).
+ * Top uses tuck closure (with optional retail peg hanging slot flap on the Back panel).
+ * Bottom uses interlocked pre-glued auto-lock flaps with 45° diagonal fold creases.
+ */
+export function computeCrashLockMetrics(params: BoxParams): CrashLockMetrics {
+  const innerL = params.length;
+  const innerW = params.width;
+  const innerH = params.height;
+  const T = Math.max(0.2, params.boardThickness);
+
+  const pMain = innerL + T;
+  const pSide = innerW + T;
+  const bodyH = innerH + 2 * T;
+
+  const hasGlueFlaps = params.includeGlueFlaps !== false;
+  const glueLap = hasGlueFlaps ? Math.max(8, Math.min(params.glueFlapLength, innerW * 0.85)) : 0;
+  const glueTaper = hasGlueFlaps ? Math.min(4, glueLap * 0.3) : 0;
+
+  const dustH = Math.max(10, Math.min(innerW * 0.58, 45));
+  const dustRelief = Math.max(1.2, T * 2.5);
+  const dustTaper = Math.min(6, dustH * 0.25);
+  const tuckCoverH = innerW + T;
+  const tongueH = Math.max(10, Math.min(22, innerW * 0.38, innerH * 0.35));
+  const tongueInset = Math.max(1.0, T * 2.5);
+  const lockLen = Math.min(6, pMain * 0.08);
+  const notchR =
+    params.thumbNotchRadius > 1
+      ? Math.min(params.thumbNotchRadius, pMain * 0.16, bodyH * 0.18)
+      : 0;
+
+  const hangTabEnabled = params.crashlockHangTab !== false;
+  const hangTabH = hangTabEnabled
+    ? Math.max(16, Math.min(params.crashlockHangTabHeight ?? 28, 65))
+    : 0;
+  const hangTabCornerR = hangTabEnabled ? Math.min(8, hangTabH * 0.28, pMain * 0.12) : 0;
+  const hangSlotShape: 'round' | 'euro' =
+    params.crashlockHangSlotShape === 'euro' ? 'euro' : 'round';
+  const hangHoleR = hangTabEnabled
+    ? Math.max(3.5, Math.min(6.5, hangTabH * 0.2, pMain * 0.075))
+    : 0;
+  const hangEuroW = hangTabEnabled
+    ? Math.max(18, Math.min(34, pMain * 0.36))
+    : 0;
+  const hangEuroBarH = hangTabEnabled ? Math.max(5.5, Math.min(8, hangTabH * 0.24)) : 0;
+  const hangEuroArchR = hangTabEnabled ? Math.max(4.0, Math.min(6.0, hangTabH * 0.18)) : 0;
+
+  // Crash-lock bottom flaps: major panels overlap past center with diagonal glue triangle & hook notch
+  const botMainH = Math.max(18, Math.min(pSide * 0.88, Math.max(pSide * 0.62, 22)));
+  const botSideH = Math.max(14, Math.min(pSide * 0.56, pMain * 0.45));
+  const botHookInset = Math.min(pMain * 0.16, Math.max(6, botMainH * 0.22));
+  const botNotchDepth = Math.min(12, Math.max(4, botMainH * 0.2));
+  const botNotchSpan = Math.min(pMain * 0.28, Math.max(14, botNotchDepth * 2.2));
+  const botSideChamfer = Math.min(pSide * 0.5, botSideH * 0.85);
+
+  const totalW = glueLap + pSide + pMain + pSide + pMain;
+  const x0 = -totalW / 2;
+  const x1 = x0 + glueLap;
+  const x2 = x1 + pSide;
+  const x3 = x2 + pMain;
+  const x4 = x3 + pSide;
+  const x5 = x4 + pMain;
+
+  const topExtent = Math.max(tuckCoverH + tongueH, hangTabH);
+  const rawTop = -bodyH / 2 - topExtent;
+  const rawBot = bodyH / 2 + botMainH;
+  const sheetMidY = (rawTop + rawBot) / 2;
+
+  const y0 = -bodyH / 2 - sheetMidY;
+  const y1 = bodyH / 2 - sheetMidY;
+  const yTopDust = y0 - dustH;
+  const yTopCover = y0 - tuckCoverH;
+  const yTopTip = yTopCover - tongueH;
+  const yHangTop = y0 - hangTabH;
+  const hangHoleCy = hangTabEnabled ? y0 - hangTabH * 0.56 : y0;
+  const yBotSide = y1 + botSideH;
+  const yBotMain = y1 + botMainH;
+  const totalH = yBotMain - Math.min(yTopTip, yHangTop);
+
+  return {
+    innerL,
+    innerW,
+    innerH,
+    T,
+    pMain,
+    pSide,
+    bodyH,
+    glueLap,
+    glueTaper,
+    dustH,
+    dustRelief,
+    dustTaper,
+    tuckCoverH,
+    tongueH,
+    tongueInset,
+    lockLen,
+    notchR,
+    hangTabEnabled,
+    hangTabH,
+    hangTabCornerR,
+    hangSlotShape,
+    hangHoleR,
+    hangHoleCy,
+    hangEuroW,
+    hangEuroBarH,
+    hangEuroArchR,
+    botMainH,
+    botSideH,
+    botHookInset,
+    botNotchDepth,
+    botNotchSpan,
+    botSideChamfer,
+    totalW,
+    totalH,
+    x0,
+    x1,
+    x2,
+    x3,
+    x4,
+    x5,
+    y0,
+    y1,
+    yTopDust,
+    yTopCover,
+    yTopTip,
+    yHangTop,
+    yBotSide,
+    yBotMain,
   };
 }
 
@@ -1150,7 +1625,14 @@ export interface ComputedWindowCutout {
 }
 
 export function getDefaultWindowPanel(style: BoxParams['style']): 'top' | 'front' {
-  return style === 'rte' || style === 'bag' || style === 'gable' ? 'front' : 'top';
+  return style === 'rte' ||
+    style === 'ste' ||
+    style === 'crashlock' ||
+    style === 'rsc' ||
+    style === 'bag' ||
+    style === 'gable'
+    ? 'front'
+    : 'top';
 }
 
 export function getEffectiveWindowPanelSize(params: BoxParams): {
@@ -1174,6 +1656,24 @@ export function getEffectiveWindowPanelSize(params: BoxParams): {
     const m = computeRteMetrics(params);
     return panel === 'top'
       ? { panel, panelW: m.pMain, panelH: m.tuckCoverH }
+      : { panel, panelW: m.pMain, panelH: m.bodyH };
+  }
+  if (params.style === 'ste') {
+    const m = computeSteMetrics(params);
+    return panel === 'top'
+      ? { panel, panelW: m.pMain, panelH: m.tuckCoverH }
+      : { panel, panelW: m.pMain, panelH: m.bodyH };
+  }
+  if (params.style === 'crashlock') {
+    const m = computeCrashLockMetrics(params);
+    return panel === 'top'
+      ? { panel, panelW: m.pMain, panelH: m.tuckCoverH }
+      : { panel, panelW: m.pMain, panelH: m.bodyH };
+  }
+  if (params.style === 'rsc') {
+    const m = computeRscMetrics(params);
+    return panel === 'top'
+      ? { panel, panelW: m.pMain, panelH: m.flapH }
       : { panel, panelW: m.pMain, panelH: m.bodyH };
   }
   if (params.style === 'bag') {

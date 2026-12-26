@@ -87,6 +87,9 @@ export function validateDieline(
   const issues: DielineIssue[] = [];
   const isSheetStock =
     params.style === 'rte' ||
+    params.style === 'ste' ||
+    params.style === 'crashlock' ||
+    params.style === 'rsc' ||
     params.style === 'reft' ||
     params.style === 'bag' ||
     params.style === 'gable';
@@ -162,6 +165,23 @@ export function validateDieline(
       fixLabel: 'Switch to double-crease',
       fixPatch: { creaseMethod: 'double-crease' },
     });
+  }
+
+  // 3b. Crash-lock hang tab height margin check
+  if (params.style === 'crashlock' && params.crashlockHangTab !== false) {
+    const tabH = params.crashlockHangTabHeight ?? 28;
+    if (tabH < 20) {
+      issues.push({
+        id: 'crashlock-hang-tab-short',
+        severity: 'warning',
+        title: 'Hanging slot flap may tear on display peg',
+        detail: `${formatDim(tabH, u, 1)} ${u} hanging header leaves thin top margin above the peg cutout. Recommend at least 22 mm.`,
+        anchorX: cx + b.width * 0.3,
+        anchorY: b.minY + b.height * 0.08,
+        fixLabel: 'Increase to 28 mm',
+        fixPatch: { crashlockHangTabHeight: 28 },
+      });
+    }
   }
 
   // 4. Lid depth exceeds base height on telescoping box

@@ -1,11 +1,14 @@
 import { BoxParams, WrapTargetId } from '../types/dieline';
 import {
   computeBagMetrics,
+  computeCrashLockMetrics,
   computeDrawerMetrics,
   computeGableMetrics,
   computePanelWindowCutout,
   computeReftMetrics,
+  computeRscMetrics,
   computeRteMetrics,
+  computeSteMetrics,
   getDefaultWindowPanel,
 } from './presets';
 
@@ -1122,6 +1125,915 @@ export function buildBox3DScene(
       slabs: allSlabs,
       hinges: allHinges,
       sceneScaleRef: Math.max(m.totalW * 0.85, m.bodyH + m.tuckCoverH * 1.4, 220),
+      wallFoldRad: easeInOut(simProgress / 42) * (Math.PI / 2),
+      flapFoldRad: topDustRad,
+      cavityRootTransform: matTranslate(compPos.x, compPos.y, compPos.z),
+      compartmentSeatProgress: compPos.pDown,
+    };
+  }
+
+  if (params.style === 'rsc') {
+    const m = computeRscMetrics(params);
+    const pLeft = easeInOut(simProgress / 18);
+    const pSideGlue = easeInOut((simProgress - 16) / 14);
+    const pRight = easeInOut((simProgress - 22) / 14);
+    const pBack = easeInOut((simProgress - 32) / 14);
+
+    const pBotMinor = easeInOut((simProgress - 46) / 12);
+    const pBotMajor = easeInOut((simProgress - 58) / 14);
+    const pTopMinor = easeInOut((simProgress - 72) / 12);
+    const pTopMajor = easeInOut((simProgress - 84) / 16);
+    const pStand = easeInOut((simProgress - 64) / 22);
+
+    const leftRad = pLeft * (Math.PI / 2);
+    const sideGlueRad = pSideGlue * (Math.PI / 2);
+    const rightRad = pRight * (Math.PI / 2);
+    const backRad = pBack * (Math.PI / 2);
+    const botMinorRad = pBotMinor * (Math.PI / 2);
+    const botMajorRad = pBotMajor * (Math.PI / 2);
+    const topMinorRad = pTopMinor * (Math.PI / 2);
+    const topMajorRad = pTopMajor * (Math.PI / 2);
+    const standRad = pStand * (Math.PI / 2);
+
+    const bodyZ0 = -m.bodyH / 2;
+    const bodyZ1 = m.bodyH / 2;
+    const hs = m.slotW / 2;
+    const cartonCol = '#D6B892';
+    const cartonEdge = '#7C5A34';
+    const minorCol = '#C8A579';
+    const rootTransform = matRotX(standRad);
+
+    const toUv = (xMm: number, yMm: number): [number, number] => [
+      (xMm + m.totalW / 2) / m.totalW,
+      (yMm + m.totalH / 2) / m.totalH,
+    ];
+    const makeUv = (u0: number, u1: number, v0: number, v1: number): Partial<Record<1, FaceUvSpec>> => ({
+      1: {
+        target: 'carton',
+        corners: [toUv(u0, v0), toUv(u0, v1), toUv(u1, v1), toUv(u1, v0)],
+      },
+    });
+
+    // Front Panel
+    const frontSlab: SlabSpec = {
+      x0: -m.pMain / 2,
+      x1: m.pMain / 2,
+      y0: -T,
+      y1: 0,
+      z0: bodyZ0,
+      z1: bodyZ1,
+      m: rootTransform,
+      color: cartonCol,
+      edgeColor: cartonEdge,
+      partGroup: 'base',
+      objectName: 'RSC_0201_Body',
+      uvFaces: makeUv(m.x2, m.x3, m.y0, m.y1),
+    };
+    if (params.windowEnabled && (params.windowPanel ?? getDefaultWindowPanel(params.style)) === 'front') {
+      attachWindowCutoutToSlab(frontSlab, params, m.pMain, m.bodyH, { cx: 0, cz: 0 });
+    }
+    allSlabs.push(frontSlab);
+
+    // Left Side Panel
+    const leftMat = matMul(rootTransform, matMul(matTranslate(-m.pMain / 2, 0, 0), matRotZ(leftRad)));
+    allSlabs.push({
+      x0: -m.pSide,
+      x1: 0,
+      y0: -T,
+      y1: 0,
+      z0: bodyZ0,
+      z1: bodyZ1,
+      m: leftMat,
+      color: cartonCol,
+      edgeColor: cartonEdge,
+      partGroup: 'base',
+      objectName: 'RSC_0201_Body',
+      uvFaces: makeUv(m.x1, m.x2, m.y0, m.y1),
+    });
+
+    // Glue Joint Flap
+    if (m.glueLap > 0) {
+      const glueMat = matMul(
+        leftMat,
+        matMul(matTranslate(-m.pSide + T * pSideGlue, -T * pSideGlue, 0), matRotZ(sideGlueRad))
+      );
+      allSlabs.push({
+        x0: -m.glueLap,
+        x1: 0,
+        y0: -T,
+        y1: 0,
+        z0: bodyZ0 + m.glueTaper,
+        z1: bodyZ1 - m.glueTaper,
+        m: glueMat,
+        color: flapCol,
+        edgeColor: '#92400E',
+        partGroup: 'flap',
+        objectName: 'RSC_0201_GlueJoint',
+      });
+    }
+
+    // Right Side Panel
+    const rightMat = matMul(rootTransform, matMul(matTranslate(m.pMain / 2, 0, 0), matRotZ(-rightRad)));
+    allSlabs.push({
+      x0: 0,
+      x1: m.pSide,
+      y0: -T,
+      y1: 0,
+      z0: bodyZ0,
+      z1: bodyZ1,
+      m: rightMat,
+      color: cartonCol,
+      edgeColor: cartonEdge,
+      partGroup: 'base',
+      objectName: 'RSC_0201_Body',
+      uvFaces: makeUv(m.x3, m.x4, m.y0, m.y1),
+    });
+
+    // Back Panel
+    const backMat = matMul(rightMat, matMul(matTranslate(m.pSide, 0, 0), matRotZ(-backRad)));
+    allSlabs.push({
+      x0: 0,
+      x1: m.pMain,
+      y0: -T,
+      y1: 0,
+      z0: bodyZ0,
+      z1: bodyZ1,
+      m: backMat,
+      color: cartonCol,
+      edgeColor: cartonEdge,
+      partGroup: 'base',
+      objectName: 'RSC_0201_Body',
+      uvFaces: makeUv(m.x4, m.x5, m.y0, m.y1),
+    });
+
+    // Minor inner flaps (Left & Right, Top & Bottom)
+    const minorOffset = T * 0.6;
+    allSlabs.push(
+      {
+        x0: -m.pSide,
+        x1: -hs,
+        y0: -T,
+        y1: 0,
+        z0: -m.flapH,
+        z1: 0,
+        m: matMul(leftMat, matMul(matTranslate(0, -minorOffset * pTopMinor, bodyZ0 + minorOffset * pTopMinor), matRotX(-topMinorRad))),
+        color: minorCol,
+        edgeColor: cartonEdge,
+        partGroup: 'flap',
+        objectName: 'RSC_0201_MinorFlaps',
+        uvFaces: makeUv(m.x1, m.x2 - hs, m.yTopEdge, m.y0),
+      },
+      {
+        x0: -m.pSide,
+        x1: -hs,
+        y0: -T,
+        y1: 0,
+        z0: 0,
+        z1: m.flapH,
+        m: matMul(leftMat, matMul(matTranslate(0, -minorOffset * pBotMinor, bodyZ1 - minorOffset * pBotMinor), matRotX(botMinorRad))),
+        color: minorCol,
+        edgeColor: cartonEdge,
+        partGroup: 'flap',
+        objectName: 'RSC_0201_MinorFlaps',
+        uvFaces: makeUv(m.x1, m.x2 - hs, m.y1, m.yBotEdge),
+      },
+      {
+        x0: hs,
+        x1: m.pSide - hs,
+        y0: -T,
+        y1: 0,
+        z0: -m.flapH,
+        z1: 0,
+        m: matMul(rightMat, matMul(matTranslate(0, -minorOffset * pTopMinor, bodyZ0 + minorOffset * pTopMinor), matRotX(-topMinorRad))),
+        color: minorCol,
+        edgeColor: cartonEdge,
+        partGroup: 'flap',
+        objectName: 'RSC_0201_MinorFlaps',
+        uvFaces: makeUv(m.x3 + hs, m.x4 - hs, m.yTopEdge, m.y0),
+      },
+      {
+        x0: hs,
+        x1: m.pSide - hs,
+        y0: -T,
+        y1: 0,
+        z0: 0,
+        z1: m.flapH,
+        m: matMul(rightMat, matMul(matTranslate(0, -minorOffset * pBotMinor, bodyZ1 - minorOffset * pBotMinor), matRotX(botMinorRad))),
+        color: minorCol,
+        edgeColor: cartonEdge,
+        partGroup: 'flap',
+        objectName: 'RSC_0201_MinorFlaps',
+        uvFaces: makeUv(m.x3 + hs, m.x4 - hs, m.y1, m.yBotEdge),
+      }
+    );
+
+    // Major outer flaps (Front & Back, Top & Bottom) — fold outside minor flaps and meet at center seam
+    const frontTopFlapSlab: SlabSpec = {
+      x0: -m.pMain / 2 + hs,
+      x1: m.pMain / 2 - hs,
+      y0: -T,
+      y1: 0,
+      z0: -m.flapH,
+      z1: 0,
+      m: matMul(rootTransform, matMul(matTranslate(0, 0, bodyZ0), matRotX(-topMajorRad))),
+      color: cartonCol,
+      edgeColor: cartonEdge,
+      partGroup: 'lid',
+      objectName: 'RSC_0201_MajorFlaps',
+      uvFaces: makeUv(m.x2 + hs, m.x3 - hs, m.yTopEdge, m.y0),
+    };
+    if (params.windowEnabled && (params.windowPanel ?? getDefaultWindowPanel(params.style)) === 'top') {
+      attachWindowCutoutToSlab(frontTopFlapSlab, params, m.pMain - m.slotW, m.flapH, {
+        cx: 0,
+        cz: -m.flapH / 2,
+      });
+    }
+    allSlabs.push(frontTopFlapSlab);
+    allSlabs.push(
+      {
+        x0: -m.pMain / 2 + hs,
+        x1: m.pMain / 2 - hs,
+        y0: -T,
+        y1: 0,
+        z0: 0,
+        z1: m.flapH,
+        m: matMul(rootTransform, matMul(matTranslate(0, 0, bodyZ1), matRotX(botMajorRad))),
+        color: cartonCol,
+        edgeColor: cartonEdge,
+        partGroup: 'lid',
+        objectName: 'RSC_0201_MajorFlaps',
+        uvFaces: makeUv(m.x2 + hs, m.x3 - hs, m.y1, m.yBotEdge),
+      },
+      {
+        x0: hs,
+        x1: m.pMain,
+        y0: -T,
+        y1: 0,
+        z0: -m.flapH,
+        z1: 0,
+        m: matMul(backMat, matMul(matTranslate(0, 0, bodyZ0), matRotX(-topMajorRad))),
+        color: cartonCol,
+        edgeColor: cartonEdge,
+        partGroup: 'lid',
+        objectName: 'RSC_0201_MajorFlaps',
+        uvFaces: makeUv(m.x4 + hs, m.x5, m.yTopEdge, m.y0),
+      },
+      {
+        x0: hs,
+        x1: m.pMain,
+        y0: -T,
+        y1: 0,
+        z0: 0,
+        z1: m.flapH,
+        m: matMul(backMat, matMul(matTranslate(0, 0, bodyZ1), matRotX(botMajorRad))),
+        color: cartonCol,
+        edgeColor: cartonEdge,
+        partGroup: 'lid',
+        objectName: 'RSC_0201_MajorFlaps',
+        uvFaces: makeUv(m.x4 + hs, m.x5, m.y1, m.yBotEdge),
+      }
+    );
+
+    const compPadX = -(m.totalW * 0.5 + params.length * 0.5 + 38);
+    const compPos = stagedPickPlace(
+      simProgress,
+      58,
+      66,
+      74,
+      82,
+      { x: compPadX, y: 0, z: 0 },
+      { x: 0, y: -m.bodyH / 2 + T, z: -T - m.pSide / 2 },
+      m.bodyH / 2 + 40
+    );
+
+    return {
+      slabs: allSlabs,
+      hinges: allHinges,
+      sceneScaleRef: Math.max(m.totalW * 0.8, m.bodyH + m.flapH * 2, 260),
+      wallFoldRad: easeInOut(simProgress / 46) * (Math.PI / 2),
+      flapFoldRad: topMajorRad,
+      cavityRootTransform: matTranslate(compPos.x, compPos.y, compPos.z),
+      compartmentSeatProgress: compPos.pDown,
+    };
+  }
+
+  if (params.style === 'ste') {
+    const m = computeSteMetrics(params);
+    const pLeft = easeInOut(simProgress / 16);
+    const pSideGlue = easeInOut((simProgress - 14) / 14);
+    const pRight = easeInOut((simProgress - 20) / 12);
+    const pBack = easeInOut((simProgress - 30) / 12);
+    const pBotDust = easeInOut((simProgress - 42) / 14);
+    const pTopDust = easeInOut((simProgress - 44) / 14);
+    const pBotTip = easeInOut((simProgress - 58) / 10);
+    const pBotCover = easeInOut((simProgress - 62) / 14);
+    const pTopTip = easeInOut((simProgress - 82) / 8);
+    const pTopCover = easeInOut((simProgress - 86) / 14);
+    const pStand = easeInOut((simProgress - 68) / 22);
+
+    const leftRad = pLeft * (Math.PI / 2);
+    const sideGlueRad = pSideGlue * (Math.PI / 2);
+    const rightRad = pRight * (Math.PI / 2);
+    const backRad = pBack * (Math.PI / 2);
+    const botDustRad = pBotDust * (Math.PI / 2);
+    const topDustRad = pTopDust * (Math.PI / 2);
+    const botTipRad = pBotTip * (Math.PI / 2);
+    const botCoverRad = pBotCover * (Math.PI / 2);
+    const topTipRad = pTopTip * (Math.PI / 2);
+    const topCoverRad = pTopCover * (Math.PI / 2);
+    const standRad = pStand * (Math.PI / 2);
+
+    const bodyZ0 = -m.bodyH / 2;
+    const bodyZ1 = m.bodyH / 2;
+    const cartonCol = '#F1F5F9';
+    const cartonEdge = '#475569';
+    const rootTransform = matRotX(standRad);
+
+    const toUv = (xMm: number, yMm: number): [number, number] => [
+      (xMm + m.totalW / 2) / m.totalW,
+      (yMm + m.totalH / 2) / m.totalH,
+    ];
+    const makeUv = (u0: number, u1: number, v0: number, v1: number): Partial<Record<1, FaceUvSpec>> => ({
+      1: {
+        target: 'carton',
+        corners: [toUv(u0, v0), toUv(u0, v1), toUv(u1, v1), toUv(u1, v0)],
+      },
+    });
+
+    const frontSlab: SlabSpec = {
+      x0: -m.pMain / 2,
+      x1: m.pMain / 2,
+      y0: -T,
+      y1: 0,
+      z0: bodyZ0,
+      z1: bodyZ1,
+      m: rootTransform,
+      color: cartonCol,
+      edgeColor: cartonEdge,
+      partGroup: 'base',
+      objectName: 'STE_Body',
+      uvFaces: makeUv(m.x2, m.x3, m.y0, m.y1),
+    };
+    if (params.windowEnabled && (params.windowPanel ?? getDefaultWindowPanel(params.style)) === 'front') {
+      attachWindowCutoutToSlab(frontSlab, params, m.pMain, m.bodyH, { cx: 0, cz: 0 });
+    }
+    allSlabs.push(frontSlab);
+
+    const leftMat = matMul(rootTransform, matMul(matTranslate(-m.pMain / 2, 0, 0), matRotZ(leftRad)));
+    allSlabs.push({
+      x0: -m.pSide,
+      x1: 0,
+      y0: -T,
+      y1: 0,
+      z0: bodyZ0,
+      z1: bodyZ1,
+      m: leftMat,
+      color: cartonCol,
+      edgeColor: cartonEdge,
+      partGroup: 'base',
+      objectName: 'STE_Body',
+      uvFaces: makeUv(m.x1, m.x2, m.y0, m.y1),
+    });
+
+    if (m.glueLap > 0) {
+      allSlabs.push({
+        x0: -m.glueLap,
+        x1: 0,
+        y0: -T,
+        y1: 0,
+        z0: bodyZ0 + m.glueTaper,
+        z1: bodyZ1 - m.glueTaper,
+        m: matMul(leftMat, matMul(matTranslate(-m.pSide + T * pSideGlue, -T * pSideGlue, 0), matRotZ(sideGlueRad))),
+        color: flapCol,
+        edgeColor: '#B45309',
+        partGroup: 'flap',
+        objectName: 'STE_GlueFlap',
+      });
+    }
+
+    const rightMat = matMul(rootTransform, matMul(matTranslate(m.pMain / 2, 0, 0), matRotZ(-rightRad)));
+    allSlabs.push({
+      x0: 0,
+      x1: m.pSide,
+      y0: -T,
+      y1: 0,
+      z0: bodyZ0,
+      z1: bodyZ1,
+      m: rightMat,
+      color: cartonCol,
+      edgeColor: cartonEdge,
+      partGroup: 'base',
+      objectName: 'STE_Body',
+      uvFaces: makeUv(m.x3, m.x4, m.y0, m.y1),
+    });
+
+    const backMat = matMul(rightMat, matMul(matTranslate(m.pSide, 0, 0), matRotZ(-backRad)));
+    allSlabs.push({
+      x0: 0,
+      x1: m.pMain,
+      y0: -T,
+      y1: 0,
+      z0: bodyZ0,
+      z1: bodyZ1,
+      m: backMat,
+      color: cartonCol,
+      edgeColor: cartonEdge,
+      partGroup: 'base',
+      objectName: 'STE_Body',
+      uvFaces: makeUv(m.x4, m.x5, m.y0, m.y1),
+    });
+
+    // Dust flaps
+    allSlabs.push(
+      {
+        x0: -m.pSide + m.dustRelief,
+        x1: -m.dustRelief,
+        y0: -T,
+        y1: 0,
+        z0: -m.dustH,
+        z1: 0,
+        m: matMul(leftMat, matMul(matTranslate(0, -T * pTopDust, bodyZ0 + T * pTopDust), matRotX(-topDustRad))),
+        color: flapCol,
+        edgeColor: '#B45309',
+        partGroup: 'flap',
+        objectName: 'STE_DustFlaps',
+        uvFaces: makeUv(m.x1 + m.dustRelief, m.x2 - m.dustRelief, m.yTopDust, m.y0),
+      },
+      {
+        x0: -m.pSide + m.dustRelief,
+        x1: -m.dustRelief,
+        y0: -T,
+        y1: 0,
+        z0: 0,
+        z1: m.dustH,
+        m: matMul(leftMat, matMul(matTranslate(0, -T * pBotDust, bodyZ1 - T * pBotDust), matRotX(botDustRad))),
+        color: flapCol,
+        edgeColor: '#B45309',
+        partGroup: 'flap',
+        objectName: 'STE_DustFlaps',
+        uvFaces: makeUv(m.x1 + m.dustRelief, m.x2 - m.dustRelief, m.y1, m.yBotDust),
+      },
+      {
+        x0: m.dustRelief,
+        x1: m.pSide - m.dustRelief,
+        y0: -T,
+        y1: 0,
+        z0: -m.dustH,
+        z1: 0,
+        m: matMul(rightMat, matMul(matTranslate(0, -T * pTopDust, bodyZ0 + T * pTopDust), matRotX(-topDustRad))),
+        color: flapCol,
+        edgeColor: '#B45309',
+        partGroup: 'flap',
+        objectName: 'STE_DustFlaps',
+        uvFaces: makeUv(m.x3 + m.dustRelief, m.x4 - m.dustRelief, m.yTopDust, m.y0),
+      },
+      {
+        x0: m.dustRelief,
+        x1: m.pSide - m.dustRelief,
+        y0: -T,
+        y1: 0,
+        z0: 0,
+        z1: m.dustH,
+        m: matMul(rightMat, matMul(matTranslate(0, -T * pBotDust, bodyZ1 - T * pBotDust), matRotX(botDustRad))),
+        color: flapCol,
+        edgeColor: '#B45309',
+        partGroup: 'flap',
+        objectName: 'STE_DustFlaps',
+        uvFaces: makeUv(m.x3 + m.dustRelief, m.x4 - m.dustRelief, m.y1, m.yBotDust),
+      }
+    );
+
+    // Top tuck cover & tongue (hinged on BACK panel)
+    const topCoverMat = matMul(backMat, matMul(matTranslate(0, 0, bodyZ0), matRotX(-topCoverRad)));
+    const topCoverSlab: SlabSpec = {
+      x0: 0,
+      x1: m.pMain,
+      y0: -T,
+      y1: 0,
+      z0: -m.tuckCoverH,
+      z1: 0,
+      m: topCoverMat,
+      color: '#DBEAFE',
+      edgeColor: '#1D4ED8',
+      partGroup: 'lid',
+      objectName: 'STE_TopTuck',
+      uvFaces: makeUv(m.x4, m.x5, m.yTopCover, m.y0),
+    };
+    if (params.windowEnabled && (params.windowPanel ?? getDefaultWindowPanel(params.style)) === 'top') {
+      attachWindowCutoutToSlab(topCoverSlab, params, m.pMain, m.tuckCoverH, {
+        cx: m.pMain / 2,
+        cz: -m.tuckCoverH / 2,
+        invertX: true,
+        invertZ: true,
+      });
+    }
+    allSlabs.push(topCoverSlab);
+    allSlabs.push({
+      x0: m.tongueInset,
+      x1: m.pMain - m.tongueInset,
+      y0: -T,
+      y1: 0,
+      z0: -m.tongueH,
+      z1: 0,
+      m: matMul(topCoverMat, matMul(matTranslate(0, 0, -m.tuckCoverH + T * pTopTip), matRotX(-topTipRad))),
+      color: '#BFDBFE',
+      edgeColor: '#1D4ED8',
+      partGroup: 'lid',
+      objectName: 'STE_TopTongue',
+      uvFaces: makeUv(m.x4 + m.tongueInset, m.x5 - m.tongueInset, m.yTopTip, m.yTopCover),
+    });
+
+    // Bottom tuck cover & tongue (ALSO hinged on BACK panel — straight tuck!)
+    const botCoverMat = matMul(backMat, matMul(matTranslate(0, 0, bodyZ1), matRotX(botCoverRad)));
+    allSlabs.push(
+      {
+        x0: 0,
+        x1: m.pMain,
+        y0: -T,
+        y1: 0,
+        z0: 0,
+        z1: m.tuckCoverH,
+        m: botCoverMat,
+        color: '#DBEAFE',
+        edgeColor: '#1D4ED8',
+        partGroup: 'lid',
+        objectName: 'STE_BottomTuck',
+        uvFaces: makeUv(m.x4, m.x5, m.y1, m.yBotCover),
+      },
+      {
+        x0: m.tongueInset,
+        x1: m.pMain - m.tongueInset,
+        y0: -T,
+        y1: 0,
+        z0: 0,
+        z1: m.tongueH,
+        m: matMul(botCoverMat, matMul(matTranslate(0, 0, m.tuckCoverH - T * pBotTip), matRotX(botTipRad))),
+        color: '#BFDBFE',
+        edgeColor: '#1D4ED8',
+        partGroup: 'lid',
+        objectName: 'STE_BottomTongue',
+        uvFaces: makeUv(m.x4 + m.tongueInset, m.x5 - m.tongueInset, m.yBotCover, m.yBotTip),
+      }
+    );
+
+    const compPadX = -(m.totalW * 0.5 + params.length * 0.5 + 32);
+    const compPos = stagedPickPlace(
+      simProgress,
+      58,
+      66,
+      74,
+      82,
+      { x: compPadX, y: 0, z: 0 },
+      { x: 0, y: -m.bodyH / 2 + T, z: -T - m.pSide / 2 },
+      m.bodyH / 2 + 32
+    );
+
+    return {
+      slabs: allSlabs,
+      hinges: allHinges,
+      sceneScaleRef: Math.max(m.totalW * 0.85, m.bodyH + m.tuckCoverH * 1.4, 220),
+      wallFoldRad: easeInOut(simProgress / 42) * (Math.PI / 2),
+      flapFoldRad: topDustRad,
+      cavityRootTransform: matTranslate(compPos.x, compPos.y, compPos.z),
+      compartmentSeatProgress: compPos.pDown,
+    };
+  }
+
+  if (params.style === 'crashlock') {
+    const m = computeCrashLockMetrics(params);
+    const pLeft = easeInOut(simProgress / 16);
+    const pSideGlue = easeInOut((simProgress - 14) / 14);
+    const pRight = easeInOut((simProgress - 20) / 12);
+    const pBack = easeInOut((simProgress - 30) / 12);
+    const pCrashBot = easeInOut((simProgress - 42) / 18);
+    const pTopDust = easeInOut((simProgress - 58) / 12);
+    const pTopTip = easeInOut((simProgress - 76) / 10);
+    const pTopCover = easeInOut((simProgress - 82) / 16);
+    const pStand = easeInOut((simProgress - 64) / 22);
+
+    const leftRad = pLeft * (Math.PI / 2);
+    const sideGlueRad = pSideGlue * (Math.PI / 2);
+    const rightRad = pRight * (Math.PI / 2);
+    const backRad = pBack * (Math.PI / 2);
+    const botRad = pCrashBot * (Math.PI / 2);
+    const topDustRad = pTopDust * (Math.PI / 2);
+    const topTipRad = pTopTip * (Math.PI / 2);
+    const topCoverRad = pTopCover * (Math.PI / 2);
+    const standRad = pStand * (Math.PI / 2);
+
+    const bodyZ0 = -m.bodyH / 2;
+    const bodyZ1 = m.bodyH / 2;
+    const cartonCol = '#F1F5F9';
+    const cartonEdge = '#475569';
+    const rootTransform = matRotX(standRad);
+
+    const topYRef = Math.min(m.yTopTip, m.yHangTop);
+    const toUv = (xMm: number, yMm: number): [number, number] => [
+      (xMm + m.totalW / 2) / m.totalW,
+      (yMm - topYRef) / m.totalH,
+    ];
+    const makeUv = (u0: number, u1: number, v0: number, v1: number): Partial<Record<1, FaceUvSpec>> => ({
+      1: {
+        target: 'carton',
+        corners: [toUv(u0, v0), toUv(u0, v1), toUv(u1, v1), toUv(u1, v0)],
+      },
+    });
+
+    const frontSlab: SlabSpec = {
+      x0: -m.pMain / 2,
+      x1: m.pMain / 2,
+      y0: -T,
+      y1: 0,
+      z0: bodyZ0,
+      z1: bodyZ1,
+      m: rootTransform,
+      color: cartonCol,
+      edgeColor: cartonEdge,
+      partGroup: 'base',
+      objectName: 'CLB_Body',
+      uvFaces: makeUv(m.x2, m.x3, m.y0, m.y1),
+    };
+    if (params.windowEnabled && (params.windowPanel ?? getDefaultWindowPanel(params.style)) === 'front') {
+      attachWindowCutoutToSlab(frontSlab, params, m.pMain, m.bodyH, { cx: 0, cz: 0 });
+    }
+    allSlabs.push(frontSlab);
+
+    const leftMat = matMul(rootTransform, matMul(matTranslate(-m.pMain / 2, 0, 0), matRotZ(leftRad)));
+    allSlabs.push({
+      x0: -m.pSide,
+      x1: 0,
+      y0: -T,
+      y1: 0,
+      z0: bodyZ0,
+      z1: bodyZ1,
+      m: leftMat,
+      color: cartonCol,
+      edgeColor: cartonEdge,
+      partGroup: 'base',
+      objectName: 'CLB_Body',
+      uvFaces: makeUv(m.x1, m.x2, m.y0, m.y1),
+    });
+
+    if (m.glueLap > 0) {
+      allSlabs.push({
+        x0: -m.glueLap,
+        x1: 0,
+        y0: -T,
+        y1: 0,
+        z0: bodyZ0 + m.glueTaper,
+        z1: bodyZ1 - m.glueTaper,
+        m: matMul(leftMat, matMul(matTranslate(-m.pSide + T * pSideGlue, -T * pSideGlue, 0), matRotZ(sideGlueRad))),
+        color: flapCol,
+        edgeColor: '#B45309',
+        partGroup: 'flap',
+        objectName: 'CLB_GlueFlap',
+      });
+    }
+
+    const rightMat = matMul(rootTransform, matMul(matTranslate(m.pMain / 2, 0, 0), matRotZ(-rightRad)));
+    allSlabs.push({
+      x0: 0,
+      x1: m.pSide,
+      y0: -T,
+      y1: 0,
+      z0: bodyZ0,
+      z1: bodyZ1,
+      m: rightMat,
+      color: cartonCol,
+      edgeColor: cartonEdge,
+      partGroup: 'base',
+      objectName: 'CLB_Body',
+      uvFaces: makeUv(m.x3, m.x4, m.y0, m.y1),
+    });
+
+    const backMat = matMul(rightMat, matMul(matTranslate(m.pSide, 0, 0), matRotZ(-backRad)));
+    allSlabs.push({
+      x0: 0,
+      x1: m.pMain,
+      y0: -T,
+      y1: 0,
+      z0: bodyZ0,
+      z1: bodyZ1,
+      m: backMat,
+      color: cartonCol,
+      edgeColor: cartonEdge,
+      partGroup: 'base',
+      objectName: 'CLB_Body',
+      uvFaces: makeUv(m.x4, m.x5, m.y0, m.y1),
+    });
+
+    // Crash-lock auto-lock bottom flaps
+    allSlabs.push(
+      {
+        x0: -m.pMain / 2 + m.dustRelief,
+        x1: m.pMain / 2,
+        y0: -T,
+        y1: 0,
+        z0: 0,
+        z1: Math.min(m.botMainH, m.pSide * 0.62),
+        m: matMul(rootTransform, matMul(matTranslate(0, 0, bodyZ1), matRotX(botRad))),
+        color: '#E2E8F0',
+        edgeColor: '#475569',
+        partGroup: 'flap',
+        objectName: 'CLB_AutoLockBase',
+        uvFaces: makeUv(m.x2 + m.dustRelief, m.x3, m.y1, m.yBotMain),
+      },
+      {
+        x0: m.dustRelief,
+        x1: m.pMain,
+        y0: -T,
+        y1: 0,
+        z0: 0,
+        z1: Math.min(m.botMainH, m.pSide * 0.62),
+        m: matMul(backMat, matMul(matTranslate(0, -T * 0.7 * pCrashBot, bodyZ1 - T * 0.7 * pCrashBot), matRotX(botRad))),
+        color: '#E2E8F0',
+        edgeColor: '#475569',
+        partGroup: 'flap',
+        objectName: 'CLB_AutoLockBase',
+        uvFaces: makeUv(m.x4 + m.dustRelief, m.x5, m.y1, m.yBotMain),
+      },
+      {
+        x0: -m.pSide,
+        x1: -m.dustRelief,
+        y0: -T,
+        y1: 0,
+        z0: 0,
+        z1: m.botSideH,
+        m: matMul(leftMat, matMul(matTranslate(0, -T * 0.4 * pCrashBot, bodyZ1 - T * 0.4 * pCrashBot), matRotX(botRad))),
+        color: flapCol,
+        edgeColor: '#B45309',
+        partGroup: 'flap',
+        objectName: 'CLB_AutoLockBase',
+      },
+      {
+        x0: m.dustRelief,
+        x1: m.pSide - m.dustRelief,
+        y0: -T,
+        y1: 0,
+        z0: 0,
+        z1: m.botSideH,
+        m: matMul(rightMat, matMul(matTranslate(0, -T * 0.4 * pCrashBot, bodyZ1 - T * 0.4 * pCrashBot), matRotX(botRad))),
+        color: flapCol,
+        edgeColor: '#B45309',
+        partGroup: 'flap',
+        objectName: 'CLB_AutoLockBase',
+      }
+    );
+
+    // Top Dust Flaps
+    allSlabs.push(
+      {
+        x0: -m.pSide + m.dustRelief,
+        x1: -m.dustRelief,
+        y0: -T,
+        y1: 0,
+        z0: -m.dustH,
+        z1: 0,
+        m: matMul(leftMat, matMul(matTranslate(0, -T * pTopDust, bodyZ0 + T * pTopDust), matRotX(-topDustRad))),
+        color: flapCol,
+        edgeColor: '#B45309',
+        partGroup: 'flap',
+        objectName: 'CLB_TopDustFlaps',
+        uvFaces: makeUv(m.x1 + m.dustRelief, m.x2 - m.dustRelief, m.yTopDust, m.y0),
+      },
+      {
+        x0: m.dustRelief,
+        x1: m.pSide - m.dustRelief,
+        y0: -T,
+        y1: 0,
+        z0: -m.dustH,
+        z1: 0,
+        m: matMul(rightMat, matMul(matTranslate(0, -T * pTopDust, bodyZ0 + T * pTopDust), matRotX(-topDustRad))),
+        color: flapCol,
+        edgeColor: '#B45309',
+        partGroup: 'flap',
+        objectName: 'CLB_TopDustFlaps',
+        uvFaces: makeUv(m.x3 + m.dustRelief, m.x4 - m.dustRelief, m.yTopDust, m.y0),
+      }
+    );
+
+    // Top closure & optional hanging slot header flap
+    if (m.hangTabEnabled) {
+      // Standing hanging header tab extending straight up above the Back panel with real cutout hole!
+      const hangTabSlab: SlabSpec = {
+        x0: 0,
+        x1: m.pMain,
+        y0: -T,
+        y1: 0,
+        z0: bodyZ0 - m.hangTabH,
+        z1: bodyZ0,
+        m: backMat,
+        color: cartonCol,
+        edgeColor: cartonEdge,
+        partGroup: 'base',
+        objectName: 'CLB_HangingTab',
+        uvFaces: makeUv(m.x4, m.x5, m.yHangTop, m.y0),
+      };
+      const holeLocalZ = bodyZ0 + (m.hangHoleCy - m.y0);
+      if (m.hangSlotShape === 'round') {
+        hangTabSlab.holes = [{ x: m.pMain / 2, z: holeLocalZ, r: m.hangHoleR }];
+      } else {
+        hangTabSlab.rectHoles = [
+          { x: m.pMain / 2, z: holeLocalZ, w: m.hangEuroW, d: m.hangEuroBarH, r: m.hangEuroBarH * 0.45 },
+          { x: m.pMain / 2, z: holeLocalZ - m.hangEuroBarH * 0.42, w: m.hangEuroArchR * 2, d: m.hangEuroArchR * 2, r: m.hangEuroArchR },
+        ];
+      }
+      allSlabs.push(hangTabSlab);
+
+      // Top tuck cover hinges off Front panel and folds over to tuck behind Back / hang tab
+      const topCoverMat = matMul(rootTransform, matMul(matTranslate(-m.pMain / 2, 0, bodyZ0), matRotX(-topCoverRad)));
+      const topCoverSlab: SlabSpec = {
+        x0: 0,
+        x1: m.pMain,
+        y0: -T,
+        y1: 0,
+        z0: -m.tuckCoverH,
+        z1: 0,
+        m: topCoverMat,
+        color: '#DBEAFE',
+        edgeColor: '#1D4ED8',
+        partGroup: 'lid',
+        objectName: 'CLB_TopTuck',
+        uvFaces: makeUv(m.x2, m.x3, m.yTopCover, m.y0),
+      };
+      if (params.windowEnabled && (params.windowPanel ?? getDefaultWindowPanel(params.style)) === 'top') {
+        attachWindowCutoutToSlab(topCoverSlab, params, m.pMain, m.tuckCoverH, {
+          cx: m.pMain / 2,
+          cz: -m.tuckCoverH / 2,
+        });
+      }
+      allSlabs.push(topCoverSlab);
+      allSlabs.push({
+        x0: m.tongueInset,
+        x1: m.pMain - m.tongueInset,
+        y0: -T,
+        y1: 0,
+        z0: -m.tongueH,
+        z1: 0,
+        m: matMul(topCoverMat, matMul(matTranslate(0, 0, -m.tuckCoverH + T * pTopTip), matRotX(-topTipRad))),
+        color: '#BFDBFE',
+        edgeColor: '#1D4ED8',
+        partGroup: 'lid',
+        objectName: 'CLB_TopTongue',
+        uvFaces: makeUv(m.x2 + m.tongueInset, m.x3 - m.tongueInset, m.yTopTip, m.yTopCover),
+      });
+    } else {
+      const topCoverMat = matMul(backMat, matMul(matTranslate(0, 0, bodyZ0), matRotX(-topCoverRad)));
+      const topCoverSlab: SlabSpec = {
+        x0: 0,
+        x1: m.pMain,
+        y0: -T,
+        y1: 0,
+        z0: -m.tuckCoverH,
+        z1: 0,
+        m: topCoverMat,
+        color: '#DBEAFE',
+        edgeColor: '#1D4ED8',
+        partGroup: 'lid',
+        objectName: 'CLB_TopTuck',
+        uvFaces: makeUv(m.x4, m.x5, m.yTopCover, m.y0),
+      };
+      if (params.windowEnabled && (params.windowPanel ?? getDefaultWindowPanel(params.style)) === 'top') {
+        attachWindowCutoutToSlab(topCoverSlab, params, m.pMain, m.tuckCoverH, {
+          cx: m.pMain / 2,
+          cz: -m.tuckCoverH / 2,
+          invertX: true,
+          invertZ: true,
+        });
+      }
+      allSlabs.push(topCoverSlab);
+      allSlabs.push({
+        x0: m.tongueInset,
+        x1: m.pMain - m.tongueInset,
+        y0: -T,
+        y1: 0,
+        z0: -m.tongueH,
+        z1: 0,
+        m: matMul(topCoverMat, matMul(matTranslate(0, 0, -m.tuckCoverH + T * pTopTip), matRotX(-topTipRad))),
+        color: '#BFDBFE',
+        edgeColor: '#1D4ED8',
+        partGroup: 'lid',
+        objectName: 'CLB_TopTongue',
+        uvFaces: makeUv(m.x4 + m.tongueInset, m.x5 - m.tongueInset, m.yTopTip, m.yTopCover),
+      });
+    }
+
+    const compPadX = -(m.totalW * 0.5 + params.length * 0.5 + 32);
+    const compPos = stagedPickPlace(
+      simProgress,
+      58,
+      66,
+      74,
+      82,
+      { x: compPadX, y: 0, z: 0 },
+      { x: 0, y: -m.bodyH / 2 + T, z: -T - m.pSide / 2 },
+      m.bodyH / 2 + 32
+    );
+
+    return {
+      slabs: allSlabs,
+      hinges: allHinges,
+      sceneScaleRef: Math.max(m.totalW * 0.85, m.bodyH + m.tuckCoverH * 1.4 + m.hangTabH, 230),
       wallFoldRad: easeInOut(simProgress / 42) * (Math.PI / 2),
       flapFoldRad: topDustRad,
       cavityRootTransform: matTranslate(compPos.x, compPos.y, compPos.z),

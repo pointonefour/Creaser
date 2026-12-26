@@ -925,7 +925,7 @@ export function Freestyle3DPreview({
           </span>
         </button>
 
-        {!['rte', 'reft', 'gable', 'bag'].includes(params.style) && (
+        {!['rte', 'ste', 'crashlock', 'rsc', 'reft', 'gable', 'bag'].includes(params.style) && (
           <button
             type="button"
             onClick={() => setHideLidForPeek((v) => !v)}

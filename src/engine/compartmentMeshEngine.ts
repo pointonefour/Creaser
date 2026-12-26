@@ -45,6 +45,9 @@ const EPS = 1e-4;
 export function getCavityInteriorBounds(params: BoxParams) {
   const boardT =
     params.style === 'rte' ||
+    params.style === 'ste' ||
+    params.style === 'crashlock' ||
+    params.style === 'rsc' ||
     params.style === 'bag' ||
     params.style === 'reft' ||
     params.style === 'gable'

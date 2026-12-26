@@ -41,6 +41,9 @@ const BOX_STYLES: Array<{ id: BoxStyle; label: string; subtitle: string; fullWid
   { id: 'magnetic', label: 'Magnetic Book', subtitle: 'Hinged spine flap' },
   { id: 'drawer', label: 'Drawer Sleeve', subtitle: 'Slide tray & sleeve' },
   { id: 'rte', label: 'Reverse Tuck (RTE)', subtitle: 'Folding carton · 0.35–0.65mm' },
+  { id: 'ste', label: 'Straight Tuck (STE)', subtitle: 'Same-side tuck · 0.35–0.65mm' },
+  { id: 'crashlock', label: 'Crash-Lock Bottom', subtitle: 'Auto-lock base · Hang slot opt.' },
+  { id: 'rsc', label: 'RSC Shipping (0201)', subtitle: 'Corrugated · Regular slotted' },
   { id: 'bag', label: 'Paper Bag', subtitle: 'Gusseted tote · Cord handles' },
   {
     id: 'reft',
@@ -157,9 +160,13 @@ export function ParameterSidebar({
     onChangeParams({ ...params, [key]: val });
   };
 
-  const isCarton = params.style === 'rte' || params.style === 'gable';
+  const isCarton =
+    params.style === 'rte' ||
+    params.style === 'ste' ||
+    params.style === 'crashlock' ||
+    params.style === 'gable';
   const isBag = params.style === 'bag';
-  const isMailer = params.style === 'reft';
+  const isMailer = params.style === 'reft' || params.style === 'rsc';
   const isSheetStock = isCarton || isBag || isMailer;
   const activeGrades = isBag
     ? BAG_GRADES
@@ -172,13 +179,15 @@ export function ParameterSidebar({
   const scopeOptions: Array<{ id: PartScope; label: string }> =
     params.style === 'bag'
       ? [{ id: 'all', label: 'Full Bag Sheet' }]
-      : params.style === 'rte'
+      : params.style === 'rte' || params.style === 'ste' || params.style === 'crashlock'
         ? [{ id: 'all', label: 'Full Carton Sheet' }]
-        : params.style === 'gable'
-          ? [{ id: 'all', label: 'Full Gable Sheet' }]
-          : params.style === 'reft'
-            ? [{ id: 'all', label: 'Full Mailer Sheet' }]
-          : params.style === 'telescoping'
+        : params.style === 'rsc'
+          ? [{ id: 'all', label: 'Full RSC Blank' }]
+          : params.style === 'gable'
+            ? [{ id: 'all', label: 'Full Gable Sheet' }]
+            : params.style === 'reft'
+              ? [{ id: 'all', label: 'Full Mailer Sheet' }]
+              : params.style === 'telescoping'
             ? [
                 { id: 'all', label: 'All Parts' },
                 { id: 'primary', label: 'Base Tray' },
@@ -377,6 +386,49 @@ export function ParameterSidebar({
                       includeWrap: false,
                       materialLabel: '350gsm FBB Folding Carton (0.45mm) · Direct Print',
                     });
+                  } else if (st.id === 'ste' && params.style !== 'ste') {
+                    const nextT = params.boardThickness >= 0.9 ? 0.45 : Math.max(0.25, params.boardThickness);
+                    onChangeParams({
+                      ...params,
+                      style: 'ste',
+                      windowPanel: params.windowPanel ?? 'front',
+                      boardThickness: nextT,
+                      wrapTurnIn: Math.min(35, params.wrapTurnIn),
+                      creaseMethod: 'double-crease',
+                      includeWrap: false,
+                      materialLabel: '350gsm FBB Folding Carton (0.45mm) · Straight Tuck',
+                    });
+                  } else if (st.id === 'crashlock' && params.style !== 'crashlock') {
+                    const nextT = params.boardThickness >= 0.9 ? 0.45 : Math.max(0.25, params.boardThickness);
+                    onChangeParams({
+                      ...params,
+                      style: 'crashlock',
+                      crashlockHangTab: params.crashlockHangTab ?? true,
+                      crashlockHangTabHeight: params.crashlockHangTabHeight ?? 28,
+                      crashlockHangSlotShape: params.crashlockHangSlotShape ?? 'round',
+                      windowPanel: params.windowPanel ?? 'front',
+                      boardThickness: nextT,
+                      wrapTurnIn: Math.min(35, params.wrapTurnIn),
+                      creaseMethod: 'double-crease',
+                      includeWrap: false,
+                      materialLabel: '350gsm FBB Folding Carton (0.45mm) · Auto-Lock Base',
+                    });
+                  } else if (st.id === 'rsc' && params.style !== 'rsc') {
+                    const nextT =
+                      params.boardThickness < 1.0 || params.boardThickness > 5.0
+                        ? 3.0
+                        : params.boardThickness;
+                    onChangeParams({
+                      ...params,
+                      style: 'rsc',
+                      glueFlapLength: params.glueFlapLength < 20 ? 32 : params.glueFlapLength,
+                      windowPanel: params.windowPanel ?? 'front',
+                      boardThickness: nextT,
+                      wrapTurnIn: Math.min(35, params.wrapTurnIn),
+                      creaseMethod: 'double-crease',
+                      includeWrap: false,
+                      materialLabel: '3.0mm B-Flute Corrugated Board · FEFCO 0201',
+                    });
                   } else if (st.id === 'reft' && params.style !== 'reft') {
                     const nextT =
                       params.boardThickness < 0.4 || params.boardThickness > 3.2
@@ -413,6 +465,9 @@ export function ParameterSidebar({
                     });
                   } else if (
                     st.id !== 'rte' &&
+                    st.id !== 'ste' &&
+                    st.id !== 'crashlock' &&
+                    st.id !== 'rsc' &&
                     st.id !== 'bag' &&
                     st.id !== 'reft' &&
                     st.id !== 'gable' &&
@@ -750,6 +805,62 @@ export function ParameterSidebar({
               <p className="text-[11px] text-[#6c4f13] dark:text-[#ffe08a] bg-[#f5ecd1] dark:bg-[#3c2d0f] border border-[#b89543]/55 rounded-lg px-2.5 py-1.5 leading-snug">
                 Converts the bottom tuck flap into a tapered glue flap (no lock slits) so the carton opens only from the top tuck lid.
               </p>
+            )}
+          </div>
+        )}
+
+        {params.style === 'crashlock' && (
+          <div className="mt-3 pt-3 border-t border-[#c4b8a1]/25 dark:border-[#2d323b] space-y-2.5">
+            <label className="flex items-center justify-between gap-2 cursor-pointer">
+              <span className="text-[11px] font-medium text-[#4d453a] dark:text-[#f2f0ec]">
+                Hanging Slot Flap (Peg Display)
+              </span>
+              <input
+                type="checkbox"
+                checked={params.crashlockHangTab !== false}
+                onChange={(e) => update('crashlockHangTab', e.target.checked)}
+                className="w-4 h-4 accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+              />
+            </label>
+            {params.crashlockHangTab !== false && (
+              <div className="grid grid-cols-2 gap-2.5">
+                <NumericField
+                  label="Tab Height"
+                  valueMm={params.crashlockHangTabHeight ?? 28}
+                  unit={params.unit}
+                  minMm={18}
+                  maxMm={65}
+                  stepMm={1}
+                  onChangeMm={(v) => update('crashlockHangTabHeight', v)}
+                />
+                <div>
+                  <span className="text-[11px] font-medium text-[#4d453a] dark:text-[#f2f0ec] block mb-1">
+                    Cut Slot Shape
+                  </span>
+                  <div className="grid grid-cols-2 gap-1 p-0.5 bg-[#dfd5c2] dark:bg-[#313742] border border-[#c4b8a1]/40 dark:border-[#383e48] rounded-lg">
+                    {[
+                      { id: 'round' as const, label: 'Round' },
+                      { id: 'euro' as const, label: 'Euro' },
+                    ].map((opt) => {
+                      const active = (params.crashlockHangSlotShape ?? 'round') === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => update('crashlockHangSlotShape', opt.id)}
+                          className={`py-1 text-[11px] font-medium rounded-md transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-[#d6cab3] dark:bg-[#3a414e] text-[#252019] dark:text-white shadow-xs'
+                              : 'text-[#6b6152] dark:text-[#d8d4cc] hover:text-[#252019] dark:hover:text-white'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
             )}
           </div>
         )}

@@ -113,6 +113,9 @@ export function SpecSheetView({ dieline, params, onDeleteProject }: SpecSheetVie
               <div className="text-xl font-mono font-semibold text-[#4e402e] dark:text-[#cfa268] tabular-nums mt-1">
                 {formatDim(
                   params.style === 'rte' ||
+                    params.style === 'ste' ||
+                    params.style === 'crashlock' ||
+                    params.style === 'rsc' ||
                     params.style === 'bag' ||
                     params.style === 'reft' ||
                     params.style === 'gable'
@@ -128,20 +131,29 @@ export function SpecSheetView({ dieline, params, onDeleteProject }: SpecSheetVie
               <div className="text-[11px] text-[#6b6152] dark:text-[#d8d4cc] mt-1 font-mono">
                 {params.style === 'bag'
                   ? 'Panel = Inner + 1T · Flat-Pack & 45° Gusset'
-                  : params.style === 'reft'
-                    ? `Roll Bridge = ${formatDim(comp.boardThickness * 3 + 0.4, unit, 2)}${unit} · 3T + 0.4mm Cavity`
-                    : params.style === 'gable'
-                      ? 'Panel = Inner + 1T · 45° Crash-Lock Base'
-                      : params.style === 'rte'
-                        ? 'Panel = Inner + 1T · Body = H + 2T'
-                        : comp.method === 'v-groove'
-                          ? '2·(T−web)·tan(θ/2)'
-                          : 'Δ = 1.0 × T'}
+                  : params.style === 'rsc'
+                    ? 'FEFCO 0201 · Panel = Inner + 1T · Flap = W/2'
+                    : params.style === 'ste'
+                      ? 'Straight Tuck · Both Covers on Back Panel'
+                      : params.style === 'crashlock'
+                        ? 'Auto-Lock Base · 45° Diagonal Glue Creases'
+                        : params.style === 'reft'
+                          ? `Roll Bridge = ${formatDim(comp.boardThickness * 3 + 0.4, unit, 2)}${unit} · 3T + 0.4mm Cavity`
+                          : params.style === 'gable'
+                            ? 'Panel = Inner + 1T · 45° Crash-Lock Base'
+                            : params.style === 'rte'
+                              ? 'Panel = Inner + 1T · Body = H + 2T'
+                              : comp.method === 'v-groove'
+                                ? '2·(T−web)·tan(θ/2)'
+                                : 'Δ = 1.0 × T'}
               </div>
             </div>
             <div className="bg-[#f4efe4]/92 dark:bg-[#1f2226] p-4">
               <div className="text-xs text-[#6b6152] dark:text-[#d8d4cc]">
                 {params.style === 'rte' ||
+                params.style === 'ste' ||
+                params.style === 'crashlock' ||
+                params.style === 'rsc' ||
                 params.style === 'bag' ||
                 params.style === 'reft' ||
                 params.style === 'gable'
@@ -153,6 +165,9 @@ export function SpecSheetView({ dieline, params, onDeleteProject }: SpecSheetVie
               <div className="text-xl font-mono font-semibold text-[#252019] dark:text-white tabular-nums mt-1">
                 {formatDim(
                   params.style !== 'rte' &&
+                    params.style !== 'ste' &&
+                    params.style !== 'crashlock' &&
+                    params.style !== 'rsc' &&
                     params.style !== 'bag' &&
                     params.style !== 'reft' &&
                     params.style !== 'gable' &&
@@ -166,6 +181,9 @@ export function SpecSheetView({ dieline, params, onDeleteProject }: SpecSheetVie
               </div>
               <div className="text-[11px] text-[#6b6152] dark:text-[#d8d4cc] mt-1 font-mono">
                 {params.style !== 'rte' &&
+                params.style !== 'ste' &&
+                params.style !== 'crashlock' &&
+                params.style !== 'rsc' &&
                 params.style !== 'bag' &&
                 params.style !== 'reft' &&
                 params.style !== 'gable' &&
@@ -178,29 +196,39 @@ export function SpecSheetView({ dieline, params, onDeleteProject }: SpecSheetVie
               <div className="text-xs text-[#6b6152] dark:text-[#d8d4cc]">
                 {params.style === 'bag'
                   ? 'Top Cuff & Handle Holes'
-                  : params.style === 'gable'
-                    ? 'Gable Peak Rise'
-                    : params.style === 'reft'
-                      ? (params.reftLockType ?? 'tabs') === 'cherry'
-                        ? 'Base & Cherry Lock Slots'
-                        : 'Base & Front Lock Slots'
-                      : params.style === 'rte'
-                        ? 'Tongue Side Relief'
-                        : 'Telescoping / Hinge Offset'}
+                  : params.style === 'rsc'
+                    ? 'Slot Width / Flap Height'
+                    : params.style === 'crashlock'
+                      ? 'Hanging Slot Flap Height'
+                      : params.style === 'gable'
+                        ? 'Gable Peak Rise'
+                        : params.style === 'reft'
+                          ? (params.reftLockType ?? 'tabs') === 'cherry'
+                            ? 'Base & Cherry Lock Slots'
+                            : 'Base & Front Lock Slots'
+                          : params.style === 'rte' || params.style === 'ste'
+                            ? 'Tongue Side Relief'
+                            : 'Telescoping / Hinge Offset'}
               </div>
               <div className="text-xl font-mono font-semibold text-[#252019] dark:text-white tabular-nums mt-1">
                 {formatDim(
                   params.style === 'bag'
                     ? params.wrapTurnIn
-                    : params.style === 'gable'
-                      ? params.gablePeakHeight ?? Math.round(Math.max(24, Math.min(params.width * 0.52, 65)))
-                      : params.style === 'reft'
-                        ? Math.max(2.0, comp.boardThickness * 3 + 0.4)
-                        : params.style === 'rte'
-                          ? Math.max(1.0, comp.boardThickness * 2.5)
-                          : params.style === 'magnetic'
-                            ? comp.hingeGutter
-                            : comp.lidInnerOffset,
+                    : params.style === 'rsc'
+                      ? (params.width + comp.boardThickness) / 2
+                      : params.style === 'crashlock'
+                        ? params.crashlockHangTab !== false
+                          ? (params.crashlockHangTabHeight ?? 28)
+                          : 0
+                        : params.style === 'gable'
+                          ? params.gablePeakHeight ?? Math.round(Math.max(24, Math.min(params.width * 0.52, 65)))
+                          : params.style === 'reft'
+                            ? Math.max(2.0, comp.boardThickness * 3 + 0.4)
+                            : params.style === 'rte' || params.style === 'ste'
+                              ? Math.max(1.0, comp.boardThickness * 2.5)
+                              : params.style === 'magnetic'
+                                ? comp.hingeGutter
+                                : comp.lidInnerOffset,
                   unit,
                   2
                 )}{' '}
@@ -209,19 +237,25 @@ export function SpecSheetView({ dieline, params, onDeleteProject }: SpecSheetVie
               <div className="text-[11px] text-[#6b6152] dark:text-[#d8d4cc] mt-1 font-mono">
                 {params.style === 'bag'
                   ? `Ø${formatDim((params.bagHandleHoleRadius ?? 4) * 2, unit, 1)}${unit} × 8 punched holes`
-                  : params.style === 'gable'
-                    ? 'Notched carry ears + end-wall lock slits'
-                    : params.style === 'reft'
-                      ? (params.reftLockType ?? 'tabs') === 'cherry'
-                        ? '4 base slots · 2 side cherry-lock slots'
-                        : '4 base slots · 2 front lock slots'
-                      : params.style === 'rte'
-                        ? '2.5T tongue inset + lock slits'
-                        : params.style === 'magnetic'
-                          ? 'Gutter = 2T + 0.6mm'
-                          : params.style === 'telescoping'
-                            ? 'T + Wrap + Clear (+2T flap axis)'
-                            : 'T + Wrap + Clear (+2T flaps)'}
+                  : params.style === 'rsc'
+                    ? 'Equal top & bottom major/minor flaps'
+                    : params.style === 'crashlock'
+                      ? params.crashlockHangTab !== false
+                        ? `${params.crashlockHangSlotShape === 'euro' ? 'Euro peg slot' : 'Round peg hole'} · pre-glued auto-lock`
+                        : 'Hanging tab disabled · tuck top'
+                      : params.style === 'gable'
+                        ? 'Notched carry ears + end-wall lock slits'
+                        : params.style === 'reft'
+                          ? (params.reftLockType ?? 'tabs') === 'cherry'
+                            ? '4 base slots · 2 side cherry-lock slots'
+                            : '4 base slots · 2 front lock slots'
+                          : params.style === 'rte' || params.style === 'ste'
+                            ? '2.5T tongue inset + lock slits'
+                            : params.style === 'magnetic'
+                              ? 'Gutter = 2T + 0.6mm'
+                              : params.style === 'telescoping'
+                                ? 'T + Wrap + Clear (+2T flap axis)'
+                                : 'T + Wrap + Clear (+2T flaps)'}
               </div>
             </div>
           </div>
@@ -284,12 +318,12 @@ export function SpecSheetView({ dieline, params, onDeleteProject }: SpecSheetVie
           title={`03. ${
             params.style === 'bag'
               ? 'Paper Bag Sheet'
-              : params.style === 'rte'
+              : params.style === 'rte' || params.style === 'ste' || params.style === 'crashlock'
                 ? 'Carton Sheet'
                 : params.style === 'gable'
                   ? 'Gable Box Carton Sheet'
-                  : params.style === 'reft'
-                    ? 'Mailer Board Sheet'
+                  : params.style === 'reft' || params.style === 'rsc'
+                    ? 'Corrugated Board Sheet'
                     : 'Greyboard Mill Sheet'
           } Yield Estimate`}
           priority="low"

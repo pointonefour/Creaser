@@ -52,6 +52,9 @@ const STYLE_OPTIONS: Array<{ id: BoxStyle; label: string; note: string }> = [
   { id: 'magnetic', label: 'Magnetic Clamshell', note: 'Hinged spine' },
   { id: 'drawer', label: 'Drawer & Sleeve', note: 'Slide tray' },
   { id: 'rte', label: 'Reverse Tuck (RTE)', note: 'Folding carton' },
+  { id: 'ste', label: 'Straight Tuck (STE)', note: 'Same-side tuck' },
+  { id: 'crashlock', label: 'Crash-Lock Bottom', note: 'Auto-lock + hang tab' },
+  { id: 'rsc', label: 'RSC Shipping (0201)', note: 'Regular slotted' },
   { id: 'reft', label: 'Roll-End Mailer', note: 'E-flute / shipping' },
   { id: 'gable', label: 'Gable Carry', note: 'Handle box' },
   { id: 'bag', label: 'Paper Bag', note: 'Gusseted tote' },
@@ -164,9 +167,13 @@ export function StageDrawer({
     onChangeParams({ ...params, [key]: val });
   };
 
-  const isCarton = params.style === 'rte' || params.style === 'gable';
+  const isCarton =
+    params.style === 'rte' ||
+    params.style === 'ste' ||
+    params.style === 'crashlock' ||
+    params.style === 'gable';
   const isBag = params.style === 'bag';
-  const isMailer = params.style === 'reft';
+  const isMailer = params.style === 'reft' || params.style === 'rsc';
   const isSheetStock = isCarton || isBag || isMailer;
   const activeGrades = isBag
     ? BAG_GRADES
@@ -196,6 +203,35 @@ export function StageDrawer({
         creaseMethod: 'double-crease',
         includeWrap: false,
       });
+    } else if (nextStyle === 'ste' && params.style !== 'ste') {
+      onChangeParams({
+        ...params,
+        style: 'ste',
+        boardThickness: params.boardThickness >= 0.9 ? 0.45 : Math.max(0.25, params.boardThickness),
+        creaseMethod: 'double-crease',
+        includeWrap: false,
+      });
+    } else if (nextStyle === 'crashlock' && params.style !== 'crashlock') {
+      onChangeParams({
+        ...params,
+        style: 'crashlock',
+        crashlockHangTab: params.crashlockHangTab ?? true,
+        crashlockHangTabHeight: params.crashlockHangTabHeight ?? 28,
+        crashlockHangSlotShape: params.crashlockHangSlotShape ?? 'round',
+        boardThickness: params.boardThickness >= 0.9 ? 0.45 : Math.max(0.25, params.boardThickness),
+        creaseMethod: 'double-crease',
+        includeWrap: false,
+      });
+    } else if (nextStyle === 'rsc' && params.style !== 'rsc') {
+      onChangeParams({
+        ...params,
+        style: 'rsc',
+        boardThickness:
+          params.boardThickness < 1.0 || params.boardThickness > 5.0 ? 3.0 : params.boardThickness,
+        glueFlapLength: params.glueFlapLength < 20 ? 32 : params.glueFlapLength,
+        creaseMethod: 'double-crease',
+        includeWrap: false,
+      });
     } else if (nextStyle === 'reft' && params.style !== 'reft') {
       onChangeParams({
         ...params,
@@ -214,7 +250,7 @@ export function StageDrawer({
         includeWrap: false,
         windowPanel: 'front',
       });
-    } else if (!['rte', 'bag', 'reft', 'gable'].includes(nextStyle) && isSheetStock) {
+    } else if (!['rte', 'ste', 'crashlock', 'rsc', 'bag', 'reft', 'gable'].includes(nextStyle) && isSheetStock) {
       onChangeParams({
         ...params,
         style: nextStyle,
@@ -548,6 +584,59 @@ export function StageDrawer({
                     </button>
                   ))}
                 </div>
+              </div>
+            )}
+
+            {params.style === 'crashlock' && (
+              <div className="flex flex-col gap-3 p-3 rounded-lg bg-[#ebe4d5]/55 dark:bg-[#23272e] border border-[#d6ccb8] dark:border-[#323842]">
+                <label className="flex items-center justify-between gap-2 cursor-pointer">
+                  <span className="text-xs font-medium text-[#252019] dark:text-white">
+                    Hanging slot flap (peg display)
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={params.crashlockHangTab !== false}
+                    onChange={(e) => update('crashlockHangTab', e.target.checked)}
+                    className="w-4 h-4 accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+                  />
+                </label>
+                {params.crashlockHangTab !== false && (
+                  <>
+                    <div className="flex flex-col gap-1.5">
+                      <span className="text-xs font-medium text-[#544c40] dark:text-[#f0ede6]">
+                        Slot cutout shape
+                      </span>
+                      <div className="grid grid-cols-2 p-0.5 bg-[#dfd5c2] dark:bg-[#181b20] rounded-lg">
+                        {[
+                          { id: 'round' as const, label: 'Round hole' },
+                          { id: 'euro' as const, label: 'Euro slot' },
+                        ].map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => update('crashlockHangSlotShape', opt.id)}
+                            className={`py-1.5 text-xs font-medium rounded-md cursor-pointer transition-colors ${
+                              (params.crashlockHangSlotShape ?? 'round') === opt.id
+                                ? 'bg-white dark:bg-[#2a2f38] text-[#252019] dark:text-white shadow-xs'
+                                : 'text-[#544c40] dark:text-[#d8d4cc] hover:text-[#252019] dark:hover:text-white'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <NumberInput
+                      label="Hanging flap height"
+                      valueMm={params.crashlockHangTabHeight ?? 28}
+                      unit={params.unit}
+                      minMm={18}
+                      maxMm={65}
+                      stepMm={1}
+                      onChangeMm={(v) => update('crashlockHangTabHeight', v)}
+                    />
+                  </>
+                )}
               </div>
             )}
 

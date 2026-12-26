@@ -16,12 +16,15 @@ const STYLE_LABELS: Record<BoxStyle, string> = {
   magnetic: 'Magnetic Clamshell',
   drawer: 'Drawer & Sleeve',
   rte: 'Reverse Tuck Carton (RTE)',
+  ste: 'Straight Tuck Carton (STE)',
+  crashlock: 'Crash-Lock Bottom Carton',
+  rsc: 'RSC Shipping Carton (FEFCO 0201)',
   reft: 'Roll-End Front Tuck Mailer',
   bag: 'Gusseted Paper Bag',
   gable: 'Gable Carry Box',
 };
 
-const SHEET_STOCK_STYLES = new Set<BoxStyle>(['rte', 'reft', 'bag', 'gable']);
+const SHEET_STOCK_STYLES = new Set<BoxStyle>(['rte', 'ste', 'crashlock', 'rsc', 'reft', 'bag', 'gable']);
 
 function roundMm(val: number): number {
   return Math.round(val * 100) / 100;
@@ -46,7 +49,16 @@ function detectStyle(lower: string): BoxStyle | undefined {
   if (/(drawer|matchbox|slide\s*box|slipcase|sleeve\s*(box|tray))/.test(lower)) {
     return 'drawer';
   }
-  if (/(mailer|roll[\s-]*end|reft|fefco\s*0427|shipping\s*box)/.test(lower)) {
+  if (/(\brsc\b|0201|regular\s*slotted|slotted\s*carton|shipping\s*(box|carton)|corrugated\s*box)/.test(lower)) {
+    return 'rsc';
+  }
+  if (/(crash[\s-]*lock|auto[\s-]*lock|snap[\s-]*bottom|peg\s*slot|hang(ing)?\s*(tab|slot|flap))/.test(lower)) {
+    return 'crashlock';
+  }
+  if (/(straight[\s-]*tuck|\bste\b)/.test(lower)) {
+    return 'ste';
+  }
+  if (/(mailer|roll[\s-]*end|reft|fefco\s*0427)/.test(lower)) {
     return 'reft';
   }
   if (/(gable|bakery|carry\s*box|lunch\s*box|handle\s*box)/.test(lower)) {
@@ -125,13 +137,15 @@ function detectCommandAction(lower: string): { action: AgentCommandAction; summa
 
 function defaultMaterialForStyle(style: BoxStyle, t: number): string {
   if (style === 'bag') return `${Math.round(t * 770)}gsm Kraft Paper (${t.toFixed(2)}mm) + Cord Handles`;
-  if (style === 'rte' || style === 'gable') return `${Math.round(t * 775)}gsm FBB Folding Carton (${t.toFixed(2)}mm)`;
+  if (style === 'rte' || style === 'ste' || style === 'crashlock' || style === 'gable')
+    return `${Math.round(t * 775)}gsm FBB Folding Carton (${t.toFixed(2)}mm)`;
+  if (style === 'rsc') return `${t.toFixed(1)}mm Corrugated Shipping Board (FEFCO 0201)`;
   if (style === 'reft') return `${t.toFixed(1)}mm Corrugated Mailer Board`;
   return `${Math.round(t * 600)}gsm Rigid Greyboard (${t.toFixed(1)}mm)`;
 }
 
 function thicknessOptionsForStyle(style: BoxStyle): AgentClarificationOption[] {
-  if (style === 'rte' || style === 'gable') {
+  if (style === 'rte' || style === 'ste' || style === 'crashlock' || style === 'gable') {
     return [
       {
         label: '0.35 mm',
@@ -150,7 +164,7 @@ function thicknessOptionsForStyle(style: BoxStyle): AgentClarificationOption[] {
       },
     ];
   }
-  if (style === 'reft') {
+  if (style === 'reft' || style === 'rsc') {
     return [
       {
         label: '1.2 mm F-flute',
@@ -429,13 +443,23 @@ function normalizePatchForStyle(current: BoxParams, patch: Partial<BoxParams>): 
         out.includeWrap = nextStyle === 'bag';
       }
       if (patch.boardThickness === undefined) {
-        if (nextStyle === 'reft' && (current.boardThickness < 0.6 || current.boardThickness > 3.2)) {
+        if (nextStyle === 'rsc' && (current.boardThickness < 1.0 || current.boardThickness > 5.0)) {
+          out.boardThickness = 3.0;
+        } else if (nextStyle === 'reft' && (current.boardThickness < 0.6 || current.boardThickness > 3.2)) {
           out.boardThickness = 1.5;
         } else if (nextStyle === 'bag' && current.boardThickness > 0.9) {
           out.boardThickness = 0.35;
-        } else if ((nextStyle === 'rte' || nextStyle === 'gable') && current.boardThickness > 0.85) {
+        } else if (
+          (nextStyle === 'rte' || nextStyle === 'ste' || nextStyle === 'crashlock' || nextStyle === 'gable') &&
+          current.boardThickness > 0.85
+        ) {
           out.boardThickness = 0.45;
         }
+      }
+      if (nextStyle === 'crashlock') {
+        out.crashlockHangTab = out.crashlockHangTab ?? current.crashlockHangTab ?? true;
+        out.crashlockHangTabHeight = out.crashlockHangTabHeight ?? current.crashlockHangTabHeight ?? 28;
+        out.crashlockHangSlotShape = out.crashlockHangSlotShape ?? current.crashlockHangSlotShape ?? 'round';
       }
       if (nextStyle === 'bag') {
         out.wrapTurnIn = current.wrapTurnIn < 20 ? 42 : current.wrapTurnIn;

@@ -342,6 +342,9 @@ export function parseProjectJson(
     'magnetic',
     'drawer',
     'rte',
+    'ste',
+    'crashlock',
+    'rsc',
     'reft',
     'bag',
     'gable',
@@ -516,6 +519,12 @@ export function getBoxStyleDisplayLabel(style: BoxParams['style']): string {
       return 'Drawer Sleeve';
     case 'rte':
       return 'Reverse Tuck';
+    case 'ste':
+      return 'Straight Tuck';
+    case 'crashlock':
+      return 'Crash-Lock Bottom';
+    case 'rsc':
+      return 'RSC (FEFCO 0201)';
     case 'reft':
       return 'Roll-End Front Tuck';
     case 'bag':

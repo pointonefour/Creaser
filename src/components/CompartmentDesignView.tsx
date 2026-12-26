@@ -7257,17 +7257,26 @@ export function CompartmentDesignView({
           </span>
 
           {(params.style === 'rte' ||
+            params.style === 'ste' ||
+            params.style === 'crashlock' ||
+            params.style === 'rsc' ||
             params.style === 'bag' ||
             params.style === 'reft' ||
             params.style === 'gable') && (
             <span className="text-[11px] text-[#6c4f13] dark:text-[#ffe08a] bg-[#f5ecd1]/90 dark:bg-[#3c2d0f]/92 border border-[#b89543]/55 rounded-md px-2 py-0.5">
               {params.style === 'bag'
                 ? 'Paper Bag active'
-                : params.style === 'reft'
-                  ? 'Roll-End Front Tuck Mailer active'
-                  : params.style === 'gable'
-                    ? 'Gable Carry Box active'
-                    : 'RTE Carton active'}
+                : params.style === 'rsc'
+                  ? 'RSC Shipping Carton (0201) active'
+                  : params.style === 'ste'
+                    ? 'Straight Tuck End Carton active'
+                    : params.style === 'crashlock'
+                      ? 'Crash-Lock Bottom Carton active'
+                      : params.style === 'reft'
+                        ? 'Roll-End Front Tuck Mailer active'
+                        : params.style === 'gable'
+                          ? 'Gable Carry Box active'
+                          : 'RTE Carton active'}
             </span>
           )}
         </div>

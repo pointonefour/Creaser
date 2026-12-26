@@ -11,11 +11,14 @@ import { computeContentBlockGeometry } from './wrapBlockGeometry';
 import { fillCurrentPathWithSpec, resolveFillSpec } from './wrapFillEngine';
 import {
   computeBagMetrics,
+  computeCrashLockMetrics,
   computeDrawerMetrics,
   computeGableMetrics,
   computePanelWindowCutout,
   computeReftMetrics,
+  computeRscMetrics,
   computeRteMetrics,
+  computeSteMetrics,
   getDefaultWindowPanel,
 } from './presets';
 
@@ -113,6 +116,15 @@ export function getAvailableWrapTargets(
 ): Array<{ id: WrapTargetId; label: string; partCode: string }> {
   if (style === 'rte') {
     return [{ id: 'carton', label: 'Carton Print Sheet', partCode: 'CARTON-01' }];
+  }
+  if (style === 'rsc') {
+    return [{ id: 'carton', label: 'RSC Shipping Sheet', partCode: 'RSC-0201' }];
+  }
+  if (style === 'ste') {
+    return [{ id: 'carton', label: 'STE Carton Sheet', partCode: 'CARTON-STE' }];
+  }
+  if (style === 'crashlock') {
+    return [{ id: 'carton', label: 'Crash-Lock Carton Sheet', partCode: 'CARTON-CLB' }];
   }
   if (style === 'reft') {
     return [{ id: 'carton', label: 'Roll-End Print Sheet', partCode: 'REFT-01' }];
@@ -604,6 +616,337 @@ export function getWrapTemplateLayout(
           kind: m.isBottomGlued ? 'glue' : 'tuck',
           rect: { x: m.x2, y: m.yBotCover, w: m.pMain, h: m.yBotTip - m.yBotCover },
         },
+      ],
+    };
+  }
+
+  if (params.style === 'rsc') {
+    const m = computeRscMetrics(params);
+    const hs = m.slotW / 2;
+    return {
+      targetId: 'carton',
+      title: 'RSC Shipping Carton (FEFCO 0201)',
+      partCode: 'RSC-0201',
+      sheetWidth: m.totalW,
+      sheetHeight: m.totalH,
+      bleed: params.bleed,
+      turnIn: 0,
+      wrapOutline: [
+        ...(m.glueLap > 0 ? [[m.x0, m.y0 + m.glueTaper] as [number, number]] : []),
+        [m.x1, m.y0],
+        [m.x1, m.yTopEdge],
+        [m.x2 - hs, m.yTopEdge],
+        [m.x2 - hs, m.y0],
+        [m.x2 + hs, m.y0],
+        [m.x2 + hs, m.yTopEdge],
+        [m.x3 - hs, m.yTopEdge],
+        [m.x3 - hs, m.y0],
+        [m.x3 + hs, m.y0],
+        [m.x3 + hs, m.yTopEdge],
+        [m.x4 - hs, m.yTopEdge],
+        [m.x4 - hs, m.y0],
+        [m.x4 + hs, m.y0],
+        [m.x4 + hs, m.yTopEdge],
+        [m.x5, m.yTopEdge],
+        [m.x5, m.yBotEdge],
+        [m.x4 + hs, m.yBotEdge],
+        [m.x4 + hs, m.y1],
+        [m.x4 - hs, m.y1],
+        [m.x4 - hs, m.yBotEdge],
+        [m.x3 + hs, m.yBotEdge],
+        [m.x3 + hs, m.y1],
+        [m.x3 - hs, m.y1],
+        [m.x3 - hs, m.yBotEdge],
+        [m.x2 + hs, m.yBotEdge],
+        [m.x2 + hs, m.y1],
+        [m.x2 - hs, m.y1],
+        [m.x2 - hs, m.yBotEdge],
+        [m.x1, m.yBotEdge],
+        [m.x1, m.y1],
+        ...(m.glueLap > 0 ? [[m.x0, m.y1 - m.glueTaper] as [number, number]] : []),
+      ],
+      foldLines: [
+        ...(m.glueLap > 0 ? [[m.x1, m.y0, m.x1, m.y1] as [number, number, number, number]] : []),
+        [m.x2, m.y0, m.x2, m.y1],
+        [m.x3, m.y0, m.x3, m.y1],
+        [m.x4, m.y0, m.x4, m.y1],
+        [m.x1, m.y0, m.x2 - hs, m.y0],
+        [m.x2 + hs, m.y0, m.x3 - hs, m.y0],
+        [m.x3 + hs, m.y0, m.x4 - hs, m.y0],
+        [m.x4 + hs, m.y0, m.x5, m.y0],
+        [m.x1, m.y1, m.x2 - hs, m.y1],
+        [m.x2 + hs, m.y1, m.x3 - hs, m.y1],
+        [m.x3 + hs, m.y1, m.x4 - hs, m.y1],
+        [m.x4 + hs, m.y1, m.x5, m.y1],
+      ],
+      panels: [
+        { id: 'front', label: 'Front Panel', role: 'front', x: m.x2, y: m.y0, w: m.pMain, h: m.bodyH, advertInset: 4, uprightRotation: 0 },
+        { id: 'back', label: 'Back Panel', role: 'back', x: m.x4, y: m.y0, w: m.pMain, h: m.bodyH, advertInset: 4, uprightRotation: 0 },
+        { id: 'left', label: 'Left Side', role: 'left', x: m.x1, y: m.y0, w: m.pSide, h: m.bodyH, advertInset: 4, uprightRotation: 0 },
+        { id: 'right', label: 'Right Side', role: 'right', x: m.x3, y: m.y0, w: m.pSide, h: m.bodyH, advertInset: 4, uprightRotation: 0 },
+        { id: 'top-front', label: 'Top Flap (Front)', role: 'top', x: m.x2 + hs, y: m.yTopEdge, w: m.pMain - m.slotW, h: m.flapH, advertInset: 3, uprightRotation: 0 },
+        { id: 'top-back', label: 'Top Flap (Back)', role: 'flap', x: m.x4 + hs, y: m.yTopEdge, w: m.pMain - hs, h: m.flapH, advertInset: 3, uprightRotation: 180 },
+        { id: 'bot-front', label: 'Bottom Flap (Front)', role: 'bottom', x: m.x2 + hs, y: m.y1, w: m.pMain - m.slotW, h: m.flapH, advertInset: 3, uprightRotation: 0 },
+        ...(m.glueLap > 0
+          ? [{ id: 'glue', label: 'Glue Joint', role: 'flap' as const, x: m.x0, y: m.y0, w: m.glueLap, h: m.bodyH, advertInset: 2, uprightRotation: 0 }]
+          : []),
+      ],
+      shadowZones: [
+        ...(m.glueLap > 0
+          ? [{ id: 'rsc-glue', label: 'Glue Joint (Hidden)', kind: 'glue' as const, rect: { x: m.x0, y: m.y0, w: m.glueLap, h: m.bodyH } }]
+          : []),
+        { id: 'rsc-top-l', label: 'Minor Flap (Under)', kind: 'fold-under', rect: { x: m.x1, y: m.yTopEdge, w: m.x2 - hs - m.x1, h: m.flapH } },
+        { id: 'rsc-top-r', label: 'Minor Flap (Under)', kind: 'fold-under', rect: { x: m.x3 + hs, y: m.yTopEdge, w: m.x4 - hs - (m.x3 + hs), h: m.flapH } },
+        { id: 'rsc-bot-l', label: 'Minor Flap (Under)', kind: 'fold-under', rect: { x: m.x1, y: m.y1, w: m.x2 - hs - m.x1, h: m.flapH } },
+        { id: 'rsc-bot-r', label: 'Minor Flap (Under)', kind: 'fold-under', rect: { x: m.x3 + hs, y: m.y1, w: m.x4 - hs - (m.x3 + hs), h: m.flapH } },
+      ],
+    };
+  }
+
+  if (params.style === 'ste') {
+    const m = computeSteMetrics(params);
+    return {
+      targetId: 'carton',
+      title: 'Straight Tuck End Carton (STE)',
+      partCode: 'CARTON-STE',
+      sheetWidth: m.totalW,
+      sheetHeight: m.totalH,
+      bleed: params.bleed,
+      turnIn: 0,
+      wrapOutline: [
+        ...(m.glueLap > 0 ? [[m.x0, m.y0 + m.glueTaper] as [number, number]] : []),
+        [m.x1, m.y0],
+        [m.x1, m.yTopDust],
+        [m.x2 - m.dustRelief - m.dustTaper, m.yTopDust],
+        [m.x2 - m.dustRelief, m.y0],
+        [m.x3 + m.dustRelief, m.y0],
+        [m.x3 + m.dustRelief + m.dustTaper, m.yTopDust],
+        [m.x4 - m.dustRelief, m.yTopDust],
+        [m.x4 - m.dustRelief, m.y0],
+        [m.x4, m.y0],
+        [m.x4, m.yTopCover],
+        [m.x4 + m.tongueInset, m.yTopCover],
+        [m.x4 + m.tongueInset, m.yTopTip],
+        [m.x5 - m.tongueInset, m.yTopTip],
+        [m.x5 - m.tongueInset, m.yTopCover],
+        [m.x5, m.yTopCover],
+        [m.x5, m.yBotCover],
+        [m.x5 - m.tongueInset, m.yBotCover],
+        [m.x5 - m.tongueInset, m.yBotTip],
+        [m.x4 + m.tongueInset, m.yBotTip],
+        [m.x4 + m.tongueInset, m.yBotCover],
+        [m.x4, m.yBotCover],
+        [m.x4, m.y1],
+        [m.x4 - m.dustRelief, m.y1],
+        [m.x4 - m.dustRelief, m.yBotDust],
+        [m.x3 + m.dustRelief + m.dustTaper, m.yBotDust],
+        [m.x3 + m.dustRelief, m.y1],
+        [m.x2 - m.dustRelief, m.y1],
+        [m.x2 - m.dustRelief - m.dustTaper, m.yBotDust],
+        [m.x1, m.yBotDust],
+        [m.x1, m.y1],
+        ...(m.glueLap > 0 ? [[m.x0, m.y1 - m.glueTaper] as [number, number]] : []),
+      ],
+      foldLines: [
+        ...(m.glueLap > 0 ? [[m.x1, m.y0, m.x1, m.y1] as [number, number, number, number]] : []),
+        [m.x2, m.y0, m.x2, m.y1],
+        [m.x3, m.y0, m.x3, m.y1],
+        [m.x4, m.y0, m.x4, m.y1],
+        [m.x1, m.y0, m.x2 - m.dustRelief, m.y0],
+        [m.x3 + m.dustRelief, m.y0, m.x4 - m.dustRelief, m.y0],
+        [m.x4, m.y0, m.x5, m.y0],
+        [m.x1, m.y1, m.x2 - m.dustRelief, m.y1],
+        [m.x3 + m.dustRelief, m.y1, m.x4 - m.dustRelief, m.y1],
+        [m.x4, m.y1, m.x5, m.y1],
+        [m.x4 + m.tongueInset + m.lockLen, m.yTopCover, m.x5 - m.tongueInset - m.lockLen, m.yTopCover],
+        [m.x4 + m.tongueInset + m.lockLen, m.yBotCover, m.x5 - m.tongueInset - m.lockLen, m.yBotCover],
+      ],
+      panels: [
+        { id: 'front', label: 'Front Panel', role: 'front', x: m.x2, y: m.y0, w: m.pMain, h: m.bodyH, advertInset: 3, uprightRotation: 0 },
+        { id: 'back', label: 'Back Panel', role: 'back', x: m.x4, y: m.y0, w: m.pMain, h: m.bodyH, advertInset: 3, uprightRotation: 0 },
+        { id: 'left', label: 'Left Side', role: 'left', x: m.x1, y: m.y0, w: m.pSide, h: m.bodyH, advertInset: 2.5, uprightRotation: 0 },
+        { id: 'right', label: 'Right Side', role: 'right', x: m.x3, y: m.y0, w: m.pSide, h: m.bodyH, advertInset: 2.5, uprightRotation: 0 },
+        { id: 'top', label: 'Top Tuck Lid', role: 'top', x: m.x4, y: m.yTopCover, w: m.pMain, h: m.tuckCoverH, advertInset: 2.5, uprightRotation: 180 },
+        { id: 'bottom', label: 'Bottom Tuck Lid', role: 'bottom', x: m.x4, y: m.y1, w: m.pMain, h: m.tuckCoverH, advertInset: 2.5, uprightRotation: 0 },
+        ...(m.glueLap > 0
+          ? [{ id: 'glue', label: 'Side Glue Flap', role: 'flap' as const, x: m.x0, y: m.y0, w: m.glueLap, h: m.bodyH, advertInset: 1.5, uprightRotation: 0 }]
+          : []),
+      ],
+      shadowZones: [
+        ...(m.glueLap > 0
+          ? [{ id: 'ste-glue', label: 'Glue Seam (Hidden)', kind: 'glue' as const, rect: { x: m.x0, y: m.y0, w: m.glueLap, h: m.bodyH } }]
+          : []),
+        { id: 'ste-dust-top-l', label: 'Dust Flap (Tucked)', kind: 'tuck', rect: { x: m.x1, y: m.yTopDust, w: m.x2 - m.x1, h: m.y0 - m.yTopDust } },
+        { id: 'ste-dust-top-r', label: 'Dust Flap (Tucked)', kind: 'tuck', rect: { x: m.x3, y: m.yTopDust, w: m.x4 - m.x3, h: m.y0 - m.yTopDust } },
+        { id: 'ste-tuck-top', label: 'Top Tongue (Inside)', kind: 'tuck', rect: { x: m.x4, y: m.yTopTip, w: m.pMain, h: m.yTopCover - m.yTopTip } },
+        { id: 'ste-dust-bot-l', label: 'Dust Flap (Tucked)', kind: 'tuck', rect: { x: m.x1, y: m.y1, w: m.x2 - m.x1, h: m.yBotDust - m.y1 } },
+        { id: 'ste-dust-bot-r', label: 'Dust Flap (Tucked)', kind: 'tuck', rect: { x: m.x3, y: m.y1, w: m.x4 - m.x3, h: m.yBotDust - m.y1 } },
+        { id: 'ste-tuck-bot', label: 'Bottom Tongue (Inside)', kind: 'tuck', rect: { x: m.x4, y: m.yBotCover, w: m.pMain, h: m.yBotTip - m.yBotCover } },
+      ],
+    };
+  }
+
+  if (params.style === 'crashlock') {
+    const m = computeCrashLockMetrics(params);
+    const backNotchX = m.x4 + m.pMain * 0.34;
+    const frontNotchX = m.x2 + m.pMain * 0.34;
+    const diagBackEnd = Math.min(m.botMainH, m.pMain * 0.48);
+    const diagFrontEnd = Math.min(m.botMainH, m.pMain * 0.48);
+    return {
+      targetId: 'carton',
+      title: m.hangTabEnabled
+        ? 'Crash-Lock Bottom Carton (w/ Hang Slot)'
+        : 'Crash-Lock / Auto-Lock Bottom Carton',
+      partCode: 'CARTON-CLB',
+      sheetWidth: m.totalW,
+      sheetHeight: m.totalH,
+      bleed: params.bleed,
+      turnIn: 0,
+      wrapOutline: [
+        ...(m.glueLap > 0 ? [[m.x0, m.y0 + m.glueTaper] as [number, number]] : []),
+        [m.x1, m.y0],
+        [m.x1, m.yTopDust],
+        [m.x2 - m.dustRelief - m.dustTaper, m.yTopDust],
+        [m.x2 - m.dustRelief, m.y0],
+        ...(m.hangTabEnabled
+          ? ([
+              [m.x2, m.y0],
+              [m.x2, m.yTopCover],
+              [m.x2 + m.tongueInset, m.yTopCover],
+              [m.x2 + m.tongueInset, m.yTopTip],
+              [m.x3 - m.tongueInset, m.yTopTip],
+              [m.x3 - m.tongueInset, m.yTopCover],
+              [m.x3, m.yTopCover],
+              [m.x3, m.y0],
+            ] as Array<[number, number]>)
+          : []),
+        [m.x3 + m.dustRelief, m.y0],
+        [m.x3 + m.dustRelief + m.dustTaper, m.yTopDust],
+        [m.x4 - m.dustRelief, m.yTopDust],
+        [m.x4 - m.dustRelief, m.y0],
+        ...(m.hangTabEnabled
+          ? ([
+              [m.x4, m.y0],
+              [m.x4, m.yHangTop],
+              [m.x5, m.yHangTop],
+              [m.x5, m.y0],
+            ] as Array<[number, number]>)
+          : ([
+              [m.x4, m.y0],
+              [m.x4, m.yTopCover],
+              [m.x4 + m.tongueInset, m.yTopCover],
+              [m.x4 + m.tongueInset, m.yTopTip],
+              [m.x5 - m.tongueInset, m.yTopTip],
+              [m.x5 - m.tongueInset, m.yTopCover],
+              [m.x5, m.yTopCover],
+              [m.x5, m.y0],
+            ] as Array<[number, number]>)),
+        [m.x5, m.y1],
+        [m.x5 - m.botHookInset, m.yBotMain],
+        [backNotchX + m.botNotchSpan / 2, m.yBotMain],
+        [backNotchX, m.yBotMain - m.botNotchDepth],
+        [backNotchX - m.botNotchSpan * 0.45, m.yBotMain],
+        [m.x4 + m.dustRelief, m.yBotMain - m.botNotchDepth * 0.55],
+        [m.x4 + m.dustRelief, m.y1],
+        [m.x4 - m.dustRelief, m.y1],
+        [m.x4 - m.dustRelief, m.yBotSide - m.botSideChamfer * 0.25],
+        [m.x3 + m.botSideChamfer, m.yBotSide],
+        [m.x3 + m.dustRelief, m.yBotSide - m.botSideChamfer * 0.65],
+        [m.x3 + m.dustRelief, m.y1],
+        [m.x3, m.y1],
+        [m.x3 - m.botHookInset, m.yBotMain],
+        [frontNotchX + m.botNotchSpan / 2, m.yBotMain],
+        [frontNotchX, m.yBotMain - m.botNotchDepth],
+        [frontNotchX - m.botNotchSpan * 0.45, m.yBotMain],
+        [m.x2 + m.dustRelief, m.yBotMain - m.botNotchDepth * 0.55],
+        [m.x2 + m.dustRelief, m.y1],
+        [m.x2 - m.dustRelief, m.y1],
+        [m.x2 - m.dustRelief, m.yBotSide - m.botSideChamfer * 0.25],
+        [m.x1 + m.botSideChamfer, m.yBotSide],
+        [m.x1, m.yBotSide - m.botSideChamfer * 0.65],
+        [m.x1, m.y1],
+        ...(m.glueLap > 0 ? [[m.x0, m.y1 - m.glueTaper] as [number, number]] : []),
+      ],
+      foldLines: [
+        ...(m.glueLap > 0 ? [[m.x1, m.y0, m.x1, m.y1] as [number, number, number, number]] : []),
+        [m.x2, m.y0, m.x2, m.y1],
+        [m.x3, m.y0, m.x3, m.y1],
+        [m.x4, m.y0, m.x4, m.y1],
+        [m.x1, m.y0, m.x2 - m.dustRelief, m.y0],
+        [m.x3 + m.dustRelief, m.y0, m.x4 - m.dustRelief, m.y0],
+        [m.x4, m.y0, m.x5, m.y0],
+        ...(m.hangTabEnabled
+          ? ([
+              [m.x2, m.y0, m.x3, m.y0],
+              [m.x2 + m.tongueInset + m.lockLen, m.yTopCover, m.x3 - m.tongueInset - m.lockLen, m.yTopCover],
+            ] as Array<[number, number, number, number]>)
+          : ([
+              [m.x4 + m.tongueInset + m.lockLen, m.yTopCover, m.x5 - m.tongueInset - m.lockLen, m.yTopCover],
+            ] as Array<[number, number, number, number]>)),
+        [m.x1, m.y1, m.x2 - m.dustRelief, m.y1],
+        [m.x2 + m.dustRelief, m.y1, m.x3, m.y1],
+        [m.x3 + m.dustRelief, m.y1, m.x4 - m.dustRelief, m.y1],
+        [m.x4 + m.dustRelief, m.y1, m.x5, m.y1],
+        [m.x3, m.y1, m.x3 - diagFrontEnd, m.y1 + diagFrontEnd],
+        [m.x5, m.y1, m.x5 - diagBackEnd, m.y1 + diagBackEnd],
+      ],
+      panels: [
+        { id: 'front', label: 'Front Panel', role: 'front', x: m.x2, y: m.y0, w: m.pMain, h: m.bodyH, advertInset: 3, uprightRotation: 0 },
+        { id: 'back', label: 'Back Panel', role: 'back', x: m.x4, y: m.y0, w: m.pMain, h: m.bodyH, advertInset: 3, uprightRotation: 0 },
+        { id: 'left', label: 'Left Side', role: 'left', x: m.x1, y: m.y0, w: m.pSide, h: m.bodyH, advertInset: 2.5, uprightRotation: 0 },
+        { id: 'right', label: 'Right Side', role: 'right', x: m.x3, y: m.y0, w: m.pSide, h: m.bodyH, advertInset: 2.5, uprightRotation: 0 },
+        {
+          id: 'top',
+          label: 'Top Tuck Lid',
+          role: 'top',
+          x: m.hangTabEnabled ? m.x2 : m.x4,
+          y: m.yTopCover,
+          w: m.pMain,
+          h: m.tuckCoverH,
+          advertInset: 2.5,
+          uprightRotation: m.hangTabEnabled ? 0 : 180,
+        },
+        ...(m.hangTabEnabled
+          ? [{ id: 'hang-tab', label: 'Hanging Header', role: 'flap' as const, x: m.x4, y: m.yHangTop, w: m.pMain, h: m.hangTabH, advertInset: 2, uprightRotation: 0 }]
+          : []),
+        ...(m.glueLap > 0
+          ? [{ id: 'glue', label: 'Side Glue Flap', role: 'flap' as const, x: m.x0, y: m.y0, w: m.glueLap, h: m.bodyH, advertInset: 1.5, uprightRotation: 0 }]
+          : []),
+      ],
+      shadowZones: [
+        ...(m.glueLap > 0
+          ? [{ id: 'clb-glue', label: 'Glue Seam (Hidden)', kind: 'glue' as const, rect: { x: m.x0, y: m.y0, w: m.glueLap, h: m.bodyH } }]
+          : []),
+        { id: 'clb-dust-top-l', label: 'Dust Flap (Tucked)', kind: 'tuck', rect: { x: m.x1, y: m.yTopDust, w: m.x2 - m.x1, h: m.y0 - m.yTopDust } },
+        { id: 'clb-dust-top-r', label: 'Dust Flap (Tucked)', kind: 'tuck', rect: { x: m.x3, y: m.yTopDust, w: m.x4 - m.x3, h: m.y0 - m.yTopDust } },
+        {
+          id: 'clb-tuck-top',
+          label: 'Tuck Tongue (Inside)',
+          kind: 'tuck',
+          rect: { x: m.hangTabEnabled ? m.x2 : m.x4, y: m.yTopTip, w: m.pMain, h: m.yTopCover - m.yTopTip },
+        },
+        {
+          id: 'clb-auto-front',
+          label: 'Auto-Lock Glue Tab',
+          kind: 'glue',
+          polygon: [
+            [m.x3, m.y1],
+            [m.x3 - m.botHookInset, m.yBotMain],
+            [m.x3 - diagFrontEnd, m.y1 + diagFrontEnd],
+          ],
+        },
+        {
+          id: 'clb-auto-back',
+          label: 'Auto-Lock Glue Tab',
+          kind: 'glue',
+          polygon: [
+            [m.x5, m.y1],
+            [m.x5 - m.botHookInset, m.yBotMain],
+            [m.x5 - diagBackEnd, m.y1 + diagBackEnd],
+          ],
+        },
+        { id: 'clb-bot-l', label: 'Crash-Lock Base', kind: 'fold-under', rect: { x: m.x1, y: m.y1, w: m.x2 - m.x1, h: m.botSideH } },
+        { id: 'clb-bot-r', label: 'Crash-Lock Base', kind: 'fold-under', rect: { x: m.x3, y: m.y1, w: m.x4 - m.x3, h: m.botSideH } },
       ],
     };
   }
@@ -1594,8 +1937,14 @@ export function buildSampleWrapDesign(
   params: BoxParams,
   layout: WrapTemplateLayout
 ): WrapSurfaceDesign {
+  const isCartonFrontHero =
+    params.style === 'rte' ||
+    params.style === 'ste' ||
+    params.style === 'crashlock' ||
+    params.style === 'rsc' ||
+    params.style === 'bag';
   const heroPanel =
-    (params.style === 'rte' || params.style === 'bag'
+    (isCartonFrontHero
       ? layout.panels.find((p) => p.role === 'front')
       : layout.panels.find((p) => p.role === 'top')) ??
     layout.panels.find((p) => p.role === 'front') ??
@@ -1603,7 +1952,7 @@ export function buildSampleWrapDesign(
 
   const frontPanel = layout.panels.find(
     (p) =>
-      (params.style === 'rte'
+      (params.style === 'rte' || params.style === 'ste' || params.style === 'crashlock' || params.style === 'rsc'
         ? p.role === 'top'
         : params.style === 'bag'
           ? p.role === 'back'
@@ -2235,7 +2584,14 @@ export function getWrapWindowCutoutInSheet(
   let panelH = 0;
   let rotate90 = false;
 
-  if (params.style === 'reft' || params.style === 'rte' || params.style === 'gable') {
+  if (
+    params.style === 'reft' ||
+    params.style === 'rte' ||
+    params.style === 'ste' ||
+    params.style === 'crashlock' ||
+    params.style === 'rsc' ||
+    params.style === 'gable'
+  ) {
     if (targetId !== 'carton') return null;
     if (params.style === 'gable') {
       const m = computeGableMetrics(params);
@@ -2262,6 +2618,45 @@ export function getWrapWindowCutoutInSheet(
         panelCy = m.yBaseBot + m.wallH / 2;
         panelW = m.baseW;
         panelH = m.wallH;
+      }
+    } else if (params.style === 'rsc') {
+      const m = computeRscMetrics(params);
+      if (activePanel === 'top') {
+        panelCx = (m.x2 + m.x3) / 2;
+        panelCy = (m.yTopEdge + m.y0) / 2;
+        panelW = m.pMain - m.slotW;
+        panelH = m.flapH;
+      } else {
+        panelCx = (m.x2 + m.x3) / 2;
+        panelCy = (m.y0 + m.y1) / 2;
+        panelW = m.pMain;
+        panelH = m.bodyH;
+      }
+    } else if (params.style === 'ste') {
+      const m = computeSteMetrics(params);
+      if (activePanel === 'top') {
+        panelCx = (m.x4 + m.x5) / 2;
+        panelCy = (m.yTopCover + m.y0) / 2;
+        panelW = m.pMain;
+        panelH = m.tuckCoverH;
+      } else {
+        panelCx = (m.x2 + m.x3) / 2;
+        panelCy = (m.y0 + m.y1) / 2;
+        panelW = m.pMain;
+        panelH = m.bodyH;
+      }
+    } else if (params.style === 'crashlock') {
+      const m = computeCrashLockMetrics(params);
+      if (activePanel === 'top') {
+        panelCx = m.hangTabEnabled ? (m.x2 + m.x3) / 2 : (m.x4 + m.x5) / 2;
+        panelCy = (m.yTopCover + m.y0) / 2;
+        panelW = m.pMain;
+        panelH = m.tuckCoverH;
+      } else {
+        panelCx = (m.x2 + m.x3) / 2;
+        panelCy = (m.y0 + m.y1) / 2;
+        panelW = m.pMain;
+        panelH = m.bodyH;
       }
     } else {
       const m = computeRteMetrics(params);
