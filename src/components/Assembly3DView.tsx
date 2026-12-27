@@ -37,10 +37,13 @@ import {
   FoamDesignState,
   ImportedMeshMeta,
   PaperCompartmentBody,
+  PaperTrayConfig,
+  SubContainerConfig,
   WrapDesignMap,
   WrapTargetId,
 } from '../types/dieline';
 import { formatDim } from '../engine/presets';
+import { buildPaperTrayGroup3D, buildSubContainerGroup3D } from '../engine/insertAddons3d';
 import {
   AxisViewDirection,
   CameraOrientationGizmo,
@@ -117,6 +120,8 @@ interface Assembly3DViewProps {
   drawerCompartments?: DrawerCompartmentConfig[];
   importedMeshes?: ImportedMeshMeta[];
   importedMeshObjectsRef?: React.MutableRefObject<Map<string, THREE.Group>>;
+  subContainers?: SubContainerConfig[];
+  paperTrays?: PaperTrayConfig[];
   compact?: boolean;
   onExpand3D?: () => void;
 }
@@ -316,6 +321,8 @@ function FullAssembly3DView({
   drawerCompartments,
   importedMeshes = [],
   importedMeshObjectsRef,
+  subContainers = [],
+  paperTrays = [],
   compact = false,
   onExpand3D,
 }: Assembly3DViewProps) {
@@ -2749,6 +2756,8 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
       fallbackMesh?: CompartmentMeshState;
       foam?: FoamDesignState;
       products: ImportedMeshMeta[];
+      subContainers: SubContainerConfig[];
+      paperTrays: PaperTrayConfig[];
     }> => {
       if (
         params.style === 'drawer' &&
@@ -2766,6 +2775,8 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
             fallbackMesh: cfg.paperBodies[0]?.mesh,
             foam: cfg.foamState,
             products: cfg.importedMeshes ?? [],
+            subContainers: cfg.subContainers ?? [],
+            paperTrays: cfg.paperTrays ?? [],
           };
         });
       }
@@ -2777,6 +2788,8 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
           fallbackMesh: paperMesh,
           foam: foamState,
           products: importedMeshes,
+          subContainers,
+          paperTrays,
         },
       ];
     };
@@ -3094,6 +3107,25 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
           }
         }
 
+        // Straight Tuck End (STE) sub-containers inside this cavity
+        if (slot.subContainers && slot.subContainers.length > 0) {
+          for (const sub of slot.subContainers) {
+            if (!sub.visible) continue;
+            slotGroup.add(buildSubContainerGroup3D(sub));
+          }
+        }
+
+        // Hanging rectangular paper trays with mandatory extended rim flaps
+        if (slot.paperTrays && slot.paperTrays.length > 0) {
+          const refBodyMesh = activeBodies[0]?.mesh ?? slot.fallbackMesh;
+          const refDeckY = refBodyMesh ? refBodyMesh.deckHeight : Math.max(12, params.height * 0.5);
+          const refRects = refBodyMesh ? refBodyMesh.rectCutouts : [];
+          for (const tray of slot.paperTrays) {
+            if (!tray.visible) continue;
+            slotGroup.add(buildPaperTrayGroup3D(tray, refRects, refDeckY));
+          }
+        }
+
         // Optional imported product reference meshes riding inside this compartment slot
         if (showProducts && slot.products.length > 0 && importedMeshObjectsRef) {
           const prodContainer = new THREE.Group();
@@ -3146,6 +3178,8 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
     params,
     importedMeshes,
     importedMeshObjectsRef,
+    subContainers,
+    paperTrays,
     textureRevision,
   ]);
 

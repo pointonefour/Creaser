@@ -598,12 +598,61 @@ export interface PaperCompartmentBody {
   mesh: CompartmentMeshState;
 }
 
+export interface SubContainerConfig {
+  id: string;
+  name: string;
+  visible: boolean;
+  colorHex?: string;
+  /** Straight Tuck End (STE) internal dimensions in mm */
+  length: number;
+  width: number;
+  height: number;
+  boardThickness: number;
+  /** Position in mm relative to box interior center & floor (y = 0) */
+  posX: number;
+  posY: number;
+  posZ: number;
+  rotationYDeg: number;
+  rotationXDeg?: number;
+  rotationZDeg?: number;
+  /** Lid/tuck preview fold progress (0 = open flat, 100 = fully closed) */
+  foldProgress: number;
+}
+
+export interface PaperTrayConfig {
+  id: string;
+  name: string;
+  visible: boolean;
+  colorHex?: string;
+  /** Linked rectangular cutout id (strictly rectangular only; never circular) */
+  sourceRectCutoutId?: string;
+  /** Sync dimensions, center, and optionally array with the linked rectangular cutout */
+  syncWithCutoutArray?: boolean;
+  /** Inner opening dimensions in mm (sized to fit rectangular cutout minus clearance) */
+  innerWidth: number;
+  innerDepth: number;
+  /** Cup drop depth below the insert deck in mm */
+  cupHeight: number;
+  /** Mandatory extended outer rim flap width in mm (>= 4mm so cup hangs by rim) */
+  rimWidth: number;
+  /** Fit clearance inside cutout in mm */
+  clearanceMm: number;
+  boardThickness: number;
+  /** Base center in mm (relative to box interior center XZ) */
+  cx: number;
+  cz: number;
+  /** Array repeat modifier (countX, countZ, offsetX, offsetZ, offsetScale, centered) */
+  arrayRepeat?: FoamArrayModifier;
+}
+
 export interface DrawerCompartmentConfig {
   mode: CompartmentMode;
   paperBodies: PaperCompartmentBody[];
   activePaperBodyId: string;
   foamState: FoamDesignState;
   importedMeshes: ImportedMeshMeta[];
+  subContainers?: SubContainerConfig[];
+  paperTrays?: PaperTrayConfig[];
 }
 
 export type CompartmentSelectionSnapshot =
@@ -614,6 +663,7 @@ export type CompartmentSelectionSnapshot =
   | { kind: 'slot'; id: string }
   | { kind: 'foam-cutout'; ids: string[] }
   | { kind: 'mesh'; id: string }
+  | { kind: 'subcontainer'; id: string }
   | null;
 
 export interface CompartmentHistorySnapshot {
@@ -621,7 +671,7 @@ export interface CompartmentHistorySnapshot {
   activePaperBodyId: string;
   foamState: FoamDesignState;
   importedMeshes: ImportedMeshMeta[];
+  subContainers?: SubContainerConfig[];
+  paperTrays?: PaperTrayConfig[];
   selection?: CompartmentSelectionSnapshot;
 }
-
-

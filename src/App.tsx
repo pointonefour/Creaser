@@ -36,6 +36,7 @@ import {
 } from './engine/compartmentMeshEngine';
 import { DielineIssue, validateDieline } from './engine/dielineValidator';
 import { buildFoamTechnicalDieline } from './engine/foamBooleanEngine';
+import { clonePaperTrays, cloneSubContainers } from './engine/insertAddonsEngine';
 import { BUILTIN_PRESETS, DEFAULT_BOX_PARAMS, getDrawerCount } from './engine/presets';
 import {
   cloneDrawerSlot,
@@ -65,8 +66,10 @@ import {
   ImportedMeshMeta,
   LayerName,
   PaperCompartmentBody,
+  PaperTrayConfig,
   PartScope,
   SavedPreset,
+  SubContainerConfig,
   WrapDesignMap,
   WrapTargetId,
 } from './types/dieline';
@@ -121,6 +124,9 @@ function sanitizeRestoredSelection(
   if (sel.kind === 'foam-cutout') {
     const validIds = sel.ids.filter((id) => snap.foamState.cutouts.some((c) => c.id === id));
     return validIds.length > 0 ? { kind: 'foam-cutout', ids: validIds } : null;
+  }
+  if (sel.kind === 'subcontainer') {
+    return (snap.subContainers ?? []).some((s) => s.id === sel.id) ? { ...sel } : null;
   }
   const body =
     snap.paperBodies.find((b) => b.id === snap.activePaperBodyId) ?? snap.paperBodies[0];
@@ -511,6 +517,8 @@ export default function App() {
   const activePaperBodyId = activeSlot.activePaperBodyId;
   const foamState = activeSlot.foamState;
   const importedMeshes = activeSlot.importedMeshes;
+  const subContainers = activeSlot.subContainers ?? [];
+  const paperTrays = activeSlot.paperTrays ?? [];
 
   const activePaperBody = useMemo(
     () => paperBodies.find((b) => b.id === activePaperBodyId) ?? paperBodies[0],
@@ -567,6 +575,20 @@ export default function App() {
         ...slot,
         importedMeshes: typeof action === 'function' ? action(slot.importedMeshes) : action,
       }));
+    },
+    [updateActiveSlot]
+  );
+
+  const setSubContainers = useCallback(
+    (next: SubContainerConfig[]) => {
+      updateActiveSlot((slot) => ({ ...slot, subContainers: next }));
+    },
+    [updateActiveSlot]
+  );
+
+  const setPaperTrays = useCallback(
+    (next: PaperTrayConfig[]) => {
+      updateActiveSlot((slot) => ({ ...slot, paperTrays: next }));
     },
     [updateActiveSlot]
   );
@@ -1165,6 +1187,8 @@ export default function App() {
     activePaperBodyId,
     foamState,
     importedMeshes,
+    subContainers,
+    paperTrays,
     selection: compartmentSelection,
   });
   currentSnapshotRef.current = {
@@ -1172,6 +1196,8 @@ export default function App() {
     activePaperBodyId,
     foamState,
     importedMeshes,
+    subContainers,
+    paperTrays,
     selection: compartmentSelection,
   };
   const activeHistory = drawerHistories[clampedDrawerIndex] ?? { past: [], future: [] };
@@ -1184,6 +1210,8 @@ export default function App() {
         activePaperBodyId: src.activePaperBodyId,
         foamState: cloneFoamState(src.foamState),
         importedMeshes: cloneImportedMetasList(src.importedMeshes),
+        subContainers: cloneSubContainers(src.subContainers),
+        paperTrays: clonePaperTrays(src.paperTrays),
         selection: cloneCompartmentSelection(
           baseSnapshot !== undefined ? src.selection : compartmentSelectionRef.current
         ),
@@ -1233,11 +1261,15 @@ export default function App() {
       activePaperBodyId: cur.activePaperBodyId,
       foamState: cloneFoamState(cur.foamState),
       importedMeshes: cloneImportedMetasList(cur.importedMeshes),
+      subContainers: cloneSubContainers(cur.subContainers),
+      paperTrays: clonePaperTrays(cur.paperTrays),
       selection: cloneCompartmentSelection(compartmentSelectionRef.current),
     };
     const nextBodies = target.paperBodies.map(clonePaperBody);
     const nextFoam = cloneFoamState(target.foamState);
     const nextMeshes = cloneImportedMetasList(target.importedMeshes);
+    const nextSubs = cloneSubContainers(target.subContainers);
+    const nextTrays = clonePaperTrays(target.paperTrays);
     const restoredSel = sanitizeRestoredSelection(target);
 
     currentSnapshotRef.current = {
@@ -1245,6 +1277,8 @@ export default function App() {
       activePaperBodyId: target.activePaperBodyId,
       foamState: nextFoam,
       importedMeshes: nextMeshes,
+      subContainers: nextSubs,
+      paperTrays: nextTrays,
       selection: restoredSel,
     };
     compartmentSelectionRef.current = restoredSel;
@@ -1261,6 +1295,8 @@ export default function App() {
       activePaperBodyId: target.activePaperBodyId,
       foamState: nextFoam,
       importedMeshes: nextMeshes,
+      subContainers: nextSubs,
+      paperTrays: nextTrays,
     }));
     setCompartmentSelection(restoredSel);
     setDrawerHistories(nextMap);
@@ -1277,11 +1313,15 @@ export default function App() {
       activePaperBodyId: cur.activePaperBodyId,
       foamState: cloneFoamState(cur.foamState),
       importedMeshes: cloneImportedMetasList(cur.importedMeshes),
+      subContainers: cloneSubContainers(cur.subContainers),
+      paperTrays: clonePaperTrays(cur.paperTrays),
       selection: cloneCompartmentSelection(compartmentSelectionRef.current),
     };
     const nextBodies = target.paperBodies.map(clonePaperBody);
     const nextFoam = cloneFoamState(target.foamState);
     const nextMeshes = cloneImportedMetasList(target.importedMeshes);
+    const nextSubs = cloneSubContainers(target.subContainers);
+    const nextTrays = clonePaperTrays(target.paperTrays);
     const restoredSel = sanitizeRestoredSelection(target);
 
     currentSnapshotRef.current = {
@@ -1289,6 +1329,8 @@ export default function App() {
       activePaperBodyId: target.activePaperBodyId,
       foamState: nextFoam,
       importedMeshes: nextMeshes,
+      subContainers: nextSubs,
+      paperTrays: nextTrays,
       selection: restoredSel,
     };
     compartmentSelectionRef.current = restoredSel;
@@ -1305,6 +1347,8 @@ export default function App() {
       activePaperBodyId: target.activePaperBodyId,
       foamState: nextFoam,
       importedMeshes: nextMeshes,
+      subContainers: nextSubs,
+      paperTrays: nextTrays,
     }));
     setCompartmentSelection(restoredSel);
     setDrawerHistories(nextMap);
@@ -1939,6 +1983,10 @@ export default function App() {
                 importedMeshes={importedMeshes}
                 onChangeImportedMeshes={setImportedMeshes}
                 importedMeshObjectsRef={importedMeshObjectsRef}
+                subContainers={subContainers}
+                onChangeSubContainers={setSubContainers}
+                paperTrays={paperTrays}
+                onChangePaperTrays={setPaperTrays}
                 selection={compartmentSelection}
                 onChangeSelection={handleChangeCompartmentSelection}
                 canUndo={activeHistory.past.length > 0}
@@ -1978,6 +2026,8 @@ export default function App() {
               drawerCompartments={visibleDrawerCompartments}
               importedMeshes={importedMeshes}
               importedMeshObjectsRef={importedMeshObjectsRef}
+              subContainers={subContainers}
+              paperTrays={paperTrays}
             />
           </div>
         )}

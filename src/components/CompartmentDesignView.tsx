@@ -82,7 +82,12 @@ import {
   PaperCompartmentBody,
   PaperEdgeSlot,
   PaperRectCutout,
+  PaperTrayConfig,
+  SubContainerConfig,
 } from '../types/dieline';
+import { buildPaperTrayGroup3D, buildSubContainerGroup3D } from '../engine/insertAddons3d';
+import { createTrayFromRectCutout } from '../engine/insertAddonsEngine';
+import { InsertAddonsPanels } from './InsertAddonsPanels';
 import {
   addCircleCutout,
   addCornerRelief,
@@ -210,6 +215,10 @@ interface CompartmentDesignViewProps {
   importedMeshes: ImportedMeshMeta[];
   onChangeImportedMeshes: (next: ImportedMeshMeta[]) => void;
   importedMeshObjectsRef: React.MutableRefObject<Map<string, THREE.Group>>;
+  subContainers?: SubContainerConfig[];
+  onChangeSubContainers?: (next: SubContainerConfig[]) => void;
+  paperTrays?: PaperTrayConfig[];
+  onChangePaperTrays?: (next: PaperTrayConfig[]) => void;
   selection: CompartmentSelectionSnapshot;
   onChangeSelection: (next: CompartmentSelectionSnapshot, recordHistory?: boolean) => void;
   canUndo: boolean;
@@ -310,6 +319,10 @@ export function CompartmentDesignView({
   importedMeshes,
   onChangeImportedMeshes,
   importedMeshObjectsRef,
+  subContainers = [],
+  onChangeSubContainers,
+  paperTrays = [],
+  onChangePaperTrays,
   selection,
   onChangeSelection,
   canUndo,
@@ -710,6 +723,17 @@ export function CompartmentDesignView({
   importedMeshesRef.current = importedMeshes;
   const onChangeImportedMeshesRef = useRef(onChangeImportedMeshes);
   onChangeImportedMeshesRef.current = onChangeImportedMeshes;
+  const subContainersRef = useRef(subContainers);
+  subContainersRef.current = subContainers;
+  const onChangeSubContainersRef = useRef(onChangeSubContainers);
+  onChangeSubContainersRef.current = onChangeSubContainers;
+  const subContainerStartSnapshotRef = useRef<{
+    baseSnapshot: CompartmentHistorySnapshot;
+    id: string;
+    startL: number;
+    startW: number;
+    startH: number;
+  } | null>(null);
   const onPushHistoryRef = useRef(onPushHistory);
   onPushHistoryRef.current = onPushHistory;
   const onUndoRef = useRef(onUndo);
@@ -739,6 +763,7 @@ export function CompartmentDesignView({
     paperGroup: THREE.Group;
     foamGroup: THREE.Group;
     importedGroup: THREE.Group;
+    addonsGroup: THREE.Group;
     previewGroup: THREE.Group;
     slicePreviewGroup: THREE.Group;
     extrudeGizmoGroup: THREE.Group;
@@ -1101,6 +1126,7 @@ export function CompartmentDesignView({
     const paperGroup = new THREE.Group();
     const foamGroup = new THREE.Group();
     const importedGroup = new THREE.Group();
+    const addonsGroup = new THREE.Group();
     const previewGroup = new THREE.Group();
     const slicePreviewGroup = new THREE.Group();
     const extrudeGizmoGroup = new THREE.Group();
@@ -1114,6 +1140,7 @@ export function CompartmentDesignView({
       paperGroup,
       foamGroup,
       importedGroup,
+      addonsGroup,
       previewGroup,
       slicePreviewGroup,
       extrudeGizmoGroup,
@@ -1308,6 +1335,7 @@ export function CompartmentDesignView({
       paperGroup,
       foamGroup,
       importedGroup,
+      addonsGroup,
       previewGroup,
       slicePreviewGroup,
       extrudeGizmoGroup,
@@ -1611,6 +1639,60 @@ export function CompartmentDesignView({
           invalidateShadows();
         }
       }
+
+      if (dragging && sel?.kind === 'subcontainer') {
+        const sub = subContainersRef.current.find((s) => s.id === sel.id);
+        if (sub) {
+          subContainerStartSnapshotRef.current = {
+            baseSnapshot: captureCurrentSnapshot(),
+            id: sub.id,
+            startL: Math.max(12, sub.length),
+            startW: Math.max(12, sub.width),
+            startH: Math.max(12, sub.height),
+          };
+        }
+      } else if (!dragging && sel?.kind === 'subcontainer' && subContainerStartSnapshotRef.current) {
+        const snap = subContainerStartSnapshotRef.current;
+        subContainerStartSnapshotRef.current = null;
+        const obj = addonsGroup.children.find(
+          (c) => c.userData.kind === 'subcontainer' && c.userData.id === sel.id
+        );
+        if (obj && onChangeSubContainersRef.current) {
+          const sx = Math.max(0.1, obj.scale.x);
+          const sy = Math.max(0.1, obj.scale.y);
+          const sz = Math.max(0.1, obj.scale.z);
+          const nextPosX = Number(obj.position.x.toFixed(1));
+          const nextPosY = Number(Math.max(0, obj.position.y).toFixed(1));
+          const nextPosZ = Number(obj.position.z.toFixed(1));
+          const nextRotX = Number(THREE.MathUtils.radToDeg(obj.rotation.x).toFixed(1));
+          const nextRotY = Number(THREE.MathUtils.radToDeg(obj.rotation.y).toFixed(1));
+          const nextRotZ = Number(THREE.MathUtils.radToDeg(obj.rotation.z).toFixed(1));
+          const nextL = Math.max(12, Number((snap.startL * sx).toFixed(1)));
+          const nextH = Math.max(12, Number((snap.startH * sy).toFixed(1)));
+          const nextW = Math.max(12, Number((snap.startW * sz).toFixed(1)));
+          obj.scale.set(1, 1, 1);
+          onPushHistoryRef.current(snap.baseSnapshot);
+          onChangeSubContainersRef.current(
+            subContainersRef.current.map((s) =>
+              s.id === sel.id
+                ? {
+                    ...s,
+                    length: nextL,
+                    width: nextW,
+                    height: nextH,
+                    posX: nextPosX,
+                    posY: nextPosY,
+                    posZ: nextPosZ,
+                    rotationXDeg: nextRotX,
+                    rotationYDeg: nextRotY,
+                    rotationZDeg: nextRotZ,
+                  }
+                : s
+            )
+          );
+          invalidateShadows();
+        }
+      }
     });
 
     transform.addEventListener('objectChange', () => {
@@ -1868,6 +1950,14 @@ export function CompartmentDesignView({
           } else {
             requestRender();
           }
+        }
+      } else if (sel?.kind === 'subcontainer') {
+        const obj = addonsGroup.children.find(
+          (c) => c.userData.kind === 'subcontainer' && c.userData.id === sel.id
+        );
+        if (obj) {
+          if (obj.position.y < 0) obj.position.y = 0;
+          requestRender();
         }
       }
     });
@@ -4289,6 +4379,17 @@ export function CompartmentDesignView({
           return;
         }
       }
+      const addonHits = raycaster.intersectObjects(addonsGroup.children, true);
+      if (addonHits.length > 0) {
+        let aObj: THREE.Object3D | null = addonHits[0].object;
+        while (aObj && aObj.userData.kind !== 'subcontainer') {
+          aObj = aObj.parent;
+        }
+        if (aObj?.userData.kind === 'subcontainer' && aObj.userData.id) {
+          setSelection({ kind: 'subcontainer', id: aObj.userData.id }, true);
+          return;
+        }
+      }
 
       if (modeRef.current !== 'paper') {
         if (importedHits.length === 0 && foamCutoutHits.length === 0) setSelection(null, true);
@@ -4782,6 +4883,7 @@ export function CompartmentDesignView({
         importedGroup.remove(importedGroup.children[0]);
       }
       loadedMeshes.clear();
+      disposeGroup(addonsGroup);
       disposeGroup(previewGroup);
       disposeGroup(slicePreviewGroup);
       disposeGroup(extrudeGizmoGroup);
@@ -5600,6 +5702,45 @@ export function CompartmentDesignView({
   }, [mode, foamState, cavity, selection]);
 
   /* ======================================================================== */
+  /* Sync Straight Tuck Sub-Containers & Hanging Rectangular Paper Trays      */
+  /* ======================================================================== */
+  useEffect(() => {
+    const refs = sceneRefs.current;
+    if (!refs) return;
+    const attached = refs.transform.object;
+    if (attached && attached.parent === refs.addonsGroup) {
+      refs.transform.detach();
+    }
+    refs.disposeGroup(refs.addonsGroup);
+
+    for (const sub of subContainers) {
+      if (!sub.visible) continue;
+      refs.addonsGroup.add(buildSubContainerGroup3D(sub));
+    }
+
+    for (const tray of paperTrays) {
+      if (!tray.visible) continue;
+      refs.addonsGroup.add(
+        buildPaperTrayGroup3D(tray, paperMesh.rectCutouts, paperMesh.deckHeight)
+      );
+    }
+
+    const sel = selectionRef.current;
+    if (sel?.kind === 'subcontainer') {
+      const match = refs.addonsGroup.children.find(
+        (c) => c.userData.kind === 'subcontainer' && c.userData.id === sel.id
+      );
+      if (match) {
+        refs.transform.setMode(gizmoModeRef.current);
+        refs.transform.attach(match);
+      }
+    }
+
+    refs.invalidateShadows();
+    refs.requestRender();
+  }, [subContainers, paperTrays, paperMesh.rectCutouts, paperMesh.deckHeight]);
+
+  /* ======================================================================== */
   /* Sync 3D Extrude Direction Gizmo (Triad + Arrow + Translucent Ghost)      */
   /* ======================================================================== */
   useEffect(() => {
@@ -5962,6 +6103,16 @@ export function CompartmentDesignView({
       }
     }
 
+    if (selection?.kind === 'subcontainer') {
+      const subObj = refs.addonsGroup.children.find(
+        (c) => c.userData.kind === 'subcontainer' && c.userData.id === selection.id
+      );
+      if (subObj) {
+        syncAttachment(subObj, gizmoMode, true, true, true);
+        return;
+      }
+    }
+
     if (mode === 'foam' && selection?.kind === 'foam-cutout') {
       const selSet = new Set(selection.ids);
       const selectedCutouts = foamState.cutouts.filter((c) => selSet.has(c.id));
@@ -6096,7 +6247,7 @@ export function CompartmentDesignView({
       refs.transform.detach();
       refs.requestRender();
     }
-  }, [mode, tool, selection, paperMesh, foamState, gizmoMode, extrudeDepthMm, edgeExtrudeDelta]);
+  }, [mode, tool, selection, paperMesh, foamState, gizmoMode, extrudeDepthMm, edgeExtrudeDelta, subContainers]);
 
   /* ======================================================================== */
   /* Visible Mesh Helpers & Foreign 3D Importer (.GLB / .GLTF / .OBJ / .STL)  */
@@ -7151,6 +7302,7 @@ export function CompartmentDesignView({
     if (
       !selection ||
       selection.kind === 'mesh' ||
+      selection.kind === 'subcontainer' ||
       selection.kind === 'circle' ||
       selection.kind === 'rect' ||
       selection.kind === 'slot' ||
@@ -7732,6 +7884,35 @@ export function CompartmentDesignView({
             />
           </div>
 
+          {/* Floating Volume Gizmo Mode Bar (Move / Rotate / Scale) for Sub-Containers & Imported Meshes */}
+          {(selection?.kind === 'subcontainer' || selection?.kind === 'mesh') && (
+            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 sage-hud-surface rounded-lg p-1 flex items-center gap-1 shadow-lg border border-[#c4b8a1]/60 dark:border-[#3c434f]">
+              <span className="px-2 text-[10px] font-semibold text-[#574e41] dark:text-[#d8d4cc] whitespace-nowrap">
+                {selection.kind === 'subcontainer' ? 'Sub-Box Gizmo' : 'Volume Gizmo'}
+              </span>
+              {(
+                [
+                  { id: 'translate', label: 'Location' },
+                  { id: 'rotate', label: 'Rotation' },
+                  { id: 'scale', label: 'Scale' },
+                ] as const
+              ).map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setGizmoMode(m.id)}
+                  className={`px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer transition-colors ${
+                    gizmoMode === m.id
+                      ? 'bg-[#5d4d38] dark:bg-[#8a6534] text-white'
+                      : 'bg-[#efe9dc] dark:bg-[#23272e] text-[#383127] dark:text-white hover:bg-[#e1d8c5] dark:hover:bg-[#323842]'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+          )}
+
           {webglLost && (
             <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#2f2a22]/80 p-4">
               <div className="sage-hud-surface rounded-xl px-4 py-3 max-w-sm text-center space-y-2">
@@ -7761,7 +7942,7 @@ export function CompartmentDesignView({
                 </span>
               )}
               {selection?.kind === 'foam-cutout' && selection.ids.length > 1 && (
-                <span className="ml-2 px-1.5 py-0.5 rounded bg-cyan-100 text-cyan-900 font-semibold text-[10px]">
+                <span className="ml-2 px-1.5 py-0.5 rounded bg-cyan-100 dark:bg-cyan-950/80 text-cyan-900 dark:text-cyan-100 font-semibold text-[10px]">
                   {selection.ids.length} cutouts selected
                 </span>
               )}
@@ -10065,11 +10246,11 @@ export function CompartmentDesignView({
                         <span
                           className={`font-mono text-[10px] px-1.5 py-0.5 rounded font-semibold ${
                             selectedEdges.every((e) => e.isCut)
-                              ? 'bg-[#452828] text-[#9b2c2c] dark:text-[#ff9c9c]'
+                              ? 'bg-[#f6dfdf] dark:bg-[#452828] text-[#9b2c2c] dark:text-[#ff9c9c]'
                               : selectedEdges.every((e) => !e.isCut && isEdgeCoplanar(paperMesh, e))
                                 ? 'bg-[#dde6db] dark:bg-[#1e3124] text-[#3f5943] dark:text-[#a8f0bc]'
                                 : selectedEdges.every((e) => !e.isCut)
-                                  ? 'bg-[#263647] text-[#1e4e79] dark:text-[#93c5fd]'
+                                  ? 'bg-[#dce7f3] dark:bg-[#263647] text-[#1e4e79] dark:text-[#93c5fd]'
                                   : 'bg-[#f2e5bf] dark:bg-[#473311] text-[#6c4f13] dark:text-[#ffe08a]'
                           }`}
                         >
@@ -10536,7 +10717,7 @@ export function CompartmentDesignView({
                       Snap to edge for 50/50 split
                     </span>
                   </div>
-                  <div className="grid grid-cols-3 gap-1 p-0.5 bg-[#efe9dc] dark:bg-[#23272e] border border-cyan-200 rounded text-[10px]">
+                  <div className="grid grid-cols-3 gap-1 p-0.5 bg-[#efe9dc] dark:bg-[#23272e] border border-cyan-200 dark:border-cyan-700/60 rounded text-[10px]">
                     {(
                       [
                         { id: 'auto', label: 'Auto Surface / Fold' },
@@ -10629,7 +10810,7 @@ export function CompartmentDesignView({
                         key={c.id}
                         onClick={() => !isConfirmed && setSelection({ kind: 'circle', id: c.id }, true)}
                         className={`p-2 border rounded space-y-1.5 text-[11px] cursor-pointer ${
-                          active ? 'bg-indigo-50 dark:bg-indigo-950/65 border-indigo-400' : 'bg-[#efe9dc] dark:bg-[#23272e] border-[#c4b8a1]/38 dark:border-[#343a44]'
+                          active ? 'bg-indigo-50 dark:bg-indigo-950/75 border-indigo-400 dark:border-indigo-500 ring-1 ring-indigo-400/40' : 'bg-[#efe9dc] dark:bg-[#23272e] border-[#c4b8a1]/38 dark:border-[#343a44]'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1.5">
@@ -10652,7 +10833,7 @@ export function CompartmentDesignView({
                               className="w-full min-w-0 px-1.5 py-0.5 rounded border border-[#c4b8a1]/35 dark:border-[#343a44] bg-white/75 dark:bg-[#1c1f24]/75 focus:bg-white dark:focus:bg-[#262b33] focus:border-indigo-500 outline-none font-semibold text-[#332d24] dark:text-white text-[11px] disabled:opacity-60"
                             />
                             {c.foldEdgeId && (
-                              <span className="shrink-0 px-1 py-0.5 rounded bg-cyan-100 text-cyan-800 dark:text-cyan-200 text-[9px] font-mono">
+                              <span className="shrink-0 px-1 py-0.5 rounded bg-cyan-100 dark:bg-cyan-950/80 text-cyan-800 dark:text-cyan-200 text-[9px] font-mono">
                                 Fold-Split
                               </span>
                             )}
@@ -10967,7 +11148,7 @@ export function CompartmentDesignView({
                         key={rc.id}
                         onClick={() => !isConfirmed && setSelection({ kind: 'rect', id: rc.id }, true)}
                         className={`p-2 border rounded space-y-1.5 text-[11px] cursor-pointer ${
-                          active ? 'bg-indigo-50 dark:bg-indigo-950/65 border-indigo-400' : 'bg-[#efe9dc] dark:bg-[#23272e] border-[#c4b8a1]/38 dark:border-[#343a44]'
+                          active ? 'bg-indigo-50 dark:bg-indigo-950/75 border-indigo-400 dark:border-indigo-500 ring-1 ring-indigo-400/40' : 'bg-[#efe9dc] dark:bg-[#23272e] border-[#c4b8a1]/38 dark:border-[#343a44]'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1.5">
@@ -10990,7 +11171,7 @@ export function CompartmentDesignView({
                               className="w-full min-w-0 px-1.5 py-0.5 rounded border border-[#c4b8a1]/35 dark:border-[#343a44] bg-white/75 dark:bg-[#1c1f24]/75 focus:bg-white dark:focus:bg-[#262b33] focus:border-indigo-500 outline-none font-semibold text-[#332d24] dark:text-white text-[11px] disabled:opacity-60"
                             />
                             {rc.foldEdgeId && (
-                              <span className="shrink-0 px-1 py-0.5 rounded bg-cyan-100 text-cyan-800 dark:text-cyan-200 text-[9px] font-mono">
+                              <span className="shrink-0 px-1 py-0.5 rounded bg-cyan-100 dark:bg-cyan-950/80 text-cyan-800 dark:text-cyan-200 text-[9px] font-mono">
                                 Fold-Split
                               </span>
                             )}
@@ -11055,6 +11236,26 @@ export function CompartmentDesignView({
                             >
                               Array
                             </button>
+                            {onChangePaperTrays && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onPushHistory();
+                                  onChangePaperTrays([
+                                    ...paperTrays,
+                                    createTrayFromRectCutout(rc, paperMesh.deckHeight, paperTrays),
+                                  ]);
+                                  setHoverInfoSafe(
+                                    `Added hanging rectangular paper tray for ${rc.label || rc.id}`
+                                  );
+                                }}
+                                title="Attach hanging rectangular cup paper tray with mandatory rim flap"
+                                className="px-1 py-0.5 rounded border border-amber-500/60 bg-amber-50 dark:bg-amber-950/70 text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/70 text-[9px] font-semibold cursor-pointer"
+                              >
+                                + Tray
+                              </button>
+                            )}
                             <button
                               type="button"
                               disabled={isConfirmed}
@@ -11333,7 +11534,7 @@ export function CompartmentDesignView({
 
                 {/* Active Mesh Polygon Boolean Cutouts (Non-destructive until confirmed) */}
                 {(paperMesh.meshCutouts?.length ?? 0) > 0 && (
-                  <div className="p-2.5 rounded border border-rose-200 bg-rose-50/40 space-y-1.5 text-xs">
+                  <div className="p-2.5 rounded border border-rose-200 dark:border-rose-800/70 bg-rose-50/40 dark:bg-rose-950/40 space-y-1.5 text-xs">
                     <span className="font-semibold text-[#332d24] dark:text-white block">
                       Imported Mesh Boolean Cuts ({paperMesh.meshCutouts.length})
                     </span>
@@ -11633,7 +11834,7 @@ export function CompartmentDesignView({
                       onClick={(e) => toggleCutoutSelection(e.shiftKey)}
                       className={`p-2.5 border rounded space-y-1.5 text-[11px] cursor-pointer transition-colors ${
                         isSelectedCutout
-                          ? 'bg-cyan-50/90 border-cyan-500 ring-1 ring-cyan-400/50'
+                          ? 'bg-cyan-50/90 dark:bg-cyan-950/70 border-cyan-500 dark:border-cyan-400 ring-1 ring-cyan-400/50 text-[#252019] dark:text-white'
                           : 'bg-[#efe9dc] dark:bg-[#23272e] border-[#c4b8a1]/38 dark:border-[#343a44] hover:border-[#c4b8a1]/70'
                       }`}
                     >
@@ -12078,7 +12279,7 @@ export function CompartmentDesignView({
 
                       {/* Foam Cutout Array Repeat Controls */}
                       {isRepeatOpen && (
-                        <div className="mt-1.5 pt-1.5 border-t border-indigo-100 bg-indigo-50/40 rounded p-2 space-y-1.5">
+                        <div className="mt-1.5 pt-1.5 border-t border-indigo-100 dark:border-indigo-800/60 bg-indigo-50/40 dark:bg-indigo-950/45 rounded p-2 space-y-1.5">
                           <div className="flex items-center justify-between">
                             <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-800 dark:text-indigo-200">
                               Array Repeat ({totalInst} inst.)
@@ -12474,6 +12675,58 @@ export function CompartmentDesignView({
                 ))}
               </div>
               </CollapsiblePanel>
+            )}
+
+            {onChangeSubContainers && onChangePaperTrays && (
+              <InsertAddonsPanels
+                params={params}
+                deckY={paperMesh.deckHeight}
+                rectCutouts={paperMesh.rectCutouts ?? []}
+                subContainers={subContainers}
+                onChangeSubContainers={onChangeSubContainers}
+                paperTrays={paperTrays}
+                onChangePaperTrays={onChangePaperTrays}
+                selectedSubContainerId={selection?.kind === 'subcontainer' ? selection.id : null}
+                onSelectSubContainer={(id) =>
+                  setSelection(id ? { kind: 'subcontainer', id } : null, true)
+                }
+                gizmoMode={gizmoMode}
+                onChangeGizmoMode={setGizmoMode}
+                onCutMatchingTrayHoles={(tray) => {
+                  const clr = Math.max(0, tray.clearanceMm ?? 0.2);
+                  const w = Math.max(4, Number((tray.innerWidth + clr * 2).toFixed(2)));
+                  const d = Math.max(4, Number((tray.innerDepth + clr * 2).toFixed(2)));
+                  const withHole = addPaperRectCutout(
+                    paperMesh,
+                    tray.cx,
+                    tray.cz,
+                    w,
+                    d,
+                    1.5,
+                    `${tray.name} Hole`
+                  );
+                  const newList = withHole.rectCutouts ?? [];
+                  const created = newList[newList.length - 1];
+                  if (!created) return;
+                  const finalMesh = tray.arrayRepeat
+                    ? updatePaperRectCutout(withHole, created.id, {
+                        arrayRepeat: { ...tray.arrayRepeat },
+                      })
+                    : withHole;
+                  commitPaperMesh(finalMesh);
+                  onChangePaperTrays(
+                    paperTrays.map((t) =>
+                      t.id === tray.id
+                        ? { ...t, sourceRectCutoutId: created.id, syncWithCutoutArray: true }
+                        : t
+                    )
+                  );
+                  setHoverInfoSafe(
+                    `Cut matching ${tray.arrayRepeat?.countX ?? 1}×${tray.arrayRepeat?.countZ ?? 1} rectangular holes in deck for ${tray.name}`
+                  );
+                }}
+                onPushHistory={() => onPushHistory()}
+              />
             )}
           </div>
         </aside>

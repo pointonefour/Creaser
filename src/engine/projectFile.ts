@@ -9,6 +9,7 @@ import {
 } from '../types/dieline';
 import { clonePaperBody, createPaperCompartmentBody } from './compartmentMeshEngine';
 import { createInitialFoamState } from './foamBooleanEngine';
+import { clonePaperTrays, cloneSubContainers } from './insertAddonsEngine';
 import { DEFAULT_BOX_PARAMS, getDrawerCount } from './presets';
 import { createDefaultWrapDesigns, getDefaultWrapTargetForStyle } from './wrapUvEngine';
 import { saveBlobWithLocation } from '../utils/fileLocationManager';
@@ -128,6 +129,8 @@ export function createDefaultDrawerSlot(params: BoxParams): DrawerCompartmentCon
     activePaperBodyId: initialBody.id,
     foamState: createInitialFoamState(params),
     importedMeshes: [],
+    subContainers: [],
+    paperTrays: [],
   };
 }
 
@@ -144,6 +147,8 @@ export function cloneDrawerSlot(src: DrawerCompartmentConfig): DrawerCompartment
       : clonedBodies[0]?.id ?? 'body-1',
     foamState: cloneFoamState(src.foamState),
     importedMeshes: cloneImportedMetasList(src.importedMeshes ?? []),
+    subContainers: cloneSubContainers(src.subContainers),
+    paperTrays: clonePaperTrays(src.paperTrays),
   };
 }
 
