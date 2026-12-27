@@ -301,6 +301,190 @@ export function getSurfaceFinishSpec(finish?: PaperFinish | string): SurfaceFini
   return SURFACE_FINISH_SPECS.matte;
 }
 
+/**
+ * Returns 1.0 for isotropic/organic finishes (cardboard, kraft, rough-paper) so stochastic
+ * sampling rotates cells freely, or 0.0 for directional woven fabrics so warp/weft stay aligned.
+ */
+export function getFinishStochasticRotate(finish?: PaperFinish | string): number {
+  const spec = getSurfaceFinishSpec(finish);
+  return spec.category === 'fabric' || spec.category === 'synthetic' ? 0.0 : 1.0;
+}
+
+/**
+ * Strength of low-scale procedural macro noise tone/roughness blending to eliminate repetition
+ * across broad flat box panels.
+ */
+export function getFinishMacroNoiseStrength(finish?: PaperFinish | string): number {
+  const spec = getSurfaceFinishSpec(finish);
+  if (!spec.textureUrl) return 0.0;
+  if (spec.id === 'cardboard' || spec.id === 'kraft' || spec.id === 'jute') return 0.24;
+  if (spec.id === 'rough-paper' || spec.id === 'canvas' || spec.id === 'linen') return 0.19;
+  return 0.14;
+}
+
+/**
+ * Shared GLSL ES 3.00 helper implementing Heitz & Neyret 3-tap simplex triangle stochastic
+ * sampling with variance-preserving blending, tangent-space normal counter-rotation,
+ * continuous-derivative textureGrad mip selection, and 2-octave low-scale macro noise.
+ */
+export const FC_STOCHASTIC_GLSL_COMMON = /* glsl */ `
+vec2 fcHash22(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.xx + p3.yz) * p3.zy);
+}
+
+float fcHash21(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+float fcValueNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  float a = fcHash21(i);
+  float b = fcHash21(i + vec2(1.0, 0.0));
+  float c = fcHash21(i + vec2(0.0, 1.0));
+  float d = fcHash21(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+float fcMacroFbm(vec2 p) {
+  float n1 = fcValueNoise(p);
+  float n2 = fcValueNoise(p * 2.13 + vec2(17.3, 9.2));
+  return n1 * 0.64 + n2 * 0.36;
+}
+
+vec2 fcRot2(vec2 v, float ang) {
+  float c = cos(ang);
+  float s = sin(ang);
+  return vec2(c * v.x - s * v.y, s * v.x + c * v.y);
+}
+
+struct FcStoch {
+  vec2 uv1;
+  vec2 uv2;
+  vec2 uv3;
+  vec2 ddx1;
+  vec2 ddy1;
+  vec2 ddx2;
+  vec2 ddy2;
+  vec2 ddx3;
+  vec2 ddy3;
+  float ang1;
+  float ang2;
+  float ang3;
+  vec3 w;
+  float invVar;
+  float macro;
+};
+
+FcStoch fcBuildStoch(vec2 tileUv, vec2 ddx, vec2 ddy, float rotateAmt) {
+  FcStoch st;
+  // Low-frequency procedural macro noise across multiple tile lengths (-0.5 .. +0.5)
+  float mBroad = fcMacroFbm(tileUv * 0.14 + vec2(3.7, 1.9));
+  float mMid = fcValueNoise(tileUv * 0.35 + vec2(11.4, 5.2));
+  st.macro = (mBroad * 0.68 + mMid * 0.32) - 0.5;
+
+  // Simplex triangle lattice; isotropic textures use tighter patches + full random rotation,
+  // while woven fabrics use wider patches + crisp axis-aligned phase shifts to keep threads straight.
+  float latticeScale = rotateAmt > 0.5 ? 0.58 : 0.44;
+  vec2 warpedLattice = tileUv * latticeScale + vec2(st.macro * 0.16, -st.macro * 0.12);
+  const float K = 0.57735026919;
+  vec2 skewUv = mat2(1.0, -K, 0.0, 2.0 * K) * warpedLattice;
+  vec2 baseId = floor(skewUv);
+  vec3 t = vec3(fract(skewUv), 0.0);
+  t.z = 1.0 - t.x - t.y;
+
+  vec2 id1;
+  vec2 id2;
+  vec2 id3;
+  vec3 rawW;
+  if (t.z > 0.0) {
+    rawW = vec3(t.z, t.y, t.x);
+    id1 = baseId;
+    id2 = baseId + vec2(0.0, 1.0);
+    id3 = baseId + vec2(1.0, 0.0);
+  } else {
+    rawW = vec3(-t.z, 1.0 - t.y, 1.0 - t.x);
+    id1 = baseId + vec2(1.0, 1.0);
+    id2 = baseId + vec2(1.0, 0.0);
+    id3 = baseId + vec2(0.0, 1.0);
+  }
+
+  float p = rotateAmt > 0.5 ? 4.2 : 9.0;
+  vec3 wp = pow(max(rawW, vec3(0.0001)), vec3(p));
+  st.w = wp / max(0.0001, wp.x + wp.y + wp.z);
+  st.invVar = min(1.75, 1.0 / max(0.1, length(st.w)));
+
+  vec2 h1 = fcHash22(id1);
+  vec2 h2 = fcHash22(id2);
+  vec2 h3 = fcHash22(id3);
+  vec2 o1 = fcHash22(id1 + vec2(19.7, 43.1)) * 7.31;
+  vec2 o2 = fcHash22(id2 + vec2(19.7, 43.1)) * 7.31;
+  vec2 o3 = fcHash22(id3 + vec2(19.7, 43.1)) * 7.31;
+
+  st.ang1 = rotateAmt > 0.5 ? h1.x * 6.2831853 : 0.0;
+  st.ang2 = rotateAmt > 0.5 ? h2.x * 6.2831853 : 0.0;
+  st.ang3 = rotateAmt > 0.5 ? h3.x * 6.2831853 : 0.0;
+
+  st.uv1 = fcRot2(tileUv, st.ang1) + o1;
+  st.uv2 = fcRot2(tileUv, st.ang2) + o2;
+  st.uv3 = fcRot2(tileUv, st.ang3) + o3;
+
+  st.ddx1 = fcRot2(ddx, st.ang1);
+  st.ddy1 = fcRot2(ddy, st.ang1);
+  st.ddx2 = fcRot2(ddx, st.ang2);
+  st.ddy2 = fcRot2(ddy, st.ang2);
+  st.ddx3 = fcRot2(ddx, st.ang3);
+  st.ddy3 = fcRot2(ddy, st.ang3);
+  return st;
+}
+
+float fcStochScalar(sampler2D tex, FcStoch st, float center, float vpAmt) {
+  float s1 = textureGrad(tex, st.uv1, st.ddx1, st.ddy1).r;
+  float s2 = textureGrad(tex, st.uv2, st.ddx2, st.ddy2).r;
+  float s3 = textureGrad(tex, st.uv3, st.ddx3, st.ddy3).r;
+  float vp = mix(1.0, st.invVar, vpAmt);
+  float d = (st.w.x * (s1 - center) + st.w.y * (s2 - center) + st.w.z * (s3 - center)) * vp;
+  return clamp(center + d, 0.0, 1.0);
+}
+
+float fcStochGreen(sampler2D tex, FcStoch st, float vpAmt) {
+  float s1 = textureGrad(tex, st.uv1, st.ddx1, st.ddy1).g;
+  float s2 = textureGrad(tex, st.uv2, st.ddx2, st.ddy2).g;
+  float s3 = textureGrad(tex, st.uv3, st.ddx3, st.ddy3).g;
+  float mean = s1 * st.w.x + s2 * st.w.y + s3 * st.w.z;
+  float vp = mix(1.0, st.invVar, vpAmt);
+  float d = (st.w.x * (s1 - mean) + st.w.y * (s2 - mean) + st.w.z * (s3 - mean)) * vp;
+  return clamp(mean + d, 0.02, 0.99);
+}
+
+vec3 fcStochColor(sampler2D tex, FcStoch st, float vpAmt) {
+  vec3 c1 = textureGrad(tex, st.uv1, st.ddx1, st.ddy1).rgb;
+  vec3 c2 = textureGrad(tex, st.uv2, st.ddx2, st.ddy2).rgb;
+  vec3 c3 = textureGrad(tex, st.uv3, st.ddx3, st.ddy3).rgb;
+  vec3 baseMean = c1 * st.w.x + c2 * st.w.y + c3 * st.w.z;
+  float mLum = dot(baseMean, vec3(0.299, 0.587, 0.114));
+  float l1 = dot(c1, vec3(0.299, 0.587, 0.114));
+  float l2 = dot(c2, vec3(0.299, 0.587, 0.114));
+  float l3 = dot(c3, vec3(0.299, 0.587, 0.114));
+  float vp = mix(1.0, st.invVar, vpAmt);
+  float dLum = (st.w.x * (l1 - mLum) + st.w.y * (l2 - mLum) + st.w.z * (l3 - mLum)) * (vp - 1.0);
+  return max(vec3(0.0), baseMean + vec3(dLum));
+}
+
+vec2 fcStochNormalXY(sampler2D tex, FcStoch st, float vpAmt) {
+  vec2 n1 = fcRot2(textureGrad(tex, st.uv1, st.ddx1, st.ddy1).xy * 2.0 - 1.0, -st.ang1);
+  vec2 n2 = fcRot2(textureGrad(tex, st.uv2, st.ddx2, st.ddy2).xy * 2.0 - 1.0, -st.ang2);
+  vec2 n3 = fcRot2(textureGrad(tex, st.uv3, st.ddx3, st.ddy3).xy * 2.0 - 1.0, -st.ang3);
+  float vp = mix(1.0, st.invVar, vpAmt);
+  return (n1 * st.w.x + n2 * st.w.y + n3 * st.w.z) * vp;
+}
+`;
+
 export interface FinishPbrTextures {
   albedo: THREE.Texture | null;
   mask: THREE.Texture;

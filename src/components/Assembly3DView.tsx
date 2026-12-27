@@ -94,7 +94,10 @@ import {
   PaperPbrTextureSet,
 } from '../engine/paperMaterials';
 import {
+  FC_STOCHASTIC_GLSL_COMMON,
+  getFinishMacroNoiseStrength,
   getFinishPbrTextures,
+  getFinishStochasticRotate,
   getFlatNormalTexture,
   getSurfaceFinishSpec,
   SURFACE_FINISH_LIST,
@@ -557,10 +560,17 @@ function FullAssembly3DView({
     const perspCam = new THREE.PerspectiveCamera(
       36,
       aspect,
-      Math.max(2, sceneScaleRef * 0.025),
-      Math.max(3000, sceneScaleRef * 10)
+      Math.max(3, sceneScaleRef * 0.04),
+      Math.max(2500, sceneScaleRef * 8)
     );
-    const orthoCam = new THREE.OrthographicCamera(-200 * aspect, 200 * aspect, 200, -200, -5000, 20000);
+    const orthoCam = new THREE.OrthographicCamera(
+      -200 * aspect,
+      200 * aspect,
+      200,
+      -200,
+      -sceneScaleRef * 4,
+      sceneScaleRef * 6
+    );
     const activeCam = projectionModeRef.current === 'ortho' ? orthoCam : perspCam;
 
     const baseCamDist = Math.max(240, sceneScaleRef * 1.48);
@@ -707,6 +717,85 @@ function FullAssembly3DView({
       sheenColor: new THREE.Color('#f4efe6'),
       envMapIntensity: initStudio.envIntensity,
     });
+    const fcBoardUniforms = {
+      uBoardHasTex: { value: initShellSpec.textureUrl ? 1.0 : 0.0 },
+      uBoardStochRotate: { value: getFinishStochasticRotate(shellFinish) },
+      uBoardMacroStrength: { value: getFinishMacroNoiseStrength(shellFinish) },
+    };
+    boardMat.userData.fcBoardUniforms = fcBoardUniforms;
+    boardMat.customProgramCacheKey = () => 'foldcraft-board-stochastic-v1';
+    boardMat.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, fcBoardUniforms);
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+uniform float uBoardHasTex;
+uniform float uBoardStochRotate;
+uniform float uBoardMacroStrength;
+${FC_STOCHASTIC_GLSL_COMMON}`
+        )
+        .replace(
+          '#include <map_fragment>',
+          `#ifdef USE_MAP
+  vec2 fcBoardUv = vMapUv;
+  vec2 fcBoardDdx = dFdx(fcBoardUv);
+  vec2 fcBoardDdy = dFdy(fcBoardUv);
+  FcStoch fcBoardSt;
+  if (uBoardHasTex > 0.5) {
+    fcBoardSt = fcBuildStoch(fcBoardUv, fcBoardDdx, fcBoardDdy, uBoardStochRotate);
+    vec3 fcBoardCol = fcStochColor(map, fcBoardSt, uBoardStochRotate > 0.5 ? 0.65 : 0.35);
+    fcBoardCol *= clamp(1.0 + fcBoardSt.macro * uBoardMacroStrength * 0.55, 0.84, 1.16);
+    diffuseColor.rgb *= fcBoardCol;
+  } else {
+    vec4 sampledDiffuseColor = texture2D( map, vMapUv );
+    diffuseColor *= sampledDiffuseColor;
+  }
+#endif`
+        )
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `float roughnessFactor = roughness;
+#ifdef USE_ROUGHNESSMAP
+  #ifdef USE_MAP
+    if (uBoardHasTex > 0.5) {
+      float fcBoardR = fcStochGreen(roughnessMap, fcBoardSt, uBoardStochRotate > 0.5 ? 0.55 : 0.25);
+      roughnessFactor *= clamp(fcBoardR + fcBoardSt.macro * uBoardMacroStrength * 0.28, 0.06, 0.99);
+    } else {
+      vec4 texelRoughness = texture2D( roughnessMap, vRoughnessMapUv );
+      roughnessFactor *= texelRoughness.g;
+    }
+  #else
+    vec4 texelRoughness = texture2D( roughnessMap, vRoughnessMapUv );
+    roughnessFactor *= texelRoughness.g;
+  #endif
+#endif`
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          `#ifdef USE_NORMALMAP_TANGENTSPACE
+  vec3 mapN;
+  #ifdef USE_MAP
+    if (uBoardHasTex > 0.5) {
+      vec2 fcBNxy = fcStochNormalXY(normalMap, fcBoardSt, uBoardStochRotate > 0.5 ? 0.65 : 0.3);
+      mapN = vec3(fcBNxy, 1.0);
+    } else {
+      mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;
+      #if defined( USE_PACKED_NORMALMAP )
+        mapN = vec3( mapN.xy, sqrt( saturate( 1.0 - dot( mapN.xy, mapN.xy ) ) ) );
+      #endif
+    }
+  #else
+    mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;
+    #if defined( USE_PACKED_NORMALMAP )
+      mapN = vec3( mapN.xy, sqrt( saturate( 1.0 - dot( mapN.xy, mapN.xy ) ) ) );
+    #endif
+  #endif
+  mapN.xy *= normalScale;
+  normal = normalize( tbn * mapN );
+#endif`
+        );
+    };
     const paperMat = new THREE.MeshPhysicalMaterial({
       color: 0xfaf7ef,
       roughness: 0.82,
@@ -826,8 +915,8 @@ function FullAssembly3DView({
       orthoCam.right = halfW;
       orthoCam.top = halfH;
       orthoCam.bottom = -halfH;
-      orthoCam.near = -sceneScaleRef * 10;
-      orthoCam.far = sceneScaleRef * 14;
+      orthoCam.near = -sceneScaleRef * 4;
+      orthoCam.far = sceneScaleRef * 6;
       orthoCam.updateProjectionMatrix();
     };
     if (activeCam === orthoCam) {
@@ -1276,8 +1365,8 @@ function FullAssembly3DView({
     if (Math.abs(ctx.lastScaleRef - sceneScaleRef) > 1) {
       ctx.lastScaleRef = sceneScaleRef;
       ctx.baseCamDist = Math.max(240, sceneScaleRef * 1.48);
-      ctx.perspCam.near = Math.max(2, sceneScaleRef * 0.025);
-      ctx.perspCam.far = Math.max(3000, sceneScaleRef * 10);
+      ctx.perspCam.near = Math.max(3, sceneScaleRef * 0.04);
+      ctx.perspCam.far = Math.max(2500, sceneScaleRef * 8);
       ctx.perspCam.updateProjectionMatrix();
       const sc = sceneScaleRef * 1.25;
       ctx.keyLight.shadow.camera.left = -sc;
@@ -1357,6 +1446,19 @@ function FullAssembly3DView({
     mat.sheenRoughness = spec.sheenRoughness;
     mat.envMapIntensity =
       spec.clearcoat > 0.15 ? curStudio.envIntensity * 1.18 : curStudio.envIntensity;
+
+    const bu = mat.userData?.fcBoardUniforms as
+      | {
+          uBoardHasTex: { value: number };
+          uBoardStochRotate: { value: number };
+          uBoardMacroStrength: { value: number };
+        }
+      | undefined;
+    if (bu) {
+      bu.uBoardHasTex.value = texSet.albedo ? 1.0 : 0.0;
+      bu.uBoardStochRotate.value = getFinishStochasticRotate(shellFinish);
+      bu.uBoardMacroStrength.value = getFinishMacroNoiseStrength(shellFinish);
+    }
 
     if (prevHasMap !== nextHasMap || prevVC !== false) {
       mat.needsUpdate = true;
@@ -1517,6 +1619,8 @@ function FullAssembly3DView({
         });
         const finUvScale = 32 / finSpec.tileMm;
         const hasSurfaceMask = finTex.ready && finSpec.maskStrength > 0.001 && Boolean(finTex.albedo) ? 1.0 : 0.0;
+        const finStochRotate = getFinishStochasticRotate(design.paperFinish);
+        const finMacroStrength = getFinishMacroNoiseStrength(design.paperFinish);
 
         const finishRoughnessMap = finTex.roughness;
         const finishNormalMap = finTex.normal;
@@ -1549,6 +1653,8 @@ function FullAssembly3DView({
             uHasSurfaceMask: { value: hasSurfaceMask },
             uSurfaceMaskUvScale: { value: finUvScale },
             uSurfaceMaskStrength: { value: finSpec.maskStrength },
+            uSurfaceStochRotate: { value: finStochRotate },
+            uSurfaceMacroStrength: { value: finMacroStrength },
           };
 
           mat = new THREE.MeshPhysicalMaterial({
@@ -1569,7 +1675,7 @@ function FullAssembly3DView({
           });
           mat.userData.fcUniforms = fcUniforms;
           mat.userData.fcFinishId = finSpec.id;
-          mat.customProgramCacheKey = () => 'foldcraft-wrap-plasticy-print-v3';
+          mat.customProgramCacheKey = () => 'foldcraft-wrap-stochastic-v4';
           mat.onBeforeCompile = (shader) => {
             Object.assign(shader.uniforms, fcUniforms);
 
@@ -1606,7 +1712,10 @@ uniform vec2 uMaskTexelSize;
 uniform sampler2D uSurfaceMaskMap;
 uniform float uHasSurfaceMask;
 uniform float uSurfaceMaskUvScale;
-uniform float uSurfaceMaskStrength;`
+uniform float uSurfaceMaskStrength;
+uniform float uSurfaceStochRotate;
+uniform float uSurfaceMacroStrength;
+${FC_STOCHASTIC_GLSL_COMMON}`
               )
               .replace(
                 '#include <map_fragment>',
@@ -1627,11 +1736,16 @@ float fcInkGradY = 0.0;
     }
   }
 #endif
+vec2 fcTileUv = vFcWorldUv * uSurfaceMaskUvScale;
+vec2 fcTileDdx = dFdx(fcTileUv);
+vec2 fcTileDdy = dFdy(fcTileUv);
+FcStoch fcSt;
 if (uHasSurfaceMask > 0.5) {
-  float fcMaskLum = texture2D(uSurfaceMaskMap, vFcWorldUv * uSurfaceMaskUvScale).r;
-  float fcRelief = (fcMaskLum - 0.5) * 2.0;
+  fcSt = fcBuildStoch(fcTileUv, fcTileDdx, fcTileDdy, uSurfaceStochRotate);
+  float fcMaskLum = fcStochScalar(uSurfaceMaskMap, fcSt, 0.5, uSurfaceStochRotate > 0.5 ? 0.72 : 0.35);
+  float fcRelief = (fcMaskLum - 0.5) * 2.0 + fcSt.macro * uSurfaceMacroStrength * 1.45;
   float fcMaskWeight = uSurfaceMaskStrength * (1.0 - fcPrintMask * 0.84);
-  float fcTexFactor = clamp(1.0 + fcRelief * fcMaskWeight * 0.52, 0.44, 1.28);
+  float fcTexFactor = clamp(1.0 + fcRelief * fcMaskWeight * 0.52, 0.44, 1.3);
   diffuseColor.rgb *= fcTexFactor;
 }`
               )
@@ -1639,20 +1753,29 @@ if (uHasSurfaceMask > 0.5) {
                 '#include <roughnessmap_fragment>',
                 `float roughnessFactor = roughness;
 #ifdef USE_ROUGHNESSMAP
-  vec2 fcRoughUv = uHasSurfaceMask > 0.5 ? (vFcWorldUv * uSurfaceMaskUvScale) : vRoughnessMapUv;
-  vec4 texelRoughness = texture2D( roughnessMap, fcRoughUv );
-  roughnessFactor *= texelRoughness.g;
+  if (uHasSurfaceMask > 0.5) {
+    float fcStochR = fcStochGreen(roughnessMap, fcSt, uSurfaceStochRotate > 0.5 ? 0.55 : 0.25);
+    roughnessFactor *= clamp(fcStochR + fcSt.macro * uSurfaceMacroStrength * 0.32, 0.06, 0.99);
+  } else {
+    vec4 texelRoughness = texture2D( roughnessMap, vRoughnessMapUv );
+    roughnessFactor *= texelRoughness.g;
+  }
 #endif
 roughnessFactor = mix(roughnessFactor, clamp(uPrintRoughness, 0.04, 0.85), fcPrintMask);`
               )
               .replace(
                 '#include <normal_fragment_maps>',
                 `#ifdef USE_NORMALMAP_TANGENTSPACE
-  vec2 fcNormUv = uHasSurfaceMask > 0.5 ? (vFcWorldUv * uSurfaceMaskUvScale) : vNormalMapUv;
-  vec3 mapN = texture2D( normalMap, fcNormUv ).xyz * 2.0 - 1.0;
-  #if defined( USE_PACKED_NORMALMAP )
-    mapN = vec3( mapN.xy, sqrt( saturate( 1.0 - dot( mapN.xy, mapN.xy ) ) ) );
-  #endif
+  vec3 mapN;
+  if (uHasSurfaceMask > 0.5) {
+    vec2 fcNxy = fcStochNormalXY(normalMap, fcSt, uSurfaceStochRotate > 0.5 ? 0.68 : 0.3);
+    mapN = vec3(fcNxy, 1.0);
+  } else {
+    mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;
+    #if defined( USE_PACKED_NORMALMAP )
+      mapN = vec3( mapN.xy, sqrt( saturate( 1.0 - dot( mapN.xy, mapN.xy ) ) ) );
+    #endif
+  }
   mapN.xy *= normalScale;
   mapN.xy *= mix(1.0, 0.16, fcPrintMask);
   mapN.x += fcInkGradX;
@@ -1716,6 +1839,8 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                 uHasSurfaceMask: { value: number };
                 uSurfaceMaskUvScale: { value: number };
                 uSurfaceMaskStrength: { value: number };
+                uSurfaceStochRotate: { value: number };
+                uSurfaceMacroStrength: { value: number };
               }
             | undefined;
           if (u) {
@@ -1732,6 +1857,8 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
             u.uHasSurfaceMask.value = hasSurfaceMask;
             u.uSurfaceMaskUvScale.value = finUvScale;
             u.uSurfaceMaskStrength.value = finSpec.maskStrength;
+            u.uSurfaceStochRotate.value = finStochRotate;
+            u.uSurfaceMacroStrength.value = finMacroStrength;
           }
           mat.needsUpdate = true;
         }
@@ -2975,18 +3102,18 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
             const solidifyMap = useSolidify ? computeSheetSolidifyOffsets(bodyMesh, paperT) : null;
             const bodyMat = new THREE.MeshPhysicalMaterial({
               color: body.colorHex,
-              roughness: 1.0,
-              roughnessMap: ctx.paperPbr.paperRoughness,
-              normalMap: ctx.paperPbr.paperNormal,
-              normalScale: new THREE.Vector2(0.68, 0.68),
+              roughness: 0.84,
               metalness: 0.0,
               ior: 1.45,
               specularIntensity: 0.14,
-              sheen: studioRef.current.paperSheen,
-              sheenRoughness: 0.66,
+              sheen: studioRef.current.paperSheen * 0.45,
+              sheenRoughness: 0.72,
               sheenColor: new THREE.Color('#f7f2e8'),
               envMapIntensity: studioRef.current.envIntensity,
               side: useSolidify ? THREE.FrontSide : THREE.DoubleSide,
+              polygonOffset: !useSolidify,
+              polygonOffsetFactor: !useSolidify ? 1 : 0,
+              polygonOffsetUnits: !useSolidify ? 1 : 0,
             });
             ctx.dynamicPaperMaterials.push(bodyMat);
 
@@ -3072,6 +3199,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                 }
                 if (sheetGeo) {
                   const fMesh = new THREE.Mesh(sheetGeo, bodyMat);
+                  fMesh.position.y += 0.15;
                   fMesh.castShadow = true;
                   fMesh.receiveShadow = true;
                   slotGroup.add(fMesh);
@@ -3232,6 +3360,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
 
                 if (!wireframe) {
                   const tierMesh = new THREE.Mesh(tierGeom, mat);
+                  tierMesh.position.y = 0.15;
                   tierMesh.castShadow = tier.cutDepth === 0;
                   tierMesh.receiveShadow = true;
                   slotGroup.add(tierMesh);
@@ -3239,7 +3368,9 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
 
                 if (wireframe || compEdgeOpacity > 0) {
                   const edgesGeo = new THREE.EdgesGeometry(tierGeom, 28);
-                  slotGroup.add(new THREE.LineSegments(edgesGeo, ctx.compEdgeMat));
+                  const edgesObj = new THREE.LineSegments(edgesGeo, ctx.compEdgeMat);
+                  edgesObj.position.y = 0.15;
+                  slotGroup.add(edgesObj);
                 }
 
                 if (wireframe) {

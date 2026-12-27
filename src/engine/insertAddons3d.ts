@@ -66,124 +66,122 @@ export function buildSubContainerGroup3D(sub: SubContainerConfig): THREE.Group {
     return mesh;
   };
 
-  const dustLen = Math.max(6, Math.min(W * 0.52, H * 0.45));
-  const tongueH = Math.max(6, Math.min(16, W * 0.38, H * 0.34));
+  const sep = Math.max(0.18, T * 0.14);
+  const layerOff = T + sep;
+  const dustLen = Math.max(6, Math.min(W * 0.52, H * 0.45) - sep);
+  const tongueH = Math.max(6, Math.min(16, W * 0.38, H * 0.34) - sep);
   const glueLap = Math.max(5, Math.min(12, W * 0.35));
 
   // 1. Anchored Bottom Tuck Cover lying flat on y = T/2 (x in [-L/2, L/2], z in [-W/2, W/2])
   const bottomCover = makePanel(L, T, W, 0, T / 2, 0);
   group.add(bottomCover);
 
-  // 1a. Bottom Tuck Tongue at front edge (+Z): folds UP (+Y) inside front wall via rotateX(-PI/2)
+  // 1a. Bottom Tuck Tongue at front edge (+Z): tucks INSIDE front wall (+layerOff inward along -Z)
   const bottomTonguePivot = new THREE.Group();
-  bottomTonguePivot.position.set(0, T / 2, W / 2);
+  bottomTonguePivot.position.set(0, T / 2, W / 2 - layerOff * tongueT);
   bottomTonguePivot.rotation.x = -(Math.PI * 0.5) * tongueT;
   bottomTonguePivot.add(
-    makePanel(Math.max(6, L - T * 2.5), T * 0.9, tongueH, 0, 0, tongueH / 2, true)
+    makePanel(Math.max(6, L - T * 3.2), T * 0.85, tongueH, 0, 0, tongueH / 2, true)
   );
   group.add(bottomTonguePivot);
 
   // 2. Back Wall hinged from bottom cover back edge (-Z):
-  //    Extends along local -Z from 0 to -H. rotateX(+PI/2) swings -Z straight UP (+Y world).
-  //    After +90° X rotation: local -Z -> +Y world (up), local +Y -> -Z world (outward), local -Y -> +Z world (inward).
+  //    Offset slightly by T*0.5 along +Y after folding so edges sit cleanly between covers.
   const backWallPivot = new THREE.Group();
-  backWallPivot.position.set(0, T / 2, -W / 2);
+  backWallPivot.position.set(0, T / 2, -W / 2 - sep * 0.5 * wallT);
   backWallPivot.rotation.x = (Math.PI * 0.5) * wallT;
   backWallPivot.add(makePanel(L, T, H, 0, 0, -H / 2));
   group.add(backWallPivot);
 
-  // 3. Left Side Wall hinged from Back Wall left edge (-L/2):
-  //    In Back Wall local frame (after +90° X): local +Y -> world +Z (INWARD), local -Z -> world +Y (UP).
-  //    Extends along local -X from 0 to -W. rotateZ(-PI/2) swings -X toward local +Y (inward +Z world).
-  //    After -90° Z rotation: local +Y -> world +X (INWARD into box).
+  // 3. Left Side Wall hinged from Back Wall left edge (-L/2)
   const leftWallPivot = new THREE.Group();
   leftWallPivot.position.set(-L / 2, 0, 0);
   leftWallPivot.rotation.z = -(Math.PI * 0.5) * wallT;
   leftWallPivot.add(makePanel(W, T, H, -W / 2, 0, -H / 2));
   backWallPivot.add(leftWallPivot);
 
-  // Left Bottom Dust Flap (at z = 0, extends +Z): swings toward local +Y (inward) via rotateX(-PI/2)
+  // Left Bottom Dust Flap: offset strictly INSIDE bottom cover (+layerOff along local +Y)
   const leftBotDust = new THREE.Group();
-  leftBotDust.position.set(-W / 2, 0, 0);
+  leftBotDust.position.set(-W / 2, layerOff * dustT, 0);
   leftBotDust.rotation.x = -(Math.PI * 0.5) * dustT;
-  leftBotDust.add(makePanel(Math.max(4, W - T * 2), T * 0.9, dustLen, 0, 0, dustLen / 2, true));
+  leftBotDust.add(makePanel(Math.max(4, W - T * 3), T * 0.85, dustLen, 0, 0, dustLen / 2, true));
   leftWallPivot.add(leftBotDust);
 
-  // Left Top Dust Flap (at z = -H, extends -Z): swings toward local +Y (inward) via rotateX(+PI/2)
+  // Left Top Dust Flap: offset strictly INSIDE top cover (+layerOff along local +Y)
   const leftTopDust = new THREE.Group();
-  leftTopDust.position.set(-W / 2, 0, -H);
+  leftTopDust.position.set(-W / 2, layerOff * dustT, -H);
   leftTopDust.rotation.x = (Math.PI * 0.5) * dustT;
-  leftTopDust.add(makePanel(Math.max(4, W - T * 2), T * 0.9, dustLen, 0, 0, -dustLen / 2, true));
+  leftTopDust.add(makePanel(Math.max(4, W - T * 3), T * 0.85, dustLen, 0, 0, -dustLen / 2, true));
   leftWallPivot.add(leftTopDust);
 
-  // 4. Right Side Wall hinged from Back Wall right edge (+L/2):
-  //    Extends along local +X from 0 to +W. rotateZ(+PI/2) swings +X toward local +Y (inward +Z world).
-  //    After +90° Z rotation: local +Y -> world -X (INWARD into box).
+  // 4. Right Side Wall hinged from Back Wall right edge (+L/2)
   const rightWallPivot = new THREE.Group();
   rightWallPivot.position.set(L / 2, 0, 0);
   rightWallPivot.rotation.z = (Math.PI * 0.5) * wallT;
   rightWallPivot.add(makePanel(W, T, H, W / 2, 0, -H / 2));
   backWallPivot.add(rightWallPivot);
 
-  // Right Bottom Dust Flap (at z = 0, extends +Z): swings toward local +Y (inward) via rotateX(-PI/2)
+  // Right Bottom Dust Flap: offset strictly INSIDE bottom cover (+layerOff along local +Y)
   const rightBotDust = new THREE.Group();
-  rightBotDust.position.set(W / 2, 0, 0);
+  rightBotDust.position.set(W / 2, layerOff * dustT, 0);
   rightBotDust.rotation.x = -(Math.PI * 0.5) * dustT;
-  rightBotDust.add(makePanel(Math.max(4, W - T * 2), T * 0.9, dustLen, 0, 0, dustLen / 2, true));
+  rightBotDust.add(makePanel(Math.max(4, W - T * 3), T * 0.85, dustLen, 0, 0, dustLen / 2, true));
   rightWallPivot.add(rightBotDust);
 
-  // Right Top Dust Flap (at z = -H, extends -Z): swings toward local +Y (inward) via rotateX(+PI/2)
+  // Right Top Dust Flap: offset strictly INSIDE top cover (+layerOff along local +Y)
   const rightTopDust = new THREE.Group();
-  rightTopDust.position.set(W / 2, 0, -H);
+  rightTopDust.position.set(W / 2, layerOff * dustT, -H);
   rightTopDust.rotation.x = (Math.PI * 0.5) * dustT;
-  rightTopDust.add(makePanel(Math.max(4, W - T * 2), T * 0.9, dustLen, 0, 0, -dustLen / 2, true));
+  rightTopDust.add(makePanel(Math.max(4, W - T * 3), T * 0.85, dustLen, 0, 0, -dustLen / 2, true));
   rightWallPivot.add(rightTopDust);
 
-  // 5. Front Wall hinged from Right Side Wall outer edge (+W):
-  //    Extends along local +X from 0 to +L. rotateZ(+PI/2) swings +X toward local +Y (across front toward -X world).
+  // 5. Front Wall hinged from Right Side Wall outer edge (+W)
   const frontWallPivot = new THREE.Group();
   frontWallPivot.position.set(W, 0, 0);
   frontWallPivot.rotation.z = (Math.PI * 0.5) * wallT;
   const frontPanel = makePanel(L, T, H, L / 2, 0, -H / 2);
   frontWallPivot.add(frontPanel);
 
-  // Subtle thumb notch arc on the outside top edge of the Front panel (local -Y = outward +Z world)
+  // Subtle thumb notch arc pushed outward off front wall plane to prevent z-fighting
   const notchR = Math.min(5.5, L * 0.14);
   const notchGeom = new THREE.RingGeometry(notchR * 0.72, notchR, 20, 1, 0, Math.PI);
   const notchMesh = new THREE.Mesh(
     notchGeom,
-    new THREE.MeshBasicMaterial({ color: 0x3f3428, side: THREE.DoubleSide })
+    new THREE.MeshBasicMaterial({
+      color: 0x3f3428,
+      side: THREE.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    })
   );
   notchMesh.rotation.x = Math.PI / 2;
-  notchMesh.position.set(L / 2, -T * 0.56, -H + 0.15);
+  notchMesh.position.set(L / 2, -T * 0.5 - 0.18, -H + 0.15);
   frontWallPivot.add(notchMesh);
 
-  // 5a. Glue Flap hinged from Front Wall outer edge (+L): tucks inside left wall via rotateZ(+PI/2)
+  // 5a. Glue Flap: offset strictly INSIDE left side wall (+layerOff along local +Y)
   const gluePivot = new THREE.Group();
-  gluePivot.position.set(L, 0, 0);
+  gluePivot.position.set(L, layerOff * wallT, 0);
   gluePivot.rotation.z = (Math.PI * 0.5) * wallT;
   gluePivot.add(
-    makePanel(glueLap, T * 0.85, Math.max(6, H - T * 2), glueLap / 2, 0, -H / 2, true)
+    makePanel(glueLap, T * 0.8, Math.max(6, H - T * 3), glueLap / 2, 0, -H / 2, true)
   );
   frontWallPivot.add(gluePivot);
   rightWallPivot.add(frontWallPivot);
 
-  // 6. Top Straight Tuck Cover hinged from Back Wall top edge (-H):
-  //    Extends along local -Z from 0 to -W. rotateX(+PI/2) swings -Z toward local +Y (forward over top).
+  // 6. Top Straight Tuck Cover hinged from Back Wall top edge (-H)
   const topCoverPivot = new THREE.Group();
-  topCoverPivot.position.set(0, 0, -H);
+  topCoverPivot.position.set(0, 0, -H - sep * 0.5 * lidT);
   topCoverPivot.rotation.x = (Math.PI * 0.5) * lidT;
   topCoverPivot.add(makePanel(L, T, W, 0, 0, -W / 2));
   backWallPivot.add(topCoverPivot);
 
-  // 6a. Top Tuck Tongue hinged from Top Cover front edge (-W):
-  //     After topCover +90° X: local +Y -> world -Y (DOWN inside box!).
-  //     rotateX(+PI/2) swings -Z toward local +Y (straight DOWN inside the front wall).
+  // 6a. Top Tuck Tongue: offset strictly INSIDE front wall (+layerOff along local +Z)
   const topTonguePivot = new THREE.Group();
-  topTonguePivot.position.set(0, 0, -W);
+  topTonguePivot.position.set(0, 0, -W + layerOff * tongueT);
   topTonguePivot.rotation.x = (Math.PI * 0.5) * tongueT;
   topTonguePivot.add(
-    makePanel(Math.max(6, L - T * 2.5), T * 0.9, tongueH, 0, 0, -tongueH / 2, true)
+    makePanel(Math.max(6, L - T * 3.2), T * 0.85, tongueH, 0, 0, -tongueH / 2, true)
   );
   topCoverPivot.add(topTonguePivot);
 
@@ -236,9 +234,11 @@ export function buildPaperTrayGroup3D(
   });
 
   // Shared geometries across all arrayed instances for performance
+  const wallH = Math.max(2, H - T);
+  const wallCenterY = (-H + T) * 0.5;
   const bottomGeom = new THREE.BoxGeometry(W, T, D);
-  const fbWallGeom = new THREE.BoxGeometry(W, H, T);
-  const lrWallGeom = new THREE.BoxGeometry(T, H, D - T * 2);
+  const fbWallGeom = new THREE.BoxGeometry(W, wallH, T);
+  const lrWallGeom = new THREE.BoxGeometry(T, wallH, Math.max(1, D - T * 2));
 
   // 4-sided mandatory extended rim flange (continuous rectangular frame sitting ON deckY)
   const rimFBGeom = new THREE.BoxGeometry(W + R * 2, T, R);
@@ -262,10 +262,10 @@ export function buildPaperTrayGroup3D(
     bottom.add(new THREE.LineSegments(bottomEdge, edgeMat));
     instGroup.add(bottom);
 
-    // Front & Back cup walls
+    // Front & Back cup walls (seated strictly above bottom to prevent shared bottom/side seam z-fighting)
     for (const sz of [-1, 1]) {
       const wall = new THREE.Mesh(fbWallGeom, cupMat);
-      wall.position.set(0, -H / 2, sz * (D / 2 - T / 2));
+      wall.position.set(0, wallCenterY, sz * (D / 2 - T / 2));
       wall.castShadow = true;
       wall.receiveShadow = true;
       wall.add(new THREE.LineSegments(cupEdgeFB, edgeMat));
@@ -275,15 +275,15 @@ export function buildPaperTrayGroup3D(
     // Left & Right cup walls
     for (const sx of [-1, 1]) {
       const wall = new THREE.Mesh(lrWallGeom, cupMat);
-      wall.position.set(sx * (W / 2 - T / 2), -H / 2, 0);
+      wall.position.set(sx * (W / 2 - T / 2), wallCenterY, 0);
       wall.castShadow = true;
       wall.receiveShadow = true;
       wall.add(new THREE.LineSegments(cupEdgeLR, edgeMat));
       instGroup.add(wall);
     }
 
-    // Mandatory 4-sided outer rim flap resting right on top of deckY (y = T/2 + 0.08 z-bias)
-    const rimY = T / 2 + 0.08;
+    // Mandatory 4-sided outer rim flap resting strictly above deckY (prevents deck z-fighting)
+    const rimY = T / 2 + 0.18;
     for (const sz of [-1, 1]) {
       const rim = new THREE.Mesh(rimFBGeom, rimMat);
       rim.position.set(0, rimY, sz * (D / 2 + R / 2));

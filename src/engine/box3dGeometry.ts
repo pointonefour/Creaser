@@ -725,6 +725,7 @@ export function buildBox3DScene(
   cordHandles?: CordHandleSpec[];
 } {
   const T = params.boardThickness;
+  const zSep = Math.max(0.18, T * 0.08);
   const wT = params.wrapThickness;
   const clear = params.fitClearance;
   const isVGroove = params.creaseMethod === 'v-groove';
@@ -857,7 +858,7 @@ export function buildBox3DScene(
     if (m.glueLap > 0) {
       const glueMat = matMul(
         leftMat,
-        matMul(matTranslate(-m.pSide + T * pSideGlue, -T * pSideGlue, 0), matRotZ(sideGlueRad))
+        matMul(matTranslate(-m.pSide + (T + zSep) * pSideGlue, -(T + zSep) * pSideGlue, 0), matRotZ(sideGlueRad))
       );
       allSlabs.push({
         x0: -m.glueLap,
@@ -935,7 +936,7 @@ export function buildBox3DScene(
     // 6. Four Dust Flaps
     const leftTopDustMat = matMul(
       leftMat,
-      matMul(matTranslate(0, -T * pTopDust, bodyZ0 + T * pTopDust), matRotX(-topDustRad))
+      matMul(matTranslate(0, -(T + zSep) * pTopDust, bodyZ0 + (T + zSep) * pTopDust), matRotX(-topDustRad))
     );
     allSlabs.push({
       x0: -m.pSide + m.dustRelief,
@@ -954,7 +955,7 @@ export function buildBox3DScene(
 
     const leftBotDustMat = matMul(
       leftMat,
-      matMul(matTranslate(0, -T * pBotDust, bodyZ1 - T * pBotDust), matRotX(botDustRad))
+      matMul(matTranslate(0, -(T + zSep) * pBotDust, bodyZ1 - (T + zSep) * pBotDust), matRotX(botDustRad))
     );
     allSlabs.push({
       x0: -m.pSide + m.dustRelief,
@@ -973,7 +974,7 @@ export function buildBox3DScene(
 
     const rightTopDustMat = matMul(
       rightMat,
-      matMul(matTranslate(0, -T * pTopDust, bodyZ0 + T * pTopDust), matRotX(-topDustRad))
+      matMul(matTranslate(0, -(T + zSep) * pTopDust, bodyZ0 + (T + zSep) * pTopDust), matRotX(-topDustRad))
     );
     allSlabs.push({
       x0: m.dustRelief,
@@ -992,7 +993,7 @@ export function buildBox3DScene(
 
     const rightBotDustMat = matMul(
       rightMat,
-      matMul(matTranslate(0, -T * pBotDust, bodyZ1 - T * pBotDust), matRotX(botDustRad))
+      matMul(matTranslate(0, -(T + zSep) * pBotDust, bodyZ1 - (T + zSep) * pBotDust), matRotX(botDustRad))
     );
     allSlabs.push({
       x0: m.dustRelief,
@@ -1046,7 +1047,7 @@ export function buildBox3DScene(
 
     const topTongueMat = matMul(
       topCoverMat,
-      matMul(matTranslate(0, 0, -m.tuckCoverH + T * pTopTip), matRotX(-topTipRad))
+      matMul(matTranslate(0, 0, -m.tuckCoverH + (T + zSep) * pTopTip), matRotX(-topTipRad))
     );
     allSlabs.push({
       x0: m.tongueInset,
@@ -1091,7 +1092,7 @@ export function buildBox3DScene(
 
     const botTipMat = matMul(
       botCoverMat,
-      matMul(matTranslate(0, 0, m.tuckCoverH - T * pBotTip), matRotX(botTipRad))
+      matMul(matTranslate(0, 0, m.tuckCoverH - (T + zSep) * pBotTip), matRotX(botTipRad))
     );
     allSlabs.push({
       x0: m.tongueInset,
@@ -1215,7 +1216,7 @@ export function buildBox3DScene(
     if (m.glueLap > 0) {
       const glueMat = matMul(
         leftMat,
-        matMul(matTranslate(-m.pSide + T * pSideGlue, -T * pSideGlue, 0), matRotZ(sideGlueRad))
+        matMul(matTranslate(-m.pSide + (T + zSep) * pSideGlue, -(T + zSep) * pSideGlue, 0), matRotZ(sideGlueRad))
       );
       allSlabs.push({
         x0: -m.glueLap,
@@ -1266,8 +1267,8 @@ export function buildBox3DScene(
       uvFaces: makeUv(m.x4, m.x5, m.y0, m.y1),
     });
 
-    // Minor inner flaps (Left & Right, Top & Bottom)
-    const minorOffset = T * 0.6;
+    // Minor inner flaps (Left & Right, Top & Bottom) stacked strictly inside major flaps
+    const minorOffset = T + zSep;
     allSlabs.push(
       {
         x0: -m.pSide,
@@ -1503,7 +1504,7 @@ export function buildBox3DScene(
         y1: 0,
         z0: bodyZ0 + m.glueTaper,
         z1: bodyZ1 - m.glueTaper,
-        m: matMul(leftMat, matMul(matTranslate(-m.pSide + T * pSideGlue, -T * pSideGlue, 0), matRotZ(sideGlueRad))),
+        m: matMul(leftMat, matMul(matTranslate(-m.pSide + (T + zSep) * pSideGlue, -(T + zSep) * pSideGlue, 0), matRotZ(sideGlueRad))),
         color: flapCol,
         edgeColor: '#B45309',
         partGroup: 'flap',
@@ -1552,7 +1553,7 @@ export function buildBox3DScene(
         y1: 0,
         z0: -m.dustH,
         z1: 0,
-        m: matMul(leftMat, matMul(matTranslate(0, -T * pTopDust, bodyZ0 + T * pTopDust), matRotX(-topDustRad))),
+        m: matMul(leftMat, matMul(matTranslate(0, -(T + zSep) * pTopDust, bodyZ0 + (T + zSep) * pTopDust), matRotX(-topDustRad))),
         color: flapCol,
         edgeColor: '#B45309',
         partGroup: 'flap',
@@ -1566,7 +1567,7 @@ export function buildBox3DScene(
         y1: 0,
         z0: 0,
         z1: m.dustH,
-        m: matMul(leftMat, matMul(matTranslate(0, -T * pBotDust, bodyZ1 - T * pBotDust), matRotX(botDustRad))),
+        m: matMul(leftMat, matMul(matTranslate(0, -(T + zSep) * pBotDust, bodyZ1 - (T + zSep) * pBotDust), matRotX(botDustRad))),
         color: flapCol,
         edgeColor: '#B45309',
         partGroup: 'flap',
@@ -1580,7 +1581,7 @@ export function buildBox3DScene(
         y1: 0,
         z0: -m.dustH,
         z1: 0,
-        m: matMul(rightMat, matMul(matTranslate(0, -T * pTopDust, bodyZ0 + T * pTopDust), matRotX(-topDustRad))),
+        m: matMul(rightMat, matMul(matTranslate(0, -(T + zSep) * pTopDust, bodyZ0 + (T + zSep) * pTopDust), matRotX(-topDustRad))),
         color: flapCol,
         edgeColor: '#B45309',
         partGroup: 'flap',
@@ -1594,7 +1595,7 @@ export function buildBox3DScene(
         y1: 0,
         z0: 0,
         z1: m.dustH,
-        m: matMul(rightMat, matMul(matTranslate(0, -T * pBotDust, bodyZ1 - T * pBotDust), matRotX(botDustRad))),
+        m: matMul(rightMat, matMul(matTranslate(0, -(T + zSep) * pBotDust, bodyZ1 - (T + zSep) * pBotDust), matRotX(botDustRad))),
         color: flapCol,
         edgeColor: '#B45309',
         partGroup: 'flap',
@@ -1635,7 +1636,7 @@ export function buildBox3DScene(
       y1: 0,
       z0: -m.tongueH,
       z1: 0,
-      m: matMul(topCoverMat, matMul(matTranslate(0, 0, -m.tuckCoverH + T * pTopTip), matRotX(-topTipRad))),
+      m: matMul(topCoverMat, matMul(matTranslate(0, 0, -m.tuckCoverH + (T + zSep) * pTopTip), matRotX(-topTipRad))),
       color: '#BFDBFE',
       edgeColor: '#1D4ED8',
       partGroup: 'lid',
@@ -1667,7 +1668,7 @@ export function buildBox3DScene(
         y1: 0,
         z0: 0,
         z1: m.tongueH,
-        m: matMul(botCoverMat, matMul(matTranslate(0, 0, m.tuckCoverH - T * pBotTip), matRotX(botTipRad))),
+        m: matMul(botCoverMat, matMul(matTranslate(0, 0, m.tuckCoverH - (T + zSep) * pBotTip), matRotX(botTipRad))),
         color: '#BFDBFE',
         edgeColor: '#1D4ED8',
         partGroup: 'lid',
@@ -1782,7 +1783,7 @@ export function buildBox3DScene(
         y1: 0,
         z0: bodyZ0 + m.glueTaper,
         z1: bodyZ1 - m.glueTaper,
-        m: matMul(leftMat, matMul(matTranslate(-m.pSide + T * pSideGlue, -T * pSideGlue, 0), matRotZ(sideGlueRad))),
+        m: matMul(leftMat, matMul(matTranslate(-m.pSide + (T + zSep) * pSideGlue, -(T + zSep) * pSideGlue, 0), matRotZ(sideGlueRad))),
         color: flapCol,
         edgeColor: '#B45309',
         partGroup: 'flap',
@@ -1845,7 +1846,7 @@ export function buildBox3DScene(
         y1: 0,
         z0: 0,
         z1: Math.min(m.botMainH, m.pSide * 0.62),
-        m: matMul(backMat, matMul(matTranslate(0, -T * 0.7 * pCrashBot, bodyZ1 - T * 0.7 * pCrashBot), matRotX(botRad))),
+        m: matMul(backMat, matMul(matTranslate(0, -(2 * T + zSep * 2) * pCrashBot, bodyZ1 - (2 * T + zSep * 2) * pCrashBot), matRotX(botRad))),
         color: '#E2E8F0',
         edgeColor: '#475569',
         partGroup: 'flap',
@@ -1859,7 +1860,7 @@ export function buildBox3DScene(
         y1: 0,
         z0: 0,
         z1: m.botSideH,
-        m: matMul(leftMat, matMul(matTranslate(0, -T * 0.4 * pCrashBot, bodyZ1 - T * 0.4 * pCrashBot), matRotX(botRad))),
+        m: matMul(leftMat, matMul(matTranslate(0, -(T + zSep) * pCrashBot, bodyZ1 - (T + zSep) * pCrashBot), matRotX(botRad))),
         color: flapCol,
         edgeColor: '#B45309',
         partGroup: 'flap',
@@ -1872,7 +1873,7 @@ export function buildBox3DScene(
         y1: 0,
         z0: 0,
         z1: m.botSideH,
-        m: matMul(rightMat, matMul(matTranslate(0, -T * 0.4 * pCrashBot, bodyZ1 - T * 0.4 * pCrashBot), matRotX(botRad))),
+        m: matMul(rightMat, matMul(matTranslate(0, -(T + zSep) * pCrashBot, bodyZ1 - (T + zSep) * pCrashBot), matRotX(botRad))),
         color: flapCol,
         edgeColor: '#B45309',
         partGroup: 'flap',
@@ -1889,7 +1890,7 @@ export function buildBox3DScene(
         y1: 0,
         z0: -m.dustH,
         z1: 0,
-        m: matMul(leftMat, matMul(matTranslate(0, -T * pTopDust, bodyZ0 + T * pTopDust), matRotX(-topDustRad))),
+        m: matMul(leftMat, matMul(matTranslate(0, -(T + zSep) * pTopDust, bodyZ0 + (T + zSep) * pTopDust), matRotX(-topDustRad))),
         color: flapCol,
         edgeColor: '#B45309',
         partGroup: 'flap',
@@ -1903,7 +1904,7 @@ export function buildBox3DScene(
         y1: 0,
         z0: -m.dustH,
         z1: 0,
-        m: matMul(rightMat, matMul(matTranslate(0, -T * pTopDust, bodyZ0 + T * pTopDust), matRotX(-topDustRad))),
+        m: matMul(rightMat, matMul(matTranslate(0, -(T + zSep) * pTopDust, bodyZ0 + (T + zSep) * pTopDust), matRotX(-topDustRad))),
         color: flapCol,
         edgeColor: '#B45309',
         partGroup: 'flap',
@@ -1970,7 +1971,7 @@ export function buildBox3DScene(
         y1: 0,
         z0: -m.tongueH,
         z1: 0,
-        m: matMul(topCoverMat, matMul(matTranslate(0, 0, -m.tuckCoverH + T * pTopTip), matRotX(-topTipRad))),
+        m: matMul(topCoverMat, matMul(matTranslate(0, 0, -m.tuckCoverH + (T + zSep) * pTopTip), matRotX(-topTipRad))),
         color: '#BFDBFE',
         edgeColor: '#1D4ED8',
         partGroup: 'lid',
@@ -2009,7 +2010,7 @@ export function buildBox3DScene(
         y1: 0,
         z0: -m.tongueH,
         z1: 0,
-        m: matMul(topCoverMat, matMul(matTranslate(0, 0, -m.tuckCoverH + T * pTopTip), matRotX(-topTipRad))),
+        m: matMul(topCoverMat, matMul(matTranslate(0, 0, -m.tuckCoverH + (T + zSep) * pTopTip), matRotX(-topTipRad))),
         color: '#BFDBFE',
         edgeColor: '#1D4ED8',
         partGroup: 'lid',
@@ -2588,7 +2589,7 @@ export function buildBox3DScene(
 
       const frontBotMat = matMul(
         rootTransform,
-        matMul(matTranslate(0, 0, bodyZ1 + m.T * pBotFront), matRotX(botFrontRad))
+        matMul(matTranslate(0, 0, bodyZ1 + (m.T + zSep * 0.5) * pBotFront), matRotX(botFrontRad))
       );
       allSlabs.push({
         x0: -m.pFront / 2,
@@ -2645,7 +2646,7 @@ export function buildBox3DScene(
 
       const rightBotMat = matMul(
         rightFrontMat,
-        matMul(matTranslate(0, 0, bodyZ1 - m.T * pBotSide), matRotX(botSideRad))
+        matMul(matTranslate(0, 0, bodyZ1 - (m.T + zSep * 0.5) * pBotSide), matRotX(botSideRad))
       );
       allSlabs.push({
         x0: m.T * pBotSide,
@@ -2738,7 +2739,7 @@ export function buildBox3DScene(
 
       const leftBotMat = matMul(
         leftBackMat,
-        matMul(matTranslate(0, 0, bodyZ1 - m.T * pBotSide), matRotX(botSideRad))
+        matMul(matTranslate(0, 0, bodyZ1 - (m.T + zSep * 0.5) * pBotSide), matRotX(botSideRad))
       );
       allSlabs.push({
         x0: m.T * pBotSide,
@@ -3509,9 +3510,9 @@ export function buildBox3DScene(
 
     const pDustLift = easeInOut(Math.min(1, pDust / 0.35));
     const pDustSlide = easeInOut((pDust - 0.38) / 0.62);
-    const dustShiftY = (m.T + 0.15) * pDustLift;
+    const dustShiftY = (m.T + zSep) * pDustLift;
     const dustShiftX =
-      -m.T * Math.sin(dustRad) * (1 - pDustSlide) + (m.T + 0.15) * pDustSlide;
+      -m.T * Math.sin(dustRad) * (1 - pDustSlide) + (m.T + zSep) * pDustSlide;
     const dustBotTrim = Math.max(m.dustInsetTop, m.T * pFB + 0.15);
 
     const frontDustLMat = matMul(
@@ -3773,7 +3774,7 @@ export function buildBox3DScene(
     const earBotCornerR = Math.min(12, m.earW * 0.6, m.lidDepth * 0.14);
     const pEarLift = easeInOut(Math.min(1, pEar / 0.35));
     const pEarSlide = easeInOut((pEar - 0.38) / 0.62);
-    const earShiftY = m.T * pEarLift;
+    const earShiftY = (m.T + zSep) * pEarLift;
     const earShiftX =
       -m.T * Math.sin(earRad) * (1 - pEarSlide) + (m.rollBridge + 0.35) * pEarSlide;
 
@@ -3876,7 +3877,7 @@ export function buildBox3DScene(
     // 2 Cherry Lock Side Wings OR 2 Front Locking Tabs: fold 90 deg inward cleanly BEFORE Lid Dust Flaps
     const pLockLift = easeInOut(Math.min(1, pFrontLock / 0.35));
     const pLockSlide = easeInOut((pFrontLock - 0.38) / 0.62);
-    const lockShiftY = m.T * pLockLift;
+    const lockShiftY = (m.T + zSep) * pLockLift;
     const lockOutwardClear = -m.T * Math.sin(frontLockRad) * (1 - pLockSlide);
     if (isCherry) {
       const yCherryTop = m.yLidEnd - m.cherryTopClear;
@@ -4260,7 +4261,7 @@ export function buildBox3DScene(
       const glueMat = matMul(
         rootTransform,
         matMul(
-          matTranslate(-m.pMain / 2 + (gT + 0.05) * pGlue, -gT * pGlue, 0),
+          matTranslate(-m.pMain / 2 + (gT + zSep) * pGlue, -(gT + zSep * 0.5) * pGlue, 0),
           matRotZ(glueRad)
         )
       );
@@ -4370,7 +4371,7 @@ export function buildBox3DScene(
     // 6. Crash-Lock Bottom Flaps (Front outer face sits flush at y=-bodyH/2; Back & Side tuck cleanly inside)
     const rightBotMat = matMul(
       rightMat,
-      matMul(matTranslate(0, 0, bodyZ1 - (2 * gT + 0.04) * pBotSide), matRotX(botSideRad))
+      matMul(matTranslate(0, 0, bodyZ1 - (2 * gT + zSep * 2) * pBotSide), matRotX(botSideRad))
     );
     allSlabs.push(
       makeSheetPolySlab({
@@ -4392,7 +4393,7 @@ export function buildBox3DScene(
 
     const leftBotMat = matMul(
       leftMat,
-      matMul(matTranslate(0, 0, bodyZ1 - (2 * gT + 0.04) * pBotSide), matRotX(botSideRad))
+      matMul(matTranslate(0, 0, bodyZ1 - (2 * gT + zSep * 2) * pBotSide), matRotX(botSideRad))
     );
     allSlabs.push(
       makeSheetPolySlab({
@@ -4415,7 +4416,7 @@ export function buildBox3DScene(
     const notchMid3 = m.x4 - m.botNotchApexOffsetFromRight;
     const backBotMat = matMul(
       backMat,
-      matMul(matTranslate(0, 0, bodyZ1 - (gT + 0.02) * pBotMainBack), matRotX(botMainBackRad))
+      matMul(matTranslate(0, 0, bodyZ1 - (gT + zSep) * pBotMainBack), matRotX(botMainBackRad))
     );
     allSlabs.push(
       makeSheetPolySlab({
@@ -5313,7 +5314,7 @@ export function buildBox3DScene(
   const tRight = sleeveRightFold / (Math.PI / 2);
   const tTop = sleeveTopFold / (Math.PI / 2);
   const tFlap = sleeveFlapFold / (Math.PI / 2);
-  const sleeveEps = 0.04;
+  const sleeveEps = Math.max(0.18, T * 0.08);
   const sleeveRoot = matIdentity();
 
   // Flat-fold staging geometry (guaranteed zero overlap between adjacent drawers & sleeve)
@@ -5658,7 +5659,7 @@ export function buildBox3DScene(
 
   // Glue lap: tucks strictly inside top-left corner beneath Top panel (Y ∈ [sleeveInnerH-0.08, T+sleeveInnerH-0.08])
   if (hasGlueFlaps) {
-    const lapClear = 0.08 * tFlap;
+    const lapClear = zSep * tFlap;
     const gfMat = matMul(
       lMat,
       matMul(matTranslate(-sleeveInnerH + T * tFlap + lapClear, 0, 0), matRotZ(-sleeveFlapFold))
