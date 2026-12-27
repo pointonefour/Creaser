@@ -86,6 +86,11 @@ import { computeContentBlockGeometry } from '../engine/wrapBlockGeometry';
 import { getProgressiveFillDataUrl, resolveFillSpec, rgbToHex } from '../engine/wrapFillEngine';
 import { WrapColorPicker, WrapSampleColorContext } from './WrapColorPicker';
 import { CollapsiblePanel } from './ui/CollapsiblePanel';
+import {
+  getFinishMaskDataUrl,
+  getSurfaceFinishSpec,
+  SURFACE_FINISH_LIST,
+} from '../engine/surfaceTextures';
 
 interface WrapDesignViewProps {
   params: BoxParams;
@@ -197,6 +202,7 @@ export function WrapDesignView({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showGuides, setShowGuides] = useState(true);
   const [showShadowZones, setShowShadowZones] = useState(true);
+  const [, setMaskRev] = useState(0);
   const [snapGuide, setSnapGuide] = useState<{ x?: number; y?: number }>({});
   const [localFonts, setLocalFonts] = useState<WrapFontOption[]>([]);
   const [fontStatus, setFontStatus] = useState<string | null>(null);
@@ -1454,21 +1460,37 @@ export function WrapDesignView({
                 }
               />
 
-              <div className="grid grid-cols-4 gap-1 p-1 bg-[#dfd5c2] dark:bg-[#313742] rounded-lg border border-[#c4b8a1]/38 dark:border-[#343a44]">
-                {(['matte', 'satin', 'kraft', 'linen'] as const).map((fin) => (
-                  <button
-                    key={fin}
-                    type="button"
-                    onClick={() => updateDesign((prev) => ({ ...prev, paperFinish: fin }))}
-                    className={`py-1 text-[11px] font-medium capitalize rounded-md cursor-pointer ${
-                      design.paperFinish === fin
-                        ? 'bg-[#efe9dc] dark:bg-[#23272e] text-[#252019] dark:text-white shadow-xs'
-                        : 'text-[#6b6152] dark:text-[#d8d4cc] hover:text-[#252019] dark:hover:text-white'
-                    }`}
-                  >
-                    {fin}
-                  </button>
-                ))}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-[10px] font-medium text-[#6b6152] dark:text-[#d8d4cc] px-0.5">
+                  <span>Surface Finish</span>
+                  <span className="text-[#252019] dark:text-white font-semibold">
+                    {SURFACE_FINISH_LIST.find((s) => s.id === design.paperFinish)?.label ?? design.paperFinish}
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-1 p-1 bg-[#dfd5c2] dark:bg-[#313742] rounded-lg border border-[#c4b8a1]/38 dark:border-[#343a44]">
+                  {SURFACE_FINISH_LIST.map((spec) => {
+                    const active = design.paperFinish === spec.id;
+                    return (
+                      <button
+                        key={spec.id}
+                        type="button"
+                        title={spec.label}
+                        onClick={() => updateDesign((prev) => ({ ...prev, paperFinish: spec.id }))}
+                        className={`flex items-center gap-1.5 px-1.5 py-1 text-[10.5px] font-medium rounded-md cursor-pointer transition-colors ${
+                          active
+                            ? 'bg-[#efe9dc] dark:bg-[#1e2229] text-[#252019] dark:text-white font-semibold shadow-xs ring-1 ring-[#4d453a]/30 dark:ring-[#cfa268]/50'
+                            : 'text-[#5b5244] dark:text-[#e5e2dc] hover:bg-[#e8dfcf]/70 dark:hover:bg-[#3b4250] hover:text-[#252019] dark:hover:text-white'
+                        }`}
+                      >
+                        <span
+                          className="w-2.5 h-2.5 rounded-[3px] border border-black/25 dark:border-white/25 shrink-0"
+                          style={{ backgroundColor: spec.swatchHex }}
+                        />
+                        <span className="truncate">{spec.shortLabel}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </div>
@@ -3052,6 +3074,12 @@ export function WrapDesignView({
                 }
               }
 
+              const finishSpec = getSurfaceFinishSpec(design.paperFinish);
+              const finishMaskUrl = getFinishMaskDataUrl(design.paperFinish, () => {
+                setMaskRev((r) => r + 1);
+              });
+              const finishPatternId = `${clipId}-texmask-${design.paperFinish}`;
+
               return (
                 <>
                   <defs>
@@ -3060,6 +3088,21 @@ export function WrapDesignView({
                         points={layout.wrapOutline.map(([x, y]) => `${x},${y}`).join(' ')}
                       />
                     </clipPath>
+                    {finishMaskUrl && (
+                      <pattern
+                        id={finishPatternId}
+                        width={finishSpec.tileMm}
+                        height={finishSpec.tileMm}
+                        patternUnits="userSpaceOnUse"
+                      >
+                        <image
+                          href={finishMaskUrl}
+                          width={finishSpec.tileMm}
+                          height={finishSpec.tileMm}
+                          preserveAspectRatio="none"
+                        />
+                      </pattern>
+                    )}
                     <pattern id="uv-linen" width="3" height="3" patternUnits="userSpaceOnUse">
                       <path
                         d="M 3 0 L 0 0 0 3"
@@ -3113,7 +3156,19 @@ export function WrapDesignView({
                       height={layout.sheetHeight}
                       fill={stockSvgFill.fillAttr}
                     />
-                    {design.paperFinish === 'linen' && (
+                    {finishMaskUrl ? (
+                      <rect
+                        data-bg="1"
+                        x={-layout.sheetWidth / 2}
+                        y={-layout.sheetHeight / 2}
+                        width={layout.sheetWidth}
+                        height={layout.sheetHeight}
+                        fill={`url(#${finishPatternId})`}
+                        opacity={Math.min(1, finishSpec.maskStrength * 0.92)}
+                        style={{ mixBlendMode: 'multiply' }}
+                        pointerEvents="none"
+                      />
+                    ) : design.paperFinish === 'linen' ? (
                       <rect
                         data-bg="1"
                         x={-layout.sheetWidth / 2}
@@ -3123,7 +3178,7 @@ export function WrapDesignView({
                         fill="url(#uv-linen)"
                         pointerEvents="none"
                       />
-                    )}
+                    ) : null}
 
                     {/* User Design Elements */}
                     {design.elements.map((el) => {

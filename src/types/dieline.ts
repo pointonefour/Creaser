@@ -370,11 +370,24 @@ export interface WrapElement {
   label?: string;
 }
 
+export type PaperFinish =
+  | 'matte'
+  | 'laminated'
+  | 'satin'
+  | 'rough-paper'
+  | 'cardboard'
+  | 'kraft'
+  | 'linen'
+  | 'canvas'
+  | 'jute'
+  | 'polyester'
+  | 'nylon';
+
 export interface WrapSurfaceDesign {
   paperColor: string;
   /** Optional stock background gradient / progressive Bezier spline fill */
   paperFill?: WrapFillSpec;
-  paperFinish: 'matte' | 'satin' | 'kraft' | 'linen';
+  paperFinish: PaperFinish;
   elements: WrapElement[];
 }
 

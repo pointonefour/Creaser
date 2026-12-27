@@ -54,7 +54,7 @@ import {
   saveStoredWorkspace,
 } from './engine/projectFile';
 import { generateRigidBoxDieline } from './engine/rigidBoxGenerator';
-import { getDefaultWrapTargetForStyle } from './engine/wrapUvEngine';
+import { getAvailableWrapTargets, getDefaultWrapTargetForStyle } from './engine/wrapUvEngine';
 import {
   BoxParams,
   CompartmentHistorySnapshot,
@@ -66,6 +66,7 @@ import {
   ImportedMeshMeta,
   LayerName,
   PaperCompartmentBody,
+  PaperFinish,
   PaperTrayConfig,
   PartScope,
   SavedPreset,
@@ -1870,6 +1871,19 @@ export default function App() {
                   }}
                   wrapDesigns={wrapDesigns}
                   onOpenWrapStudio={() => setActiveView('wrap')}
+                  onChangeSurfaceFinish={(finish: PaperFinish) => {
+                    const targets = getAvailableWrapTargets(params.style);
+                    setWrapDesigns((prev) => {
+                      const next = { ...prev };
+                      for (const t of targets) {
+                        const existing = next[t.id];
+                        if (existing) {
+                          next[t.id] = { ...existing, paperFinish: finish };
+                        }
+                      }
+                      return next;
+                    });
+                  }}
                   compartmentMode={compartmentMode}
                   paperBodies={paperBodies}
                   paperMesh={paperMesh}
@@ -2019,6 +2033,19 @@ export default function App() {
               }}
               wrapDesigns={wrapDesigns}
               onOpenWrapStudio={() => setActiveView('wrap')}
+              onChangeSurfaceFinish={(finish: PaperFinish) => {
+                const targets = getAvailableWrapTargets(params.style);
+                setWrapDesigns((prev) => {
+                  const next = { ...prev };
+                  for (const t of targets) {
+                    const existing = next[t.id];
+                    if (existing) {
+                      next[t.id] = { ...existing, paperFinish: finish };
+                    }
+                  }
+                  return next;
+                });
+              }}
               compartmentMode={compartmentMode}
               paperBodies={paperBodies}
               paperMesh={paperMesh}

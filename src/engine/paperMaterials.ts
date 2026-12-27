@@ -300,111 +300,101 @@ export function createPaperPbrTextures(anisotropy = 4): PaperPbrTextureSet {
   const size = 512;
   const maxAniso = Math.max(1, Math.min(8, anisotropy));
 
-  // Rigid Greyboard / Cardboard: pronounced machine grain + organic pulp fibers (channel 0)
+  // Rigid Greyboard / Cardboard fallback: gentle grain only (real texture loaded via surfaceTextures.ts)
   const board = createSeamlessPaperPair(
     {
       size,
       seed: 104729,
-      baseRoughness: 0.88,
-      roughnessVar: 0.085,
+      baseRoughness: 0.86,
+      roughnessVar: 0.035,
       octaves: [
-        { periodX: 16, periodY: 32, weight: 0.24 },
-        { periodX: 32, periodY: 64, weight: 0.36 },
-        { periodX: 64, periodY: 128, weight: 0.26 },
-        { periodX: 128, periodY: 256, weight: 0.14 },
+        { periodX: 16, periodY: 32, weight: 0.35 },
+        { periodX: 32, periodY: 64, weight: 0.4 },
+        { periodX: 64, periodY: 128, weight: 0.25 },
       ],
-      grainAmp: 0.2,
-      fleckCount: 210,
-      fiberCount: 420,
-      fiberLenRange: [7, 22],
-      normalStrength: 2.85,
+      grainAmp: 0.04,
+      fleckCount: 40,
+      fiberCount: 80,
+      fiberLenRange: [6, 16],
+      normalStrength: 0.32,
       channel: 0,
     },
     maxAniso
   );
 
-  // Uncoated Matte Packaging Paper: tactile cotton vellum tooth (channel 1)
+  // Smooth Uncoated Packaging Paper: clean flat matte surface (no noisy bump!)
   const paper = createSeamlessPaperPair(
     {
       size,
       seed: 350377,
-      baseRoughness: 0.84,
-      roughnessVar: 0.065,
+      baseRoughness: 0.8,
+      roughnessVar: 0.01,
       octaves: [
-        { periodX: 32, periodY: 32, weight: 0.26 },
-        { periodX: 64, periodY: 64, weight: 0.38 },
-        { periodX: 128, periodY: 128, weight: 0.24 },
-        { periodX: 256, periodY: 256, weight: 0.12 },
+        { periodX: 16, periodY: 16, weight: 0.6 },
+        { periodX: 32, periodY: 32, weight: 0.4 },
       ],
-      grainAmp: 0.16,
-      fleckCount: 110,
-      fiberCount: 180,
-      fiberLenRange: [5, 13],
-      normalStrength: 1.95,
+      grainAmp: 0.01,
+      fleckCount: 0,
+      fiberCount: 0,
+      normalStrength: 0.05,
       channel: 1,
     },
     maxAniso
   );
 
-  // Raw Kraft Stock: directional elongated wood-pulp fibers & speckles (channel 1)
+  // Raw Kraft Stock fallback: gentle directional fibers
   const kraft = createSeamlessPaperPair(
     {
       size,
       seed: 499796,
-      baseRoughness: 0.87,
-      roughnessVar: 0.095,
+      baseRoughness: 0.86,
+      roughnessVar: 0.05,
       octaves: [
-        { periodX: 16, periodY: 64, weight: 0.28 },
-        { periodX: 32, periodY: 128, weight: 0.36 },
-        { periodX: 64, periodY: 128, weight: 0.22 },
-        { periodX: 128, periodY: 256, weight: 0.14 },
+        { periodX: 16, periodY: 48, weight: 0.4 },
+        { periodX: 32, periodY: 96, weight: 0.4 },
+        { periodX: 64, periodY: 128, weight: 0.2 },
       ],
-      grainAmp: 0.22,
-      fleckCount: 240,
-      fiberCount: 540,
-      fiberLenRange: [9, 28],
-      normalStrength: 3.1,
+      grainAmp: 0.06,
+      fleckCount: 80,
+      fiberCount: 160,
+      fiberLenRange: [8, 22],
+      normalStrength: 0.65,
       channel: 1,
     },
     maxAniso
   );
 
-  // Woven Linen Wrap: crisp orthogonal warp/weft embossed fabric texture (channel 1)
+  // Woven Linen Wrap fallback
   const linen = createSeamlessPaperPair(
     {
       size,
       seed: 736878,
-      baseRoughness: 0.81,
-      roughnessVar: 0.075,
+      baseRoughness: 0.82,
+      roughnessVar: 0.06,
       octaves: [
-        { periodX: 32, periodY: 32, weight: 0.35 },
-        { periodX: 64, periodY: 64, weight: 0.4 },
-        { periodX: 128, periodY: 128, weight: 0.25 },
+        { periodX: 32, periodY: 32, weight: 0.5 },
+        { periodX: 64, periodY: 64, weight: 0.5 },
       ],
-      grainAmp: 0.08,
+      grainAmp: 0.02,
       weaveFreq: 48,
-      weaveAmp: 0.78,
-      normalStrength: 2.55,
+      weaveAmp: 0.65,
+      normalStrength: 1.25,
       channel: 1,
     },
     maxAniso
   );
 
-  // Satin Coated Wrap Stock: refined calendered micro-grain (channel 1)
+  // Satin Coated Wrap Stock: genuinely smooth calendered surface
   const satin = createSeamlessPaperPair(
     {
       size,
       seed: 611953,
-      baseRoughness: 0.39,
-      roughnessVar: 0.045,
-      octaves: [
-        { periodX: 32, periodY: 32, weight: 0.35 },
-        { periodX: 64, periodY: 64, weight: 0.4 },
-        { periodX: 128, periodY: 128, weight: 0.25 },
-      ],
-      grainAmp: 0.06,
+      baseRoughness: 0.36,
+      roughnessVar: 0.005,
+      octaves: [{ periodX: 16, periodY: 16, weight: 1 }],
+      grainAmp: 0.0,
       fleckCount: 0,
-      normalStrength: 0.62,
+      normalStrength: 0.0,
       channel: 1,
     },
     maxAniso
@@ -466,25 +456,25 @@ export function createStudioSoftboxEnvironment(
   pmremGen: THREE.PMREMGenerator
 ): THREE.WebGLRenderTarget {
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x131417);
+  envScene.background = new THREE.Color(0x0b0c0f);
 
   const disposables: Array<{ dispose: () => void }> = [];
   const falloffTex = createSoftboxFalloffTexture();
   disposables.push(falloffTex);
 
-  // Subtle warm-neutral cyclorama enclosure for soft indirect ambient bounce
+  // Dark neutral studio shell so diffuse box faces retain true saturation instead of grey-white lift
   const shellGeo = new THREE.SphereGeometry(28, 32, 24);
   const shellMat = new THREE.MeshBasicMaterial({
-    color: 0x1e2024,
+    color: 0x0f1114,
     side: THREE.BackSide,
   });
   envScene.add(new THREE.Mesh(shellGeo, shellMat));
   disposables.push(shellGeo, shellMat);
 
-  // Soft warm table bounce disc so underside box bevels never crush to pure black
-  const floorGeo = new THREE.CircleGeometry(24, 32);
+  // Controlled warm floor bounce so underside folds stay readable without washing midtones
+  const floorGeo = new THREE.CircleGeometry(22, 32);
   floorGeo.rotateX(-Math.PI / 2);
-  const floorMat = new THREE.MeshBasicMaterial({ color: 0x36312a });
+  const floorMat = new THREE.MeshBasicMaterial({ color: 0x1e1a15 });
   const floor = new THREE.Mesh(floorGeo, floorMat);
   floor.position.set(0, -8, 0);
   envScene.add(floor);
@@ -512,16 +502,16 @@ export function createStudioSoftboxEnvironment(
     disposables.push(geo, mat);
   };
 
-  // Large warm overhead key softbox (soft wrap around top edges & normal relief)
-  addSoftbox(22, 16, [6, 13, 8], [0, 0, 0], [3.4, 3.22, 2.95]);
-  // Broad cool bounce card opposite the key for smooth shadow gradation
-  addSoftbox(18, 13, [-14, 5.5, 9], [0, 0, 0], [1.25, 1.36, 1.54]);
-  // Grazing rear rim strip to reveal paper texture & crisp folded corners
-  addSoftbox(16, 6.5, [3, 6.5, -13], [0, 0, 0], [2.1, 2.08, 2.15]);
-  // Subtle warm side bounce card for shaded folds
-  addSoftbox(14, 10, [13, 2.5, -5], [0, 0, 0], [0.85, 0.82, 0.78]);
+  // Focused warm overhead key softbox (crisp specular ribbon on laminated/satin & bevels)
+  addSoftbox(14, 10, [7, 13, 8], [0, 0, 0], [2.8, 2.66, 2.46]);
+  // Gentle cool fill card opposite key to preserve dimensional contrast
+  addSoftbox(12, 9, [-14, 5.5, 9], [0, 0, 0], [0.58, 0.64, 0.74]);
+  // Crisp narrow rear rim strip for edge definition and weave grazing highlights
+  addSoftbox(15, 4.2, [3, 6.8, -13], [0, 0, 0], [1.75, 1.72, 1.78]);
+  // Subtle warm side accent for shaded bevels
+  addSoftbox(9, 6, [13, 2.5, -5], [0, 0, 0], [0.42, 0.39, 0.36]);
 
-  const rt = pmremGen.fromScene(envScene, 0.045);
+  const rt = pmremGen.fromScene(envScene, 0.032);
   for (const d of disposables) d.dispose();
   return rt;
 }

@@ -51,6 +51,7 @@ import {
   renderWrapPrintMaskToCanvas,
   renderWrapTextureToCanvas,
 } from './wrapUvEngine';
+import { getSurfaceFinishSpec } from './surfaceTextures';
 
 type WrapPaperFinish = WrapSurfaceDesign['paperFinish'];
 
@@ -446,12 +447,10 @@ export async function bakeWrapTexturesForGlb(
     const maskCtx = maskCanvas.getContext('2d');
     const maskData = maskCtx ? maskCtx.getImageData(0, 0, mw, mh).data : null;
 
-    const isSatin = design.paperFinish === 'satin';
-    const isKraft = design.paperFinish === 'kraft';
-    const isLinen = design.paperFinish === 'linen';
-    const baseRoughness = isSatin ? 0.43 : isKraft ? 0.9 : isLinen ? 0.86 : 0.84;
-    const roughVar = isSatin ? 0.025 : isKraft ? 0.05 : 0.035;
-    const normAmt = isSatin ? 0.14 : isKraft ? 0.42 : isLinen ? 0.36 : 0.28;
+    const finSpec = getSurfaceFinishSpec(design.paperFinish);
+    const baseRoughness = finSpec.baseRoughness;
+    const roughVar = finSpec.roughnessVar > 0 ? Math.min(0.08, finSpec.roughnessVar) : 0;
+    const normAmt = finSpec.normalScale * 0.42;
     const hasPrintElements = design.elements.length > 0;
 
     // 3. Build metallicRoughness, normal, and clearcoat canvases at pbrMaxRes
@@ -485,26 +484,25 @@ export async function bakeWrapTexturesForGlb(
     };
 
     const sampleGrainHeight = (x: number, y: number): number => {
+      if (finSpec.normalScale <= 0) return 0;
       const u = (x / mw) * tilesX;
       const v = (y / mh) * tilesY;
-      if (isLinen) {
-        const wX = Math.sin(u * Math.PI * 16) * 0.5;
-        const wY = Math.sin(v * Math.PI * 16) * 0.5;
-        return wX * wY * 0.9 + samplePeriodicNoise(u, v, 32, 32, 611953) * 0.25;
+      if (finSpec.category === 'fabric' || finSpec.category === 'synthetic') {
+        const freq = finSpec.id === 'jute' ? 10 : finSpec.id === 'canvas' ? 14 : 18;
+        const wX = Math.sin(u * Math.PI * freq) * 0.5;
+        const wY = Math.sin(v * Math.PI * freq) * 0.5;
+        return wX * wY * 0.9 + samplePeriodicNoise(u, v, 32, 32, 611953) * 0.2;
       }
-      if (isKraft) {
+      if (finSpec.category === 'board') {
         return (
           samplePeriodicNoise(u, v, 16, 32, 104729) * 0.5 +
           samplePeriodicNoise(u, v, 32, 64, 112648) * 0.35 +
           samplePeriodicNoise(u, v, 64, 64, 120567) * 0.15
         );
       }
-      if (isSatin) {
-        return samplePeriodicNoise(u, v, 32, 32, 611953) * 0.28;
-      }
       return (
-        samplePeriodicNoise(u, v, 16, 16, 350377) * 0.55 +
-        samplePeriodicNoise(u, v, 32, 32, 358296) * 0.45
+        samplePeriodicNoise(u, v, 24, 24, 350377) * 0.55 +
+        samplePeriodicNoise(u, v, 48, 48, 358296) * 0.45
       );
     };
 
@@ -516,7 +514,7 @@ export async function bakeWrapTexturesForGlb(
       }
     }
 
-    const baseCcFactor = isSatin ? 0.1 : 0.0;
+    const baseCcFactor = finSpec.clearcoat;
     const ccMax = Math.max(baseCcFactor, printGloss, 0.001);
 
     for (let y = 0; y < mh; y++) {
@@ -1551,28 +1549,28 @@ export function exportToGlb(
       const baseTex = addPngTexture(`Wrap_${targetId}_Albedo`, baked.baseColorPng, 0);
       const mrTex = addPngTexture(`Wrap_${targetId}_Roughness`, baked.metallicRoughnessPng, 0);
       const normTex = addPngTexture(`Wrap_${targetId}_Normal`, baked.normalPng, 0);
-      const isSatin = baked.paperFinish === 'satin';
+      const finSpec = getSurfaceFinishSpec(baked.paperFinish);
       const matExt: Record<string, unknown> = {};
 
       if (baked.clearcoatPng && surface.printGloss > 0.01) {
         const ccTex = addPngTexture(`Wrap_${targetId}_Clearcoat`, baked.clearcoatPng, 0);
         extensionsUsed.add('KHR_materials_clearcoat');
         matExt.KHR_materials_clearcoat = {
-          clearcoatFactor: Number(Math.max(isSatin ? 0.1 : 0, surface.printGloss).toFixed(3)),
+          clearcoatFactor: Number(Math.max(finSpec.clearcoat, surface.printGloss).toFixed(3)),
           clearcoatTexture: { index: ccTex, texCoord: 0 },
           clearcoatRoughnessFactor: Number(
-            Math.max(0.045, surface.printRoughness * 0.72).toFixed(3)
+            Math.min(finSpec.clearcoatRoughness, Math.max(0.045, surface.printRoughness * 0.72)).toFixed(3)
           ),
         };
-      } else if (isSatin) {
+      } else if (finSpec.clearcoat > 0.02) {
         extensionsUsed.add('KHR_materials_clearcoat');
         matExt.KHR_materials_clearcoat = {
-          clearcoatFactor: 0.1,
-          clearcoatRoughnessFactor: 0.35,
+          clearcoatFactor: Number(finSpec.clearcoat.toFixed(3)),
+          clearcoatRoughnessFactor: Number(finSpec.clearcoatRoughness.toFixed(3)),
         };
       }
 
-      const effSheen = isSatin ? surface.paperSheen * 0.25 : surface.paperSheen;
+      const effSheen = Math.min(1, finSpec.sheen * (surface.paperSheen / 0.25 || 1));
       if (effSheen > 0.02) {
         extensionsUsed.add('KHR_materials_sheen');
         const sh = Math.min(1, effSheen * 0.85);
@@ -1582,7 +1580,7 @@ export function exportToGlb(
             Number((sh * 0.96).toFixed(3)),
             Number((sh * 0.91).toFixed(3)),
           ],
-          sheenRoughnessFactor: 0.68,
+          sheenRoughnessFactor: Number(finSpec.sheenRoughness.toFixed(2)),
         };
       }
 
@@ -1597,7 +1595,7 @@ export function exportToGlb(
         normalTexture: {
           index: normTex,
           texCoord: 0,
-          scale: isSatin ? 0.55 : 0.9,
+          scale: Number(finSpec.normalScale.toFixed(2)),
         },
       };
       if (Object.keys(matExt).length > 0) {

@@ -37,6 +37,7 @@ import {
   FoamDesignState,
   ImportedMeshMeta,
   PaperCompartmentBody,
+  PaperFinish,
   PaperTrayConfig,
   SubContainerConfig,
   WrapDesignMap,
@@ -93,6 +94,12 @@ import {
   PaperPbrTextureSet,
 } from '../engine/paperMaterials';
 import {
+  getFinishPbrTextures,
+  getFlatNormalTexture,
+  getSurfaceFinishSpec,
+  SURFACE_FINISH_LIST,
+} from '../engine/surfaceTextures';
+import {
   AaMode,
   AaPipelineController,
   createAaPipeline,
@@ -113,6 +120,7 @@ interface Assembly3DViewProps {
   onExport3D: () => void;
   wrapDesigns: WrapDesignMap;
   onOpenWrapStudio: () => void;
+  onChangeSurfaceFinish?: (finish: PaperFinish) => void;
   compartmentMode?: CompartmentMode;
   paperBodies?: PaperCompartmentBody[];
   paperMesh?: CompartmentMeshState;
@@ -314,6 +322,7 @@ function FullAssembly3DView({
   onExport3D,
   wrapDesigns,
   onOpenWrapStudio,
+  onChangeSurfaceFinish,
   compartmentMode = 'paper',
   paperBodies,
   paperMesh,
@@ -342,6 +351,16 @@ function FullAssembly3DView({
   const [hideLidForPeek, setHideLidForPeek] = useState(false);
   const [zoomPercent, setZoomPercent] = useState(100);
   const [textureRevision, setTextureRevision] = useState(0);
+  const [surfaceTexRev, setSurfaceTexRev] = useState(0);
+  const [shellFinish, setShellFinish] = useState<PaperFinish>(() => {
+    try {
+      const saved = localStorage.getItem('foldcraft_shell_finish_v1');
+      if (saved) return getSurfaceFinishSpec(saved).id;
+    } catch {
+      // ignore storage errors
+    }
+    return 'cardboard';
+  });
   const [webglError, setWebglError] = useState<string | null>(null);
   const { settings } = useAppSettings();
   const aaMode: AaMode = settings.antiAliasing;
@@ -510,7 +529,7 @@ function FullAssembly3DView({
     );
     renderer.setSize(initW, initH);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.AgXToneMapping;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = initStudio.exposure;
     renderer.shadowMap.enabled = !isLightPreview && shadowsEnabledRef.current;
     renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -671,32 +690,31 @@ function FullAssembly3DView({
     const maxAniso = renderer.capabilities.getMaxAnisotropy();
     const paperPbr = createPaperPbrTextures(maxAniso);
 
-    // Matte unbleached / greyboard rigid cardboard PBR material with calibrated paper sheen
+    const initShellSpec = getSurfaceFinishSpec(shellFinish);
     const boardMat = new THREE.MeshPhysicalMaterial({
-      vertexColors: true,
-      roughness: 1.0,
-      roughnessMap: paperPbr.boardRoughness,
-      normalMap: paperPbr.boardNormal,
-      normalScale: new THREE.Vector2(0.95, 0.95),
+      color: new THREE.Color(initShellSpec.swatchHex),
+      vertexColors: false,
+      roughness: initShellSpec.baseRoughness,
+      normalMap: getFlatNormalTexture(),
+      normalScale: new THREE.Vector2(0, 0),
       metalness: 0.0,
-      ior: 1.46,
-      specularIntensity: 0.14,
-      sheen: initStudio.paperSheen * 0.85,
-      sheenRoughness: 0.72,
+      ior: initShellSpec.ior,
+      specularIntensity: initShellSpec.specularIntensity,
+      clearcoat: initShellSpec.clearcoat,
+      clearcoatRoughness: initShellSpec.clearcoatRoughness,
+      sheen: initStudio.paperSheen * initShellSpec.sheen * 3.0,
+      sheenRoughness: initShellSpec.sheenRoughness,
       sheenColor: new THREE.Color('#f4efe6'),
       envMapIntensity: initStudio.envIntensity,
     });
     const paperMat = new THREE.MeshPhysicalMaterial({
       color: 0xfaf7ef,
-      roughness: 1.0,
-      roughnessMap: paperPbr.paperRoughness,
-      normalMap: paperPbr.paperNormal,
-      normalScale: new THREE.Vector2(0.68, 0.68),
+      roughness: 0.82,
       metalness: 0.0,
       ior: 1.45,
-      specularIntensity: 0.16,
-      sheen: initStudio.paperSheen,
-      sheenRoughness: 0.66,
+      specularIntensity: 0.14,
+      sheen: initStudio.paperSheen * 0.45,
+      sheenRoughness: 0.74,
       sheenColor: new THREE.Color('#f7f2e8'),
       envMapIntensity: initStudio.envIntensity,
       side: THREE.DoubleSide,
@@ -1212,24 +1230,28 @@ function FullAssembly3DView({
       centerY: ctx.floorMesh.position.y - 0.08,
     });
 
-    ctx.boardMat.envMapIntensity = studio.envIntensity;
-    ctx.boardMat.sheen = studio.paperSheen * 0.85;
+    const activeShellSpec = getSurfaceFinishSpec(shellFinish);
+    ctx.boardMat.envMapIntensity =
+      activeShellSpec.clearcoat > 0.15 ? studio.envIntensity * 1.18 : studio.envIntensity;
+    ctx.boardMat.sheen = Math.min(1, activeShellSpec.sheen * (studio.paperSheen / 0.14 || 1));
     ctx.paperMat.envMapIntensity = studio.envIntensity;
-    ctx.paperMat.sheen = studio.paperSheen;
+    ctx.paperMat.sheen = studio.paperSheen * 0.45;
     ctx.dynamicPaperMaterials.forEach((m) => {
       const pm = m as THREE.MeshPhysicalMaterial;
       if (typeof pm.sheen === 'number' && !pm.userData?.isGrommet) {
-        pm.sheen = studio.paperSheen;
+        pm.sheen = studio.paperSheen * 0.45;
       }
       pm.envMapIntensity = studio.envIntensity;
     });
     ctx.foamMat.envMapIntensity = studio.envIntensity * 0.7;
     ctx.foamFloorMat.envMapIntensity = studio.envIntensity * 0.65;
     wrapMaterialsRef.current.forEach((mat) => {
-      const isSatin = Boolean(mat.userData?.fcIsSatin);
+      const finId = (mat.userData?.fcFinishId as PaperFinish | undefined) ?? 'matte';
+      const finSpec = getSurfaceFinishSpec(finId);
+      const isGlossyFinish = finSpec.clearcoat > 0.12 || finSpec.baseRoughness < 0.45;
       mat.envMapIntensity =
-        isSatin || studio.printGloss > 0.25
-          ? studio.envIntensity * 1.15
+        isGlossyFinish || studio.printGloss > 0.25
+          ? studio.envIntensity * 1.18
           : studio.envIntensity;
       const u = mat.userData?.fcUniforms as
         | {
@@ -1237,13 +1259,17 @@ function FullAssembly3DView({
             uPrintGloss: { value: number };
             uPrintRelief: { value: number };
             uPaperSheen: { value: number };
+            uBaseClearcoat: { value: number };
+            uBaseClearcoatRoughness: { value: number };
           }
         | undefined;
       if (u) {
         u.uPrintRoughness.value = studio.printRoughness;
         u.uPrintGloss.value = studio.printGloss;
         u.uPrintRelief.value = studio.printRelief;
-        u.uPaperSheen.value = isSatin ? studio.paperSheen * 0.25 : studio.paperSheen;
+        u.uPaperSheen.value = Math.min(1, finSpec.sheen * (studio.paperSheen / 0.14 || 1));
+        u.uBaseClearcoat.value = finSpec.clearcoat;
+        u.uBaseClearcoatRoughness.value = finSpec.clearcoatRoughness;
       }
     });
 
@@ -1266,7 +1292,77 @@ function FullAssembly3DView({
     }
 
     ctx.requestRender();
-  }, [studio, sceneScaleRef]);
+  }, [studio, sceneScaleRef, shellFinish]);
+
+  // Sync edge/shell finish whenever Wrap Studio changes the active box's paperFinish
+  useEffect(() => {
+    const targets = getAvailableWrapTargets(params.style);
+    const activeFinish = targets.map((t) => wrapDesigns[t.id]?.paperFinish).find(Boolean);
+    if (activeFinish && activeFinish !== shellFinish) {
+      setShellFinish(activeFinish);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wrapDesigns, params.style]);
+
+  // Persist and apply physically calibrated PBR finish textures to the 3D box shell
+  useEffect(() => {
+    try {
+      localStorage.setItem('foldcraft_shell_finish_v1', shellFinish);
+    } catch {
+      // ignore storage errors
+    }
+    const ctx = threeCtxRef.current;
+    if (!ctx) return;
+
+    const spec = getSurfaceFinishSpec(shellFinish);
+    const maxAniso = ctx.renderer.capabilities.getMaxAnisotropy();
+    const texSet = getFinishPbrTextures(shellFinish, 0, maxAniso, () => {
+      setSurfaceTexRev((r) => r + 1);
+    });
+    const uvScale = 32 / spec.tileMm;
+
+    if (texSet.albedo) {
+      texSet.albedo.repeat.set(uvScale, uvScale);
+      texSet.normal.repeat.set(uvScale, uvScale);
+      texSet.roughness.repeat.set(uvScale, uvScale);
+    }
+
+    const mat = ctx.boardMat;
+    const prevHasMap = Boolean(mat.map);
+    const nextHasMap = Boolean(texSet.albedo);
+    const prevVC = mat.vertexColors;
+
+    mat.map = texSet.albedo;
+    mat.vertexColors = false;
+    mat.color.set(texSet.albedo ? spec.shellTintHex : spec.swatchHex);
+
+    if (texSet.albedo && spec.normalScale > 0) {
+      mat.roughness = 1.0;
+      mat.roughnessMap = texSet.roughness;
+      mat.normalMap = texSet.normal;
+      mat.normalScale.set(spec.normalScale, spec.normalScale);
+    } else {
+      mat.roughness = spec.baseRoughness;
+      mat.roughnessMap = null;
+      mat.normalMap = getFlatNormalTexture();
+      mat.normalScale.set(0, 0);
+    }
+
+    mat.ior = spec.ior;
+    mat.specularIntensity = spec.specularIntensity;
+    mat.clearcoat = spec.clearcoat;
+    mat.clearcoatRoughness = spec.clearcoatRoughness;
+    const curStudio = studioRef.current;
+    mat.sheen = Math.min(1, spec.sheen * (curStudio.paperSheen / 0.14 || 1));
+    mat.sheenRoughness = spec.sheenRoughness;
+    mat.envMapIntensity =
+      spec.clearcoat > 0.15 ? curStudio.envIntensity * 1.18 : curStudio.envIntensity;
+
+    if (prevHasMap !== nextHasMap || prevVC !== false) {
+      mat.needsUpdate = true;
+    }
+    ctx.requestRender();
+  }, [shellFinish, surfaceTexRev]);
 
   // Toggle Perspective / Orthographic seamlessly without jumping zoom
   useEffect(() => {
@@ -1415,32 +1511,26 @@ function FullAssembly3DView({
           }
         }
 
-        const isSatin = design.paperFinish === 'satin';
-        const isKraft = design.paperFinish === 'kraft';
-        const isLinen = design.paperFinish === 'linen';
-        const finishRoughnessMap = isSatin
-          ? ctx.paperPbr.satinRoughness
-          : isKraft
-            ? ctx.paperPbr.kraftRoughness
-            : isLinen
-              ? ctx.paperPbr.linenRoughness
-              : ctx.paperPbr.paperRoughness;
-        const finishNormalMap = isSatin
-          ? ctx.paperPbr.satinNormal
-          : isKraft
-            ? ctx.paperPbr.kraftNormal
-            : isLinen
-              ? ctx.paperPbr.linenNormal
-              : ctx.paperPbr.paperNormal;
-        const normAmt = isSatin ? 0.32 : isKraft ? 1.05 : isLinen ? 1.15 : 0.68;
+        const finSpec = getSurfaceFinishSpec(design.paperFinish);
+        const finTex = getFinishPbrTextures(design.paperFinish, 1, maxAniso, () => {
+          setSurfaceTexRev((r) => r + 1);
+        });
+        const finUvScale = 32 / finSpec.tileMm;
+        const hasSurfaceMask = finTex.ready && finSpec.maskStrength > 0.001 && Boolean(finTex.albedo) ? 1.0 : 0.0;
+
+        const finishRoughnessMap = finTex.roughness;
+        const finishNormalMap = finTex.normal;
+        const normAmt = finTex.ready ? finSpec.normalScale : 0;
         const curStudio = studioRef.current;
+        const isGlossyFinish = finSpec.clearcoat > 0.12 || finSpec.baseRoughness < 0.45;
         const envMul =
-          isSatin || curStudio.printGloss > 0.25
-            ? curStudio.envIntensity * 1.15
+          isGlossyFinish || curStudio.printGloss > 0.25
+            ? curStudio.envIntensity * 1.18
             : curStudio.envIntensity;
-        const baseClearcoat = isSatin ? 0.08 : 0.0;
+        const baseClearcoat = finSpec.clearcoat;
+        const baseClearcoatRoughness = finSpec.clearcoatRoughness;
         const hasPrintMask = design.elements.length > 0 ? 1.0 : 0.0;
-        const paperSheenEff = isSatin ? curStudio.paperSheen * 0.25 : curStudio.paperSheen;
+        const paperSheenEff = Math.min(1, finSpec.sheen * (curStudio.paperSheen / 0.14 || 1));
 
         let mat = wrapMaterialsRef.current.get(t.id);
         if (!mat) {
@@ -1452,8 +1542,13 @@ function FullAssembly3DView({
             uPrintRelief: { value: curStudio.printRelief },
             uPaperSheen: { value: paperSheenEff },
             uBaseClearcoat: { value: baseClearcoat },
+            uBaseClearcoatRoughness: { value: baseClearcoatRoughness },
             uPaperSheenColor: { value: new THREE.Color('#f5f0e6') },
             uMaskTexelSize: { value: new THREE.Vector2(1 / maskCanvas.width, 1 / maskCanvas.height) },
+            uSurfaceMaskMap: { value: finTex.mask as THREE.Texture },
+            uHasSurfaceMask: { value: hasSurfaceMask },
+            uSurfaceMaskUvScale: { value: finUvScale },
+            uSurfaceMaskStrength: { value: finSpec.maskStrength },
           };
 
           mat = new THREE.MeshPhysicalMaterial({
@@ -1463,25 +1558,41 @@ function FullAssembly3DView({
             normalMap: finishNormalMap,
             normalScale: new THREE.Vector2(normAmt, normAmt),
             metalness: 0.0,
-            ior: isSatin ? 1.5 : 1.45,
-            specularIntensity: isSatin ? 0.32 : 0.14,
-            clearcoat: 0.01, // keep USE_CLEARCOAT compiled so print mask controls plasticy gloss per-pixel
-            clearcoatRoughness: 0.12,
-            sheen: 0.01, // keep USE_SHEEN compiled so paper sheen & ink sheen-damping stay live
-            sheenRoughness: 0.68,
+            ior: finSpec.ior,
+            specularIntensity: finSpec.specularIntensity,
+            clearcoat: 0.01, // keep USE_CLEARCOAT compiled so lamination & print mask control gloss per-pixel
+            clearcoatRoughness: baseClearcoatRoughness,
+            sheen: 0.01, // keep USE_SHEEN compiled so tinted paper/fabric sheen stays live
+            sheenRoughness: finSpec.sheenRoughness,
             sheenColor: new THREE.Color('#f5f0e6'),
             envMapIntensity: envMul,
           });
           mat.userData.fcUniforms = fcUniforms;
-          mat.userData.fcIsSatin = isSatin;
-          mat.customProgramCacheKey = () => 'foldcraft-wrap-plasticy-print-v1';
+          mat.userData.fcFinishId = finSpec.id;
+          mat.customProgramCacheKey = () => 'foldcraft-wrap-plasticy-print-v3';
           mat.onBeforeCompile = (shader) => {
             Object.assign(shader.uniforms, fcUniforms);
+
+            shader.vertexShader = shader.vertexShader
+              .replace(
+                '#include <common>',
+                `#include <common>
+#ifndef USE_UV1
+  attribute vec2 uv1;
+#endif
+varying vec2 vFcWorldUv;`
+              )
+              .replace(
+                '#include <uv_vertex>',
+                `#include <uv_vertex>
+vFcWorldUv = uv1;`
+              );
 
             shader.fragmentShader = shader.fragmentShader
               .replace(
                 '#include <common>',
                 `#include <common>
+varying vec2 vFcWorldUv;
 uniform sampler2D uPrintMaskMap;
 uniform float uHasPrintMask;
 uniform float uPrintRoughness;
@@ -1489,12 +1600,17 @@ uniform float uPrintGloss;
 uniform float uPrintRelief;
 uniform float uPaperSheen;
 uniform float uBaseClearcoat;
+uniform float uBaseClearcoatRoughness;
 uniform vec3 uPaperSheenColor;
-uniform vec2 uMaskTexelSize;`
+uniform vec2 uMaskTexelSize;
+uniform sampler2D uSurfaceMaskMap;
+uniform float uHasSurfaceMask;
+uniform float uSurfaceMaskUvScale;
+uniform float uSurfaceMaskStrength;`
               )
               .replace(
-                '#include <roughnessmap_fragment>',
-                `#include <roughnessmap_fragment>
+                '#include <map_fragment>',
+                `#include <map_fragment>
 float fcPrintMask = 0.0;
 float fcInkGradX = 0.0;
 float fcInkGradY = 0.0;
@@ -1511,17 +1627,34 @@ float fcInkGradY = 0.0;
     }
   }
 #endif
+if (uHasSurfaceMask > 0.5) {
+  float fcMaskLum = texture2D(uSurfaceMaskMap, vFcWorldUv * uSurfaceMaskUvScale).r;
+  float fcRelief = (fcMaskLum - 0.5) * 2.0;
+  float fcMaskWeight = uSurfaceMaskStrength * (1.0 - fcPrintMask * 0.84);
+  float fcTexFactor = clamp(1.0 + fcRelief * fcMaskWeight * 0.52, 0.44, 1.28);
+  diffuseColor.rgb *= fcTexFactor;
+}`
+              )
+              .replace(
+                '#include <roughnessmap_fragment>',
+                `float roughnessFactor = roughness;
+#ifdef USE_ROUGHNESSMAP
+  vec2 fcRoughUv = uHasSurfaceMask > 0.5 ? (vFcWorldUv * uSurfaceMaskUvScale) : vRoughnessMapUv;
+  vec4 texelRoughness = texture2D( roughnessMap, fcRoughUv );
+  roughnessFactor *= texelRoughness.g;
+#endif
 roughnessFactor = mix(roughnessFactor, clamp(uPrintRoughness, 0.04, 0.85), fcPrintMask);`
               )
               .replace(
                 '#include <normal_fragment_maps>',
                 `#ifdef USE_NORMALMAP_TANGENTSPACE
-  vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;
+  vec2 fcNormUv = uHasSurfaceMask > 0.5 ? (vFcWorldUv * uSurfaceMaskUvScale) : vNormalMapUv;
+  vec3 mapN = texture2D( normalMap, fcNormUv ).xyz * 2.0 - 1.0;
   #if defined( USE_PACKED_NORMALMAP )
     mapN = vec3( mapN.xy, sqrt( saturate( 1.0 - dot( mapN.xy, mapN.xy ) ) ) );
   #endif
   mapN.xy *= normalScale;
-  mapN.xy *= mix(1.0, 0.18, fcPrintMask);
+  mapN.xy *= mix(1.0, 0.16, fcPrintMask);
   mapN.x += fcInkGradX;
   mapN.y += fcInkGradY;
   normal = normalize( tbn * mapN );
@@ -1540,12 +1673,13 @@ roughnessFactor = mix(roughnessFactor, clamp(uPrintRoughness, 0.04, 0.85), fcPri
                 '#include <lights_physical_fragment>',
                 `#include <lights_physical_fragment>
 #ifdef USE_CLEARCOAT
-  material.clearcoat = clamp(mix(uBaseClearcoat, uPrintGloss, fcPrintMask), 0.0, 1.0);
-  material.clearcoatRoughness = clamp(mix(0.46, max(0.045, uPrintRoughness * 0.72), fcPrintMask), 0.045, 1.0);
+  material.clearcoat = clamp(mix(uBaseClearcoat, max(uBaseClearcoat, uPrintGloss), fcPrintMask), 0.0, 1.0);
+  material.clearcoatRoughness = clamp(mix(uBaseClearcoatRoughness, min(uBaseClearcoatRoughness, max(0.045, uPrintRoughness * 0.72)), fcPrintMask), 0.045, 1.0);
 #endif
 #ifdef USE_SHEEN
-  material.sheenColor = uPaperSheenColor * (uPaperSheen * (1.0 - fcPrintMask * 0.92));
-  material.sheenRoughness = mix(0.68, 0.25, fcPrintMask);
+  vec3 fcTintedSheen = mix(diffuseColor.rgb * 1.18, uPaperSheenColor, 0.24);
+  material.sheenColor = fcTintedSheen * (uPaperSheen * (1.0 - fcPrintMask * 0.92));
+  material.sheenRoughness = mix(${finSpec.sheenRoughness.toFixed(2)}, 0.25, fcPrintMask);
 #endif
 material.specularColor = mix(material.specularColor, vec3(0.052), fcPrintMask * 0.85);
 material.specularF90 = mix(material.specularF90, 1.0, fcPrintMask * 0.85);
@@ -1558,14 +1692,15 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
           mat.roughnessMap = finishRoughnessMap;
           mat.normalMap = finishNormalMap;
           mat.normalScale.set(normAmt, normAmt);
-          mat.ior = isSatin ? 1.5 : 1.45;
-          mat.specularIntensity = isSatin ? 0.32 : 0.14;
+          mat.ior = finSpec.ior;
+          mat.specularIntensity = finSpec.specularIntensity;
           mat.clearcoat = 0.01;
-          mat.clearcoatRoughness = 0.12;
+          mat.clearcoatRoughness = baseClearcoatRoughness;
           mat.sheen = 0.01;
+          mat.sheenRoughness = finSpec.sheenRoughness;
           mat.envMapIntensity = envMul;
           mat.map = tex;
-          mat.userData.fcIsSatin = isSatin;
+          mat.userData.fcFinishId = finSpec.id;
           const u = mat.userData.fcUniforms as
             | {
                 uPrintMaskMap: { value: THREE.Texture };
@@ -1575,7 +1710,12 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                 uPrintRelief: { value: number };
                 uPaperSheen: { value: number };
                 uBaseClearcoat: { value: number };
+                uBaseClearcoatRoughness: { value: number };
                 uMaskTexelSize: { value: THREE.Vector2 };
+                uSurfaceMaskMap: { value: THREE.Texture };
+                uHasSurfaceMask: { value: number };
+                uSurfaceMaskUvScale: { value: number };
+                uSurfaceMaskStrength: { value: number };
               }
             | undefined;
           if (u) {
@@ -1586,7 +1726,12 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
             u.uPrintRelief.value = curStudio.printRelief;
             u.uPaperSheen.value = paperSheenEff;
             u.uBaseClearcoat.value = baseClearcoat;
+            u.uBaseClearcoatRoughness.value = baseClearcoatRoughness;
             u.uMaskTexelSize.value.set(1 / maskCanvas.width, 1 / maskCanvas.height);
+            u.uSurfaceMaskMap.value = finTex.mask;
+            u.uHasSurfaceMask.value = hasSurfaceMask;
+            u.uSurfaceMaskUvScale.value = finUvScale;
+            u.uSurfaceMaskStrength.value = finSpec.maskStrength;
           }
           mat.needsUpdate = true;
         }
@@ -1617,7 +1762,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
       if (texDebounce) window.clearTimeout(texDebounce);
       if (revRaf) cancelAnimationFrame(revRaf);
     };
-  }, [wrapDesigns, params, showWrapArtwork, studio.wrapResolution, studio.envIntensity, compact]);
+  }, [wrapDesigns, params, showWrapArtwork, studio.wrapResolution, studio.envIntensity, compact, surfaceTexRev]);
 
   const simProgressRef = useRef(simProgress);
   simProgressRef.current = simProgress;
@@ -3859,6 +4004,46 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
               >
                 Wrap Studio
               </button>
+            </div>
+          </CollapsiblePanel>
+
+          <CollapsiblePanel
+            panelId="assembly3d.surfaceMaterial"
+            title="Surface Material"
+            priority="high"
+            summary={getSurfaceFinishSpec(shellFinish).shortLabel}
+          >
+            <div className="space-y-2">
+              <div className="grid grid-cols-3 gap-1.5">
+                {SURFACE_FINISH_LIST.map((spec) => {
+                  const active = shellFinish === spec.id;
+                  return (
+                    <button
+                      key={spec.id}
+                      type="button"
+                      title={spec.label}
+                      onClick={() => {
+                        setShellFinish(spec.id);
+                        onChangeSurfaceFinish?.(spec.id);
+                      }}
+                      className={`flex items-center gap-1.5 px-1.5 py-1.5 rounded-md border text-[10px] font-medium transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#d6cab3] dark:bg-[#3a3225] border-[#4d453a]/60 dark:border-[#cfa268]/65 text-[#252019] dark:text-[#f5deb8] font-semibold'
+                          : 'bg-[#f4efe4] dark:bg-[#23272e] border-[#c4b8a1]/30 dark:border-[#383d46] text-[#4d453a] dark:text-[#f0ede6] hover:bg-[#dcd2be] dark:hover:bg-[#2c313a]'
+                      }`}
+                    >
+                      <span
+                        className="w-2.5 h-2.5 rounded-xs border border-black/25 dark:border-white/25 shrink-0"
+                        style={{ backgroundColor: spec.swatchHex }}
+                      />
+                      <span className="truncate">{spec.shortLabel}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-[10px] text-[#6b6152] dark:text-[#d8d4cc] leading-tight">
+                Applies the material mask to both main box faces and edges. Change stock color or graphics anytime in Wrap Studio.
+              </p>
             </div>
           </CollapsiblePanel>
 
