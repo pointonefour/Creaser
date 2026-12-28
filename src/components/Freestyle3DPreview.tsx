@@ -957,8 +957,8 @@ export function Freestyle3DPreview({
       </div>
 
       {/* Slim floating bottom fold scrub bar cleared above bottom workbench navigation */}
-      <div className="absolute bottom-[72px] left-1/2 -translate-x-1/2 z-10 w-[min(320px,calc(100%-24px))]">
-        <div className="fc-fold-dock bg-white/95 dark:bg-[#181a1d]/95 border border-[#d6ccb8] dark:border-[#3c414b] rounded-xl px-2.5 py-2 flex items-center gap-2.5 shadow-xs">
+      <div className="absolute bottom-[72px] left-1/2 -translate-x-1/2 z-20 w-[min(320px,calc(100%-24px))]">
+        <div className="fc-fold-dock bg-white/95 dark:bg-[#181a1d]/95 border-[0.5px] border-[#d6ccb8] dark:border-[#3c414b] rounded-xl px-2.5 py-2 flex items-center gap-2.5 shadow-xs">
           <button
             type="button"
             onClick={togglePlay}

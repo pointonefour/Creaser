@@ -243,7 +243,7 @@ html.fc-font-xl .text-\[11px\] {
   );
   background-size: 260% 260%;
   animation: fc-band-shift 20s ease-in-out infinite alternate;
-  border: 1px solid var(--fc-border);
+  border: 0.5px solid var(--fc-border);
   color: var(--fc-ink);
   box-shadow: 0 8px 24px -14px rgba(var(--fc-shadow-rgb), 0.35);
 }
@@ -257,9 +257,18 @@ html.fc-font-xl .text-\[11px\] {
   );
   background-size: 240% 240%;
   animation: fc-band-shift 24s ease-in-out infinite alternate-reverse;
-  border: 1px solid var(--fc-border);
+  border: 0.5px solid var(--fc-border);
   color: var(--fc-ink);
   box-shadow: 0 4px 16px -10px rgba(var(--fc-shadow-rgb), 0.28);
+}
+
+@media (min-width: 1280px) {
+  .pdf-bottom-bar[data-silhouette-region="assembly3d-playback"] {
+    border-width: 0.5px 0 0 0;
+    border-top-color: color-mix(in srgb, var(--fc-border) 75%, transparent);
+    border-radius: 0;
+    box-shadow: none;
+  }
 }
 
 .sage-hud-surface {
@@ -279,7 +288,7 @@ html.fc-font-xl .text-\[11px\] {
 /* Crisp studio floating chrome */
 .studio-panel {
   background-color: var(--fc-surface);
-  border: 1px solid var(--fc-border);
+  border: 0.5px solid var(--fc-border);
   color: var(--fc-ink);
   box-shadow: 0 12px 32px -16px rgba(var(--fc-shadow-rgb), 0.36), 0 1px 2px rgba(var(--fc-shadow-rgb), 0.12);
 }
@@ -293,7 +302,7 @@ html.fc-font-xl .text-\[11px\] {
   );
   background-size: 260% 260%;
   animation: fc-band-shift 22s ease-in-out infinite alternate;
-  border: 1px solid var(--fc-border);
+  border: 0.5px solid var(--fc-border);
   color: var(--fc-ink);
   box-shadow: 0 10px 28px -14px rgba(var(--fc-shadow-rgb), 0.35), 0 1px 2px rgba(var(--fc-shadow-rgb), 0.12);
 }
@@ -685,14 +694,14 @@ html.dark.fc-vis-blue .fc-nav-active {
 
 /* Unified layout silhouette perimeter adapts cleanly to high-contrast & visibility themes */
 html.fc-high-contrast .fc-silhouette-stroke path {
-  stroke-width: 1.15;
-  stroke-opacity: 0.98;
+  stroke-width: 0.9;
+  stroke-opacity: 0.95;
 }
 
 html.fc-vis-amber .fc-silhouette-stroke path,
 html.fc-vis-blue .fc-silhouette-stroke path {
-  stroke-width: 1.0;
-  stroke-opacity: 0.9;
+  stroke-width: 0.75;
+  stroke-opacity: 0.85;
 }
 
 

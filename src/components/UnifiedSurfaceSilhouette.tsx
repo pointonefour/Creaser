@@ -251,8 +251,8 @@ export function UnifiedSurfaceSilhouette({
           d={state.path}
           fill="none"
           stroke="var(--fc-border-strong)"
-          strokeOpacity={0.86}
-          strokeWidth={0.75}
+          strokeOpacity={0.72}
+          strokeWidth={0.5}
           strokeLinecap="square"
           strokeLinejoin="miter"
           shapeRendering="geometricPrecision"

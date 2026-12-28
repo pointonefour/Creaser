@@ -3735,7 +3735,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
         )}
 
         {/* Slim floating bottom fold scrub bar */}
-        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 w-[min(320px,calc(100%-24px))]">
+        <div className="absolute bottom-[72px] left-1/2 -translate-x-1/2 z-20 w-[min(320px,calc(100%-24px))]">
           <div className="studio-dock fc-fold-dock rounded-xl px-2.5 py-2 flex items-center gap-2.5">
             <button
               type="button"
@@ -3783,7 +3783,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
           className="flex-1 flex flex-col gap-2.5 xl:gap-0 min-w-0 min-h-[420px] lg:min-h-0"
         >
           {/* Top-center Floating Pill Toolbar */}
-          <div className="flex items-center justify-center shrink-0 z-20 xl:py-1.5 xl:px-3 xl:border-b xl:border-[#d6ccb8]/70 xl:dark:border-[#2d3138]">
+          <div className="flex items-center justify-center shrink-0 z-20 xl:py-1.5 xl:px-3 xl:border-b-[0.5px] xl:border-[#d6ccb8]/70 xl:dark:border-[#2d3138]">
             <div className="pdf-mint-pill rounded-[14px] px-2.5 py-1.5 flex flex-wrap items-center justify-center gap-1.5 max-w-full">
               <button
                 type="button"
@@ -4005,7 +4005,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
             inspectorOpen ? 'pointer-events-auto' : 'pointer-events-none'
           }`}
         >
-          <aside className="w-[276px] shrink-0 bg-transparent border-l border-[#d6ccb8]/70 dark:border-[#2d3138] flex flex-col min-h-0 h-full overflow-x-hidden overflow-y-auto">
+          <aside className="w-[276px] shrink-0 bg-transparent border-l-[0.5px] border-[#d6ccb8]/70 dark:border-[#2d3138] flex flex-col min-h-0 h-full overflow-x-hidden overflow-y-auto">
           <CollapsiblePanel
             panelId="assembly3d.kinematics"
             title="Fold Kinematics"
@@ -4230,8 +4230,11 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
         </div>
       </div>
 
-      {/* Slim Floating Bottom Playback Bar */}
-      <div className="pdf-bottom-bar fc-fold-dock rounded-lg px-3.5 py-2 flex flex-wrap items-center justify-between gap-3 shrink-0">
+      {/* Slim Floating Bottom Playback Bar (included in silhouette so mask never hides it) */}
+      <div
+        data-silhouette-region="assembly3d-playback"
+        className="relative z-20 pdf-bottom-bar fc-fold-dock rounded-lg xl:rounded-none xl:border-x-0 xl:border-b-0 xl:border-t-[0.5px] xl:border-[#d6ccb8]/70 xl:dark:border-[#2d3138] px-3.5 py-2 flex flex-wrap items-center justify-between gap-3 shrink-0"
+      >
         <div className="flex items-center gap-2.5 flex-1 min-w-[260px]">
           <button
             type="button"

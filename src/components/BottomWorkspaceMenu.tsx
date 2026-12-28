@@ -84,7 +84,7 @@ export function BottomWorkspaceMenu({
       className={`fixed bottom-0 inset-x-0 z-30 h-[12rem] pointer-events-none flex items-end ${alignClass} pb-[max(0.85rem,env(safe-area-inset-bottom))]`}
       style={{
         background:
-          'linear-gradient(to top, rgba(var(--fc-canvas-rgb), 0.84) 0%, rgba(var(--fc-canvas-rgb), 0.64) 18%, rgba(var(--fc-canvas-rgb), 0.40) 36%, rgba(var(--fc-canvas-rgb), 0.18) 56%, rgba(var(--fc-canvas-rgb), 0.05) 78%, rgba(var(--fc-canvas-rgb), 0) 100%)',
+          'linear-gradient(to top, rgba(var(--fc-canvas-rgb), 0.80) 0%, rgba(var(--fc-canvas-rgb), 0.56) 16%, rgba(var(--fc-canvas-rgb), 0.30) 34%, rgba(var(--fc-canvas-rgb), 0.11) 54%, rgba(var(--fc-canvas-rgb), 0.02) 76%, rgba(var(--fc-canvas-rgb), 0) 100%)',
       }}
     >
       <nav

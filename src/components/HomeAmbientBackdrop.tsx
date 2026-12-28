@@ -2,7 +2,6 @@ import { memo, useMemo } from 'react';
 import { generateRigidBoxDieline } from '../engine/rigidBoxGenerator';
 import { BUILTIN_PRESETS } from '../engine/presets';
 import { BoxParams, CadEntity } from '../types/dieline';
-import { computeOrthoLineDrawing } from './TemplateLineArt';
 
 function entityToSvgPath(e: CadEntity): string | null {
   if (e.kind === 'line') {
@@ -29,586 +28,634 @@ function entityToSvgPath(e: CadEntity): string | null {
 }
 
 /**
- * Detailed flat CAD blueprint generated from the real geometry engine with crop ticks,
- * registration crosshairs, wrap-cut halo, and dual-tone architectural ink.
+ * Pure single-stroke CUT outline computed from a real FormaCAD packaging preset.
+ * Zero creases, ticks, fills, dashes, or annotations.
  */
-const AnnotatedBlueprintSvg = memo(function AnnotatedBlueprintSvg({
-  params,
-  showTicks = true,
-  accentVariant = 'primary',
-}: {
-  params: BoxParams;
-  showTicks?: boolean;
-  accentVariant?: 'primary' | 'warm' | 'cool';
-}) {
-  const geo = useMemo(() => {
-    const dl = generateRigidBoxDieline(params);
-    const cuts: string[] = [];
-    const creases: string[] = [];
-    const wraps: string[] = [];
+function buildPresetCutOutline(params: BoxParams): { d: string; viewBox: string } {
+  const dl = generateRigidBoxDieline(params);
+  const parts: string[] = [];
+  for (const e of dl.entities) {
+    if (e.layer !== 'CUT') continue;
+    const seg = entityToSvgPath(e);
+    if (seg) parts.push(seg);
+  }
+  const { minX, minY, width, height } = dl.bounds;
+  const pad = Math.max(width, height) * 0.08 + 6;
+  return {
+    d: parts.join(' '),
+    viewBox: `${(minX - pad).toFixed(1)} ${(minY - pad).toFixed(1)} ${(width + pad * 2).toFixed(1)} ${(height + pad * 2).toFixed(1)}`,
+  };
+}
 
-    for (const e of dl.entities) {
-      const d = entityToSvgPath(e);
-      if (!d) continue;
-      if (e.layer === 'CUT') {
-        cuts.push(d);
-      } else if (e.layer === 'V_GROOVE' || e.layer === 'CREASE' || e.layer === 'FOLD') {
-        creases.push(d);
-      } else if (e.layer === 'WRAP_CUT' || e.layer === 'BLEED') {
-        wraps.push(d);
-      }
-    }
-
-    const { minX, minY, width, height } = dl.bounds;
-    const pad = Math.max(width, height) * 0.14 + 10;
-    const vbX = minX - pad;
-    const vbY = minY - pad;
-    const vbW = width + pad * 2;
-    const vbH = height + pad * 2;
-    const tick = Math.max(6, Math.min(width, height) * 0.08);
-    const cx = minX + width * 0.5;
-    const cy = minY + height * 0.5;
-
-    return {
-      cutPath: cuts.join(' '),
-      creasePath: creases.join(' '),
-      wrapPath: wraps.join(' '),
-      vb: `${vbX.toFixed(1)} ${vbY.toFixed(1)} ${vbW.toFixed(1)} ${vbH.toFixed(1)}`,
-      minX,
-      minY,
-      maxX: minX + width,
-      maxY: minY + height,
-      cx,
-      cy,
-      tick,
-      crossR: tick * 0.55,
-    };
-  }, [params]);
-
-  const cutClass =
-    accentVariant === 'warm'
-      ? 'stroke-[#7c5329] dark:stroke-[#e0b272]'
-      : accentVariant === 'cool'
-        ? 'stroke-[#4c5b50] dark:stroke-[#9eb5a8]'
-        : 'stroke-[#5d4d38] dark:stroke-[#d4b07e]';
-  const accentClass =
-    accentVariant === 'warm'
-      ? 'stroke-[#b45309] dark:stroke-[#f0bd73]'
-      : accentVariant === 'cool'
-        ? 'stroke-[#6b7b70] dark:stroke-[#a6c2b4]'
-        : 'stroke-[#8a765c] dark:stroke-[#c7a16b]';
-
-  return (
-    <svg
-      viewBox={geo.vb}
-      preserveAspectRatio="xMidYMid meet"
-      className="w-full h-full"
-      aria-hidden="true"
-    >
-      {geo.wrapPath && (
-        <path
-          d={geo.wrapPath}
-          fill="none"
-          className={accentClass}
-          strokeOpacity="0.48"
-          strokeWidth="0.65"
-          strokeDasharray="6 4"
-          vectorEffect="non-scaling-stroke"
-        />
-      )}
-      {geo.cutPath && (
-        <path
-          d={geo.cutPath}
-          fill="none"
-          className={cutClass}
-          strokeWidth="0.95"
-          strokeLinejoin="miter"
-          strokeLinecap="square"
-          vectorEffect="non-scaling-stroke"
-        />
-      )}
-      {geo.creasePath && (
-        <path
-          d={geo.creasePath}
-          fill="none"
-          className={accentClass}
-          strokeOpacity="0.82"
-          strokeWidth="0.65"
-          strokeDasharray="3.2 2.4"
-          strokeLinecap="round"
-          vectorEffect="non-scaling-stroke"
-        />
-      )}
-      {showTicks && (
-        <g className={accentClass} strokeOpacity="0.58" strokeWidth="0.6" vectorEffect="non-scaling-stroke">
-          {/* Corner drafting crop marks */}
-          <path
-            d={`M${geo.minX - geo.tick * 0.6},${geo.minY}H${geo.minX - geo.tick * 1.4} M${geo.minX},${geo.minY - geo.tick * 0.6}V${geo.minY - geo.tick * 1.4}`}
-            fill="none"
-            vectorEffect="non-scaling-stroke"
-          />
-          <path
-            d={`M${geo.maxX + geo.tick * 0.6},${geo.minY}H${geo.maxX + geo.tick * 1.4} M${geo.maxX},${geo.minY - geo.tick * 0.6}V${geo.minY - geo.tick * 1.4}`}
-            fill="none"
-            vectorEffect="non-scaling-stroke"
-          />
-          <path
-            d={`M${geo.minX - geo.tick * 0.6},${geo.maxY}H${geo.minX - geo.tick * 1.4} M${geo.minX},${geo.maxY + geo.tick * 0.6}V${geo.maxY + geo.tick * 1.4}`}
-            fill="none"
-            vectorEffect="non-scaling-stroke"
-          />
-          <path
-            d={`M${geo.maxX + geo.tick * 0.6},${geo.maxY}H${geo.maxX + geo.tick * 1.4} M${geo.maxX},${geo.maxY + geo.tick * 0.6}V${geo.maxY + geo.tick * 1.4}`}
-            fill="none"
-            vectorEffect="non-scaling-stroke"
-          />
-          {/* Subtle center registration bullseye */}
-          <circle
-            cx={geo.cx}
-            cy={geo.cy}
-            r={geo.crossR}
-            fill="none"
-            strokeOpacity="0.45"
-            vectorEffect="non-scaling-stroke"
-          />
-          <path
-            d={`M${geo.cx - geo.crossR * 1.6},${geo.cy}H${geo.cx + geo.crossR * 1.6} M${geo.cx},${geo.cy - geo.crossR * 1.6}V${geo.cy + geo.crossR * 1.6}`}
-            fill="none"
-            strokeOpacity="0.35"
-            vectorEffect="non-scaling-stroke"
-          />
-        </g>
-      )}
-    </svg>
-  );
-});
+interface OutlineSpec {
+  id: string;
+  viewBox: string;
+  d: string;
+}
 
 /**
- * Static isometric / axonometric 3D fold study frozen at an evocative opening angle.
+ * Hand-drafted pure single-stroke packaging outline silhouettes spanning diverse structural
+ * families: pillow boxes, hexagons, octagons, carriers, pouches, wedge cartons, blisters,
+ * gable packs, mailers, tubes, favor boxes, dividers, sleeves, and tapered cartons.
+ * Every entry contains ONLY outer packaging silhouette path data (no fills, ticks, or text).
  */
-const IsometricFoldStudySvg = memo(function IsometricFoldStudySvg({
-  params,
-  progress,
-  accentVariant = 'primary',
-}: {
-  params: BoxParams;
-  progress: number;
-  accentVariant?: 'primary' | 'warm' | 'cool';
-}) {
-  const drawing = useMemo(() => computeOrthoLineDrawing(params, progress), [params, progress]);
-  const strokeClass =
-    accentVariant === 'warm'
-      ? 'stroke-[#7c5329] dark:stroke-[#e0b272]'
-      : accentVariant === 'cool'
-        ? 'stroke-[#4c5b50] dark:stroke-[#9eb5a8]'
-        : 'stroke-[#5d4d38] dark:stroke-[#d4b07e]';
-  const fillClass =
-    accentVariant === 'cool'
-      ? 'fill-[#eae6da]/45 dark:fill-[#1d2220]/50'
-      : 'fill-[#f6f1e6]/55 dark:fill-[#1e1f22]/55';
+const PACKAGING_SILHOUETTES: OutlineSpec[] = [
+  // Pillow boxes (varied proportions)
+  {
+    id: 'pillow-classic',
+    viewBox: '0 0 160 90',
+    d: 'M24,18 C56,4 104,4 136,18 C154,32 154,58 136,72 C104,86 56,86 24,72 C6,58 6,32 24,18 Z',
+  },
+  {
+    id: 'pillow-slim',
+    viewBox: '0 0 200 66',
+    d: 'M20,16 C64,2 136,2 180,16 C196,26 196,40 180,50 C136,64 64,64 20,50 C4,40 4,26 20,16 Z',
+  },
+  {
+    id: 'pillow-tall',
+    viewBox: '0 0 110 130',
+    d: 'M22,20 C40,4 70,4 88,20 C104,48 104,82 88,110 C70,126 40,126 22,110 C6,82 6,48 22,20 Z',
+  },
+  {
+    id: 'pillow-mini',
+    viewBox: '0 0 100 64',
+    d: 'M18,14 C38,4 62,4 82,14 C96,24 96,40 82,50 C62,60 38,60 18,50 C4,40 4,24 18,14 Z',
+  },
 
-  return (
-    <svg
-      viewBox={drawing.viewBox}
-      preserveAspectRatio="xMidYMid meet"
-      className="w-full h-full"
-      aria-hidden="true"
-    >
-      {drawing.faces.map((f, i) => (
-        <polygon
-          key={i}
-          points={f.points}
-          className={`${fillClass} ${strokeClass}`}
-          strokeOpacity={f.isSubtle ? 0.55 : 0.9}
-          strokeWidth={f.isSubtle ? 0.55 : 0.85}
-          strokeLinejoin="miter"
-          strokeDasharray={f.isSubtle ? '3 2.2' : undefined}
-          vectorEffect="non-scaling-stroke"
-        />
-      ))}
-      {drawing.handlePolylines.map((hp, i) => (
-        <polyline
-          key={`h-${i}`}
-          points={hp.points}
-          fill="none"
-          className={strokeClass}
-          strokeWidth={0.95}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          vectorEffect="non-scaling-stroke"
-        />
-      ))}
-    </svg>
-  );
-});
+  // Hexagonal, octagonal, pentagonal & triangular packaging blanks
+  {
+    id: 'hex-blank',
+    viewBox: '0 0 150 130',
+    d: 'M46,16 L104,16 L136,65 L104,114 L46,114 L14,65 Z',
+  },
+  {
+    id: 'hex-flat-star',
+    viewBox: '0 0 160 150',
+    d: 'M58,14 L102,14 L112,38 L140,34 L152,66 L132,88 L144,114 L112,126 L98,142 L62,142 L48,126 L16,114 L28,88 L8,66 L20,34 L48,38 Z',
+  },
+  {
+    id: 'octagon-tray',
+    viewBox: '0 0 140 140',
+    d: 'M46,10 L94,10 L130,46 L130,94 L94,130 L46,130 L10,94 L10,46 Z',
+  },
+  {
+    id: 'octagon-cross',
+    viewBox: '0 0 160 160',
+    d: 'M56,8 L104,8 L108,34 L126,34 L152,56 L152,104 L126,126 L108,126 L104,152 L56,152 L52,126 L34,126 L8,104 L8,56 L34,34 L52,34 Z',
+  },
+  {
+    id: 'pentagon-box',
+    viewBox: '0 0 130 124',
+    d: 'M65,10 L120,48 L99,114 L31,114 L10,48 Z',
+  },
+  {
+    id: 'triangle-wedge',
+    viewBox: '0 0 160 112',
+    d: 'M14,98 L80,14 L146,98 Z',
+  },
+  {
+    id: 'triangle-prism-net',
+    viewBox: '0 0 180 116',
+    d: 'M18,28 L66,28 L90,8 L114,28 L162,28 L172,56 L162,88 L114,88 L90,108 L66,88 L18,88 Z',
+  },
+  {
+    id: 'pyramid-blank',
+    viewBox: '0 0 148 148',
+    d: 'M74,8 L96,52 L140,74 L96,96 L74,140 L52,96 L8,74 L52,52 Z',
+  },
+  {
+    id: 'diamond-favor',
+    viewBox: '0 0 150 110',
+    d: 'M75,8 L142,55 L75,102 L8,55 Z',
+  },
 
-type MotifVariant =
-  | 'fold-fan'
-  | 'corrugated-wave'
-  | 'compass-dial'
-  | 'stacked-cascade'
-  | 'neck-section'
-  | 'ribbon-flap'
-  | 'golden-grid'
-  | 'origami-star';
+  // Folding cartons & tuck silhouettes (different aspect ratios)
+  {
+    id: 'tuck-tall-perfume',
+    viewBox: '0 0 120 168',
+    d: 'M30,10 L90,10 L94,30 L108,30 L108,42 L108,130 L96,130 L96,144 L88,158 L32,158 L24,144 L24,130 L12,130 L12,30 L26,30 Z',
+  },
+  {
+    id: 'tuck-squat-jar',
+    viewBox: '0 0 180 112',
+    d: 'M14,34 L46,34 L50,12 L102,12 L106,34 L166,34 L166,78 L138,78 L134,100 L82,100 L78,78 L14,78 Z',
+  },
+  {
+    id: 'tuck-strip-tube',
+    viewBox: '0 0 220 96',
+    d: 'M10,30 L42,30 L46,12 L74,12 L78,30 L178,30 L182,14 L210,14 L210,82 L182,82 L178,66 L78,66 L74,84 L46,84 L42,66 L10,66 Z',
+  },
+  {
+    id: 'tuck-wide-flat',
+    viewBox: '0 0 210 120',
+    d: 'M14,28 L52,28 L56,10 L154,10 L158,28 L196,28 L196,92 L158,92 L154,110 L56,110 L52,92 L14,92 Z',
+  },
+  {
+    id: 'tuck-mini-drop',
+    viewBox: '0 0 112 96',
+    d: 'M12,30 L32,30 L36,12 L76,12 L80,30 L100,30 L100,66 L80,66 L76,84 L36,84 L32,66 L12,66 Z',
+  },
+  {
+    id: 'tuck-arched-top',
+    viewBox: '0 0 124 148',
+    d: 'M24,44 C24,14 100,14 100,44 L112,44 L112,118 L92,118 L86,138 L38,138 L32,118 L12,118 L12,44 Z',
+  },
+  {
+    id: 'tuck-wing-blank',
+    viewBox: '0 0 200 130',
+    d: 'M10,48 L36,36 L58,36 L62,14 L138,14 L142,36 L164,36 L190,48 L190,82 L164,94 L142,94 L138,116 L62,116 L58,94 L36,94 L10,82 Z',
+  },
+  {
+    id: 'auto-lock-base',
+    viewBox: '0 0 180 128',
+    d: 'M14,30 L42,30 L46,12 L78,12 L82,30 L118,30 L122,12 L154,12 L158,30 L168,30 L168,86 L152,116 L122,116 L112,96 L94,116 L62,116 L46,96 L28,116 L14,86 Z',
+  },
+  {
+    id: 'display-header-box',
+    viewBox: '0 0 144 156',
+    d: 'M20,42 C20,16 124,16 124,42 L124,62 L136,68 L136,136 L108,136 L104,148 L40,148 L36,136 L8,136 L8,68 L20,62 Z',
+  },
+  {
+    id: 'double-wing-sleeve',
+    viewBox: '0 0 216 90',
+    d: 'M10,20 L38,10 L178,10 L206,20 L206,70 L178,80 L38,80 L10,70 Z',
+  },
 
-/**
- * Artistic packaging-craft geometric motif SVGs that give the backdrop editorial rhythm.
- */
-const ArtisticDraftingMotif = memo(function ArtisticDraftingMotif({
-  variant,
-}: {
-  variant: MotifVariant;
-}) {
-  if (variant === 'fold-fan') {
-    return (
-      <svg viewBox="0 0 220 140" className="w-full h-full" aria-hidden="true">
-        <g fill="none" className="stroke-[#5d4d38] dark:stroke-[#d4b07e]" strokeWidth="0.7" vectorEffect="non-scaling-stroke">
-          <path d="M 30 116 L 190 116" strokeDasharray="3 3" strokeOpacity="0.6" />
-          {[0, 18, 36, 54, 72, 90, 112, 134, 156].map((deg) => {
-            const rad = (deg * Math.PI) / 180;
-            const x2 = 46 + Math.cos(rad) * 92;
-            const y2 = 116 - Math.sin(rad) * 92;
-            return (
-              <line
-                key={deg}
-                x1="46"
-                y1="116"
-                x2={x2.toFixed(1)}
-                y2={y2.toFixed(1)}
-                strokeOpacity={deg % 36 === 0 ? 0.9 : 0.45}
-                strokeDasharray={deg % 36 === 0 ? undefined : '2.5 2.5'}
-                vectorEffect="non-scaling-stroke"
-              />
-            );
-          })}
-          <path d="M 138 116 A 92 92 0 0 0 46 24" strokeOpacity="0.8" />
-          <path d="M 118 116 A 72 72 0 0 0 46 44" strokeDasharray="4 3" strokeOpacity="0.6" />
-          <path d="M 94 116 A 48 48 0 0 0 46 68" strokeOpacity="0.5" />
-          <circle cx="46" cy="116" r="4" strokeWidth="0.85" />
-          <circle cx="46" cy="116" r="10" strokeOpacity="0.4" strokeDasharray="2 2" />
-          <path d="M 148 36 L 188 36 L 188 76 L 148 76 Z" strokeOpacity="0.7" />
-          <path d="M 148 36 L 188 76 M 188 36 L 148 76" strokeOpacity="0.35" strokeDasharray="2 2" />
-        </g>
-      </svg>
-    );
-  }
+  // Rigid & drawer cross-style blanks
+  {
+    id: 'cross-shallow',
+    viewBox: '0 0 160 126',
+    d: 'M40,12 L120,12 L120,38 L148,38 L148,88 L120,88 L120,114 L40,114 L40,88 L12,88 L12,38 L40,38 Z',
+  },
+  {
+    id: 'cross-deep-cube',
+    viewBox: '0 0 144 144',
+    d: 'M48,10 L96,10 L96,48 L134,48 L134,96 L96,96 L96,134 L48,134 L48,96 L10,96 L10,48 L48,48 Z',
+  },
+  {
+    id: 'cross-notched-corners',
+    viewBox: '0 0 164 134',
+    d: 'M42,10 L122,10 L126,28 L136,38 L154,42 L154,92 L136,96 L126,106 L122,124 L42,124 L38,106 L28,96 L10,92 L10,42 L28,38 L38,28 Z',
+  },
+  {
+    id: 'cross-bevel-tray',
+    viewBox: '0 0 176 112',
+    d: 'M36,12 L140,12 L146,32 L166,38 L166,74 L146,80 L140,100 L36,100 L30,80 L10,74 L10,38 L30,32 Z',
+  },
+  {
+    id: 'cross-long-shirt',
+    viewBox: '0 0 210 116',
+    d: 'M34,10 L176,10 L176,34 L200,34 L200,82 L176,82 L176,106 L34,106 L34,82 L10,82 L10,34 L34,34 Z',
+  },
+  {
+    id: 'matchbox-tray-notch',
+    viewBox: '0 0 156 106',
+    d: 'M24,10 L132,10 L132,30 L146,30 L146,76 L132,76 L132,96 L24,96 L24,76 L10,76 L10,60 A8,8 0 0,0 10,46 L10,30 L24,30 Z',
+  },
+  {
+    id: 'book-wrap-hinged',
+    viewBox: '0 0 220 110',
+    d: 'M12,18 L196,18 L208,32 L208,78 L196,92 L12,92 L12,72 L24,62 L24,48 L12,38 Z',
+  },
+  {
+    id: 'magnetic-clamshell-outline',
+    viewBox: '0 0 208 134',
+    d: 'M14,28 L166,28 L174,40 L196,46 L196,88 L174,94 L166,106 L14,106 L14,88 L30,82 L30,52 L14,46 Z',
+  },
+  {
+    id: 'slipcase-thumb-cut',
+    viewBox: '0 0 118 148',
+    d: 'M16,12 L102,12 L102,136 L16,136 L16,90 A16,16 0 0,0 16,58 Z',
+  },
+  {
+    id: 'shoulder-collar',
+    viewBox: '0 0 172 96',
+    d: 'M12,16 L160,16 L160,80 L12,80 Z M36,34 L136,34 L136,62 L36,62 Z',
+  },
+  {
+    id: 'lid-skirt-frame',
+    viewBox: '0 0 154 114',
+    d: 'M12,12 L142,12 L142,102 L12,102 Z M32,32 L122,32 L122,82 L32,82 Z',
+  },
 
-  if (variant === 'corrugated-wave') {
-    const waveA = Array.from({ length: 13 }, (_, i) => {
-      const x = 16 + i * 16;
-      const y = i % 2 === 0 ? 52 : 84;
-      return `${i === 0 ? 'M' : 'L'} ${x} ${y}`;
-    }).join(' ');
-    const waveSmooth =
-      'M 16 68 C 24 44, 32 44, 40 68 S 56 92, 64 68 S 80 44, 88 68 S 104 92, 112 68 S 128 44, 136 68 S 152 92, 160 68 S 176 44, 184 68 S 200 92, 208 68';
-    return (
-      <svg viewBox="0 0 224 136" className="w-full h-full" aria-hidden="true">
-        <g fill="none" className="stroke-[#6e5638] dark:stroke-[#d9b47c]" strokeWidth="0.75" vectorEffect="non-scaling-stroke">
-          <line x1="12" y1="46" x2="212" y2="46" strokeOpacity="0.9" />
-          <line x1="12" y1="50" x2="212" y2="50" strokeOpacity="0.4" />
-          <path d={waveSmooth} strokeWidth="0.9" className="stroke-[#b45309] dark:stroke-[#f0bd73]" strokeOpacity="0.82" />
-          <path d={waveA} strokeOpacity="0.28" strokeDasharray="2 2.5" />
-          <line x1="12" y1="86" x2="212" y2="86" strokeOpacity="0.4" />
-          <line x1="12" y1="90" x2="212" y2="90" strokeOpacity="0.9" />
-          {/* Caliper dimension arrows */}
-          <path d="M 32 24 V 42 M 32 94 V 112 M 26 42 H 38 M 26 94 H 38" strokeOpacity="0.5" />
-          <path d="M 12 106 H 212" strokeDasharray="4 4" strokeOpacity="0.32" />
-          <circle cx="112" cy="68" r="26" strokeDasharray="2.5 3" strokeOpacity="0.35" />
-        </g>
-      </svg>
-    );
-  }
+  // Carriers, bags, pouches & handles
+  {
+    id: 'bag-portrait',
+    viewBox: '0 0 112 152',
+    d: 'M18,46 L94,46 L102,140 L10,140 Z M40,46 C40,12 72,12 72,46',
+  },
+  {
+    id: 'bag-wide-tote',
+    viewBox: '0 0 168 124',
+    d: 'M18,42 L150,42 L158,114 L10,114 Z M60,42 C60,10 108,10 108,42',
+  },
+  {
+    id: 'bag-luxury-square',
+    viewBox: '0 0 132 138',
+    d: 'M18,44 L114,44 L120,128 L12,128 Z M46,44 C46,14 86,14 86,44',
+  },
+  {
+    id: 'bag-narrow-bottle',
+    viewBox: '0 0 82 162',
+    d: 'M14,44 L68,44 L72,150 L10,150 Z M28,44 C28,12 54,12 54,44',
+  },
+  {
+    id: 'gable-carrier-outline',
+    viewBox: '0 0 124 148',
+    d: 'M16,58 L38,16 L86,16 L108,58 L108,136 L16,136 Z M46,32 L78,32 L78,42 L46,42 Z',
+  },
+  {
+    id: 'wine-carrier-dual',
+    viewBox: '0 0 136 164',
+    d: 'M46,10 L90,10 L102,38 L120,68 L120,152 L16,152 L16,68 L34,38 Z M54,28 L82,28 L82,40 L54,40 Z',
+  },
+  {
+    id: 'cup-carrier-tray',
+    viewBox: '0 0 184 96',
+    d: 'M24,22 L160,22 L174,80 L10,80 Z M48,51 A14,14 0 1,0 76,51 A14,14 0 1,0 48,51 M108,51 A14,14 0 1,0 136,51 A14,14 0 1,0 108,51',
+  },
+  {
+    id: 'pouch-standup',
+    viewBox: '0 0 118 156',
+    d: 'M18,16 L100,16 L108,132 L88,144 L30,144 L10,132 Z M44,28 L74,28',
+  },
+  {
+    id: 'pouch-gusset-tall',
+    viewBox: '0 0 100 162',
+    d: 'M14,12 L86,12 L86,136 L68,150 L32,150 L14,136 Z',
+  },
+  {
+    id: 'pouch-flat-sachet',
+    viewBox: '0 0 120 138',
+    d: 'M14,14 L106,14 L106,124 L14,124 Z M100,32 L106,38 L100,44',
+  },
+  {
+    id: 'takeaway-noodle-blank',
+    viewBox: '0 0 156 124',
+    d: 'M26,48 L52,16 L104,16 L130,48 L142,108 L14,108 Z',
+  },
+  {
+    id: 'fries-scoop-outline',
+    viewBox: '0 0 124 140',
+    d: 'M16,36 C38,56 86,56 108,36 L98,128 L26,128 Z M26,36 C44,10 80,10 98,36',
+  },
+  {
+    id: 'flower-taper-carrier',
+    viewBox: '0 0 132 152',
+    d: 'M12,26 L120,26 L94,140 L38,140 Z M46,26 C46,8 86,8 86,26',
+  },
+  {
+    id: 'cone-sleeve-wrap',
+    viewBox: '0 0 140 120',
+    d: 'M14,26 C52,4 88,4 126,26 L92,108 C78,116 62,116 48,108 Z',
+  },
 
-  if (variant === 'compass-dial') {
-    return (
-      <svg viewBox="0 0 180 140" className="w-full h-full" aria-hidden="true">
-        <g fill="none" className="stroke-[#5d4d38] dark:stroke-[#d4b07e]" strokeWidth="0.7" vectorEffect="non-scaling-stroke">
-          <circle cx="90" cy="70" r="52" strokeOpacity="0.75" />
-          <circle cx="90" cy="70" r="44" strokeDasharray="2 3" strokeOpacity="0.5" />
-          <circle cx="90" cy="70" r="28" strokeOpacity="0.6" />
-          <circle cx="90" cy="70" r="8" className="stroke-[#b45309] dark:stroke-[#f0bd73]" strokeOpacity="0.85" />
-          {Array.from({ length: 24 }, (_, i) => {
-            const a = (i / 24) * Math.PI * 2;
-            const r1 = i % 6 === 0 ? 38 : i % 2 === 0 ? 46 : 49;
-            const r2 = 54;
-            return (
-              <line
-                key={i}
-                x1={(90 + Math.cos(a) * r1).toFixed(1)}
-                y1={(70 + Math.sin(a) * r1).toFixed(1)}
-                x2={(90 + Math.cos(a) * r2).toFixed(1)}
-                y2={(70 + Math.sin(a) * r2).toFixed(1)}
-                strokeOpacity={i % 6 === 0 ? 0.9 : 0.45}
-                vectorEffect="non-scaling-stroke"
-              />
-            );
-          })}
-          <path d="M 16 70 H 164 M 90 8 V 132" strokeDasharray="5 3.5" strokeOpacity="0.4" />
-          <path d="M 54 34 L 126 106 M 126 34 L 54 106" strokeOpacity="0.28" />
-          <polygon points="90,26 128,70 90,114 52,70" strokeOpacity="0.5" />
-        </g>
-      </svg>
-    );
-  }
+  // Mailers, envelopes, folders & clamshells
+  {
+    id: 'envelope-mailer-open',
+    viewBox: '0 0 166 138',
+    d: 'M14,44 L83,10 L152,44 L152,124 L14,124 Z',
+  },
+  {
+    id: 'envelope-pointed-flap',
+    viewBox: '0 0 190 112',
+    d: 'M12,38 L95,10 L178,38 L178,100 L12,100 Z',
+  },
+  {
+    id: 'book-mailer-cross',
+    viewBox: '0 0 212 132',
+    d: 'M14,28 L64,28 L72,12 L140,12 L148,28 L198,28 L198,104 L148,104 L140,120 L72,120 L64,104 L14,104 Z',
+  },
+  {
+    id: 'roll-end-mailer-wings',
+    viewBox: '0 0 206 146',
+    d: 'M24,14 L182,14 L182,36 L196,42 L196,104 L182,110 L182,132 L148,132 L144,120 L62,120 L58,132 L24,132 L24,110 L10,104 L10,42 L24,36 Z',
+  },
+  {
+    id: 'pizza-blank-ears',
+    viewBox: '0 0 184 148',
+    d: 'M30,12 L154,12 L160,30 L174,34 L174,114 L160,118 L154,136 L30,136 L24,118 L10,114 L10,34 L24,30 Z',
+  },
+  {
+    id: 'document-folder-tab',
+    viewBox: '0 0 198 118',
+    d: 'M12,24 L68,24 L76,12 L122,12 L130,24 L186,24 L186,106 L12,106 Z',
+  },
+  {
+    id: 'bubble-mailer-seal',
+    viewBox: '0 0 144 166',
+    d: 'M18,16 L126,16 L126,150 L18,150 Z M18,38 L126,38',
+  },
+  {
+    id: 'clamshell-burger',
+    viewBox: '0 0 186 104',
+    d: 'M16,24 C20,10 166,10 170,24 L174,52 L170,80 C166,94 20,94 16,80 L12,52 Z',
+  },
+  {
+    id: 'sandwich-wedge-hinge',
+    viewBox: '0 0 182 96',
+    d: 'M16,78 L86,18 L166,78 Z M16,78 L16,86 L166,86 L166,78',
+  },
 
-  if (variant === 'stacked-cascade') {
-    return (
-      <svg viewBox="0 0 220 140" className="w-full h-full" aria-hidden="true">
-        <g fill="none" className="stroke-[#5d4d38] dark:stroke-[#d4b07e]" strokeWidth="0.8" strokeLinejoin="miter" vectorEffect="non-scaling-stroke">
-          {[
-            { dx: 0, dy: 28, op: 0.45 },
-            { dx: 24, dy: 14, op: 0.65 },
-            { dx: 48, dy: 0, op: 0.95 },
-          ].map((b, idx) => (
-            <g key={idx} transform={`translate(${b.dx} ${b.dy})`} opacity={b.op}>
-              <polygon points="44,44 96,22 148,44 96,66" className="fill-[#f8f3e8]/35 dark:fill-[#1d2024]/45" />
-              <polygon points="44,44 96,66 96,98 44,76" className="fill-[#efe8da]/25 dark:fill-[#191c20]/40" />
-              <polygon points="96,66 148,44 148,76 96,98" className="fill-[#e6dcc8]/25 dark:fill-[#15181c]/40" />
-            </g>
-          ))}
-          <path d="M 24 108 L 194 28" strokeDasharray="3 3" strokeOpacity="0.35" className="stroke-[#b45309] dark:stroke-[#f0bd73]" />
-        </g>
-      </svg>
-    );
-  }
+  // Blister cards, hang tags, tubes & inserts
+  {
+    id: 'blister-euro-hole',
+    viewBox: '0 0 106 164',
+    d: 'M18,14 L88,14 A8,8 0 0,1 96,22 L96,144 A8,8 0 0,1 88,152 L18,152 A8,8 0 0,1 10,144 L10,22 A8,8 0 0,1 18,14 Z M38,32 C38,24 68,24 68,32 C68,36 62,38 58,38 L48,38 C44,38 38,36 38,32 Z',
+  },
+  {
+    id: 'hang-tag-chamfer',
+    viewBox: '0 0 90 146',
+    d: 'M28,12 L62,12 L80,32 L80,134 L10,134 L10,32 Z M45,28 A6,6 0 1,0 45,40 A6,6 0 1,0 45,28',
+  },
+  {
+    id: 'scalloped-favor-tag',
+    viewBox: '0 0 130 130',
+    d: 'M65,12 C80,12 88,22 98,28 C108,34 118,46 118,65 C118,84 108,96 98,102 C88,108 80,118 65,118 C50,118 42,108 32,102 C22,96 12,84 12,65 C12,46 22,34 32,28 C42,22 50,12 65,12 Z',
+  },
+  {
+    id: 'round-tube-cap',
+    viewBox: '0 0 112 152',
+    d: 'M14,24 A42,12 0 1,0 98,24 A42,12 0 1,0 14,24 M14,24 L14,128 A42,12 0 0,0 98,128 L98,24 M14,50 A42,12 0 0,0 98,50',
+  },
+  {
+    id: 'cylinder-tin-squat',
+    viewBox: '0 0 144 96',
+    d: 'M14,24 A58,14 0 1,0 130,24 A58,14 0 1,0 14,24 M14,24 L14,72 A58,14 0 0,0 130,72 L130,24',
+  },
+  {
+    id: 'divider-grid-6cell',
+    viewBox: '0 0 174 106',
+    d: 'M12,14 L162,14 L162,92 L12,92 Z M62,14 L62,92 M112,14 L112,92 M12,53 L162,53',
+  },
+  {
+    id: 'divider-slot-comb',
+    viewBox: '0 0 198 68',
+    d: 'M10,12 L48,12 L48,40 L56,40 L56,12 L96,12 L96,40 L104,40 L104,12 L144,12 L144,40 L152,40 L152,12 L188,12 L188,56 L10,56 Z',
+  },
+  {
+    id: 'bottle-collar-arc',
+    viewBox: '0 0 162 112',
+    d: 'M12,98 C12,38 150,38 150,98 L114,98 C114,68 48,68 48,98 Z',
+  },
+  {
+    id: 'tray-6-cupcake',
+    viewBox: '0 0 184 122',
+    d: 'M12,12 L172,12 L172,110 L12,110 Z M44,38 A16,16 0 1,0 44,70 A16,16 0 1,0 44,38 M92,38 A16,16 0 1,0 92,70 A16,16 0 1,0 92,38 M140,38 A16,16 0 1,0 140,70 A16,16 0 1,0 140,38',
+  },
+  {
+    id: 'oval-hat-box',
+    viewBox: '0 0 156 108',
+    d: 'M14,54 A64,38 0 1,0 142,54 A64,38 0 1,0 14,54 M24,54 A54,29 0 1,0 132,54 A54,29 0 1,0 24,54',
+  },
+  {
+    id: 'heart-gift-box',
+    viewBox: '0 0 140 128',
+    d: 'M70,114 C28,86 12,62 12,40 C12,20 28,10 46,10 C58,10 66,18 70,26 C74,18 82,10 94,10 C112,10 128,20 128,40 C128,62 112,86 70,114 Z',
+  },
+  {
+    id: 'lantern-favor-blank',
+    viewBox: '0 0 164 134',
+    d: 'M38,14 L126,14 L152,67 L126,120 L38,120 L12,67 Z M54,32 L110,32 L126,67 L110,102 L54,102 L38,67 Z',
+  },
+  {
+    id: 'corner-lock-bakery',
+    viewBox: '0 0 190 122',
+    d: 'M36,12 L154,12 L162,32 L180,38 L180,84 L162,90 L154,110 L36,110 L28,90 L10,84 L10,38 L28,32 Z',
+  },
+  {
+    id: 'stepped-platform-insert',
+    viewBox: '0 0 176 92',
+    d: 'M12,78 L12,48 L52,48 L52,20 L124,20 L124,48 L164,48 L164,78 Z',
+  },
+  {
+    id: 'tapered-sleeve-band',
+    viewBox: '0 0 192 86',
+    d: 'M24,14 L168,14 L182,72 L10,72 Z',
+  },
+  {
+    id: 'boat-sushi-tray',
+    viewBox: '0 0 186 78',
+    d: 'M10,20 L176,20 L152,66 L34,66 Z',
+  },
+  {
+    id: 'bottle-box-window-cut',
+    viewBox: '0 0 112 168',
+    d: 'M18,12 L94,12 L94,156 L18,156 Z M34,46 L78,46 L78,122 L34,122 Z',
+  },
+  {
+    id: 'crate-slotted-blank',
+    viewBox: '0 0 182 110',
+    d: 'M14,18 L168,18 L168,96 L14,96 Z M66,34 L116,34 A7,7 0 0,1 116,48 L66,48 A7,7 0 0,1 66,34 Z',
+  },
+  {
+    id: 'gift-pocket-arch',
+    viewBox: '0 0 144 120',
+    d: 'M14,22 C44,44 100,44 130,22 L130,108 L14,108 Z',
+  },
+  {
+    id: 'hexagon-sleeve-wrap',
+    viewBox: '0 0 212 88',
+    d: 'M12,18 L42,10 L76,18 L110,10 L144,18 L178,10 L200,18 L200,70 L178,78 L144,70 L110,78 L76,70 L42,78 L12,70 Z',
+  },
+  {
+    id: 'double-tuck-oval-window',
+    viewBox: '0 0 140 132',
+    d: 'M18,16 L122,16 L122,116 L18,116 Z M40,66 A30,22 0 1,0 100,66 A30,22 0 1,0 40,66',
+  },
+  {
+    id: 'scalloped-cake-box',
+    viewBox: '0 0 188 124',
+    d: 'M24,20 L164,20 L178,44 L178,96 L164,110 L24,110 L10,96 L10,44 Z M64,20 C72,6 116,6 124,20',
+  },
+];
 
-  if (variant === 'neck-section') {
-    return (
-      <svg viewBox="0 0 220 140" className="w-full h-full" aria-hidden="true">
-        <g fill="none" className="stroke-[#4c5b50] dark:stroke-[#9eb5a8]" strokeWidth="0.75" vectorEffect="non-scaling-stroke">
-          {/* Outer base & lid cross-section elevation */}
-          <path d="M 32 108 V 68 H 52 V 42 H 168 V 68 H 188 V 108 Z" strokeOpacity="0.85" />
-          <path d="M 56 104 V 52 H 164 V 104" strokeDasharray="3.5 2.5" strokeOpacity="0.7" />
-          <path d="M 22 60 V 26 H 198 V 60" className="stroke-[#7c5329] dark:stroke-[#e0b272]" strokeOpacity="0.85" />
-          {/* Cavity shoulder hatch lines */}
-          <path d="M 68 88 H 152 M 68 78 H 152" strokeOpacity="0.32" />
-          {/* Dimension callout hairlines */}
-          <path d="M 10 26 V 108 M 5 26 H 16 M 5 108 H 16" strokeOpacity="0.45" />
-          <path d="M 32 122 H 188 M 32 116 V 126 M 188 116 V 126" strokeOpacity="0.45" />
-          <circle cx="110" cy="68" r="2.5" />
-        </g>
-      </svg>
-    );
-  }
+interface BandPlacement {
+  ref: string; // 'preset:<idx>' or silhouette id
+  w: number;
+  h: number;
+  rotate?: number;
+  opacity?: number;
+}
 
-  if (variant === 'ribbon-flap') {
-    return (
-      <svg viewBox="0 0 220 140" className="w-full h-full" aria-hidden="true">
-        <g fill="none" className="stroke-[#5d4d38] dark:stroke-[#d4b07e]" strokeWidth="0.75" vectorEffect="non-scaling-stroke">
-          <rect x="28" y="34" width="164" height="72" rx="2" strokeOpacity="0.8" />
-          <line x1="28" y1="70" x2="192" y2="70" strokeDasharray="4 3" strokeOpacity="0.6" />
-          <path
-            d="M 28 34 C 76 16, 144 16, 192 34"
-            className="stroke-[#b45309] dark:stroke-[#f0bd73]"
-            strokeOpacity="0.85"
-          />
-          <path
-            d="M 28 106 C 76 124, 144 124, 192 106"
-            className="stroke-[#b45309] dark:stroke-[#f0bd73]"
-            strokeOpacity="0.55"
-            strokeDasharray="3 2.5"
-          />
-          {/* Ribbon pull tab & magnet circles */}
-          <path d="M 94 70 C 98 50, 122 50, 126 70 C 122 90, 98 90, 94 70 Z" strokeOpacity="0.75" />
-          <circle cx="66" cy="52" r="5" strokeOpacity="0.65" />
-          <circle cx="154" cy="52" r="5" strokeOpacity="0.65" />
-          <circle cx="66" cy="52" r="9" strokeDasharray="1.8 2" strokeOpacity="0.38" />
-          <circle cx="154" cy="52" r="9" strokeDasharray="1.8 2" strokeOpacity="0.38" />
-        </g>
-      </svg>
-    );
-  }
-
-  if (variant === 'golden-grid') {
-    return (
-      <svg viewBox="0 0 210 130" className="w-full h-full" aria-hidden="true">
-        <g fill="none" className="stroke-[#6e5638] dark:stroke-[#d4b07e]" strokeWidth="0.65" vectorEffect="non-scaling-stroke">
-          <rect x="20" y="16" width="170" height="98" strokeOpacity="0.75" />
-          <line x1="125" y1="16" x2="125" y2="114" strokeOpacity="0.7" />
-          <line x1="125" y1="76" x2="190" y2="76" strokeOpacity="0.6" />
-          <line x1="150" y1="76" x2="150" y2="114" strokeOpacity="0.5" />
-          <line x1="125" y1="91" x2="150" y2="91" strokeOpacity="0.45" />
-          <path
-            d="M 20 114 A 105 98 0 0 1 125 16 A 65 60 0 0 1 190 76 A 40 38 0 0 1 150 114"
-            className="stroke-[#b45309] dark:stroke-[#f0bd73]"
-            strokeWidth="0.8"
-            strokeOpacity="0.82"
-          />
-          <path d="M 20 16 L 190 114 M 20 114 L 190 16" strokeDasharray="3 4" strokeOpacity="0.28" />
-        </g>
-      </svg>
-    );
-  }
-
-  // origami-star
-  return (
-    <svg viewBox="0 0 180 140" className="w-full h-full" aria-hidden="true">
-      <g fill="none" className="stroke-[#5d4d38] dark:stroke-[#d4b07e]" strokeWidth="0.7" vectorEffect="non-scaling-stroke">
-        <polygon points="90,14 146,46 146,94 90,126 34,94 34,46" strokeOpacity="0.85" />
-        <polygon points="90,14 146,94 34,94" strokeDasharray="3.5 2.5" strokeOpacity="0.6" />
-        <polygon points="90,126 146,46 34,46" strokeDasharray="3.5 2.5" strokeOpacity="0.6" />
-        <line x1="90" y1="14" x2="90" y2="126" strokeOpacity="0.4" />
-        <line x1="34" y1="46" x2="146" y2="94" strokeOpacity="0.4" />
-        <line x1="146" y1="46" x2="34" y2="94" strokeOpacity="0.4" />
-        <circle cx="90" cy="70" r="18" className="stroke-[#b45309] dark:stroke-[#f0bd73]" strokeOpacity="0.75" />
-        <circle cx="90" cy="70" r="3" fill="currentColor" className="text-[#5d4d38] dark:text-[#d4b07e]" />
-      </g>
-    </svg>
-  );
-});
-
-type BackdropItem =
-  | {
-      kind: 'blueprint';
-      id: string;
-      presetIdx: number;
-      accent?: 'primary' | 'warm' | 'cool';
-      showTicks?: boolean;
-      tiltDeg?: number;
-      scale?: number;
-    }
-  | {
-      kind: 'ortho';
-      id: string;
-      presetIdx: number;
-      progress: number;
-      accent?: 'primary' | 'warm' | 'cool';
-      tiltDeg?: number;
-      scale?: number;
-    }
-  | {
-      kind: 'motif';
-      id: string;
-      variant: MotifVariant;
-      tiltDeg?: number;
-      scale?: number;
-    };
-
-interface BackdropBand {
+interface MarqueeBandSpec {
   id: string;
   direction: 'left' | 'right';
   durationSec: number;
-  opacity: number;
-  itemHeight: number;
-  itemWidth: number;
+  bandHeight: number;
   gapPx: number;
-  items: BackdropItem[];
+  baseOpacity: number;
+  items: BandPlacement[];
 }
 
-const BACKDROP_BANDS: BackdropBand[] = [
+/**
+ * 5 long horizontal bands with 15–17 UNIQUE packaging outlines per band (zero repeats inside any band).
+ * Durations are 112–154 seconds, guaranteeing zero repetition well past a 50-second viewing window.
+ */
+const OUTLINE_BANDS: MarqueeBandSpec[] = [
   {
-    id: 'band-1',
+    id: 'ob-1',
     direction: 'right',
-    durationSec: 64,
-    opacity: 0.2,
-    itemHeight: 132,
-    itemWidth: 212,
-    gapPx: 54,
+    durationSec: 118,
+    bandHeight: 138,
+    gapPx: 46,
+    baseOpacity: 0.22,
     items: [
-      { kind: 'blueprint', id: 'b1-0', presetIdx: 0, accent: 'primary', showTicks: true, tiltDeg: -1.5 },
-      { kind: 'ortho', id: 'b1-1', presetIdx: 1, progress: 54, accent: 'warm', scale: 0.94, tiltDeg: 2 },
-      { kind: 'motif', id: 'b1-2', variant: 'compass-dial', scale: 0.9 },
-      { kind: 'blueprint', id: 'b1-3', presetIdx: 8, accent: 'cool', showTicks: true, tiltDeg: 1.5 },
-      { kind: 'ortho', id: 'b1-4', presetIdx: 5, progress: 84, accent: 'primary', scale: 0.9, tiltDeg: -2 },
-      { kind: 'motif', id: 'b1-5', variant: 'golden-grid', scale: 0.96 },
+      { ref: 'preset:0', w: 168, h: 112, rotate: -2 },
+      { ref: 'pillow-classic', w: 132, h: 74, rotate: 4, opacity: 0.85 },
+      { ref: 'hex-blank', w: 96, h: 84, rotate: -6 },
+      { ref: 'tuck-tall-perfume', w: 86, h: 120, rotate: 2 },
+      { ref: 'preset:8', w: 184, h: 108, rotate: -1, opacity: 0.9 },
+      { ref: 'bag-portrait', w: 78, h: 106, rotate: -4 },
+      { ref: 'oval-hat-box', w: 134, h: 92, rotate: 3, opacity: 0.8 },
+      { ref: 'gable-carrier-outline', w: 92, h: 110, rotate: -2 },
+      { ref: 'book-mailer-cross', w: 166, h: 104, rotate: 1.5 },
+      { ref: 'round-tube-cap', w: 74, h: 102, rotate: 5, opacity: 0.85 },
+      { ref: 'preset:4', w: 174, h: 112, rotate: -1.5 },
+      { ref: 'blister-euro-hole', w: 76, h: 116, rotate: -3 },
+      { ref: 'cross-shallow', w: 144, h: 108, rotate: 2 },
+      { ref: 'scalloped-favor-tag', w: 96, h: 96, rotate: -7, opacity: 0.78 },
+      { ref: 'envelope-mailer-open', w: 134, h: 110, rotate: 2.5 },
+      { ref: 'divider-grid-6cell', w: 148, h: 88, rotate: -2, opacity: 0.82 },
     ],
   },
   {
-    id: 'band-2',
+    id: 'ob-2',
     direction: 'left',
-    durationSec: 86,
-    opacity: 0.14,
-    itemHeight: 152,
-    itemWidth: 242,
-    gapPx: 64,
-    items: [
-      { kind: 'ortho', id: 'b2-0', presetIdx: 2, progress: 38, accent: 'primary', scale: 1.02, tiltDeg: -2 },
-      { kind: 'motif', id: 'b2-1', variant: 'corrugated-wave', scale: 0.98 },
-      { kind: 'blueprint', id: 'b2-2', presetIdx: 4, accent: 'warm', showTicks: true, tiltDeg: 1.2 },
-      { kind: 'motif', id: 'b2-3', variant: 'stacked-cascade', scale: 0.96, tiltDeg: -1 },
-      { kind: 'blueprint', id: 'b2-4', presetIdx: 9, accent: 'cool', showTicks: false, tiltDeg: 2 },
-      { kind: 'ortho', id: 'b2-5', presetIdx: 7, progress: 68, accent: 'warm', scale: 0.94, tiltDeg: -1.5 },
-    ],
-  },
-  {
-    id: 'band-3',
-    direction: 'right',
-    durationSec: 74,
-    opacity: 0.17,
-    itemHeight: 140,
-    itemWidth: 224,
-    gapPx: 58,
-    items: [
-      { kind: 'motif', id: 'b3-0', variant: 'fold-fan', scale: 0.96 },
-      { kind: 'blueprint', id: 'b3-1', presetIdx: 3, accent: 'warm', showTicks: true, tiltDeg: -1.5 },
-      { kind: 'ortho', id: 'b3-2', presetIdx: 6, progress: 46, accent: 'cool', scale: 0.98, tiltDeg: 1.8 },
-      { kind: 'motif', id: 'b3-3', variant: 'ribbon-flap', scale: 0.95 },
-      { kind: 'blueprint', id: 'b3-4', presetIdx: 10, accent: 'primary', showTicks: true, tiltDeg: -2 },
-      { kind: 'ortho', id: 'b3-5', presetIdx: 0, progress: 92, accent: 'warm', scale: 0.92, tiltDeg: 1.4 },
-    ],
-  },
-  {
-    id: 'band-4',
-    direction: 'left',
-    durationSec: 94,
-    opacity: 0.13,
-    itemHeight: 144,
-    itemWidth: 228,
-    gapPx: 62,
-    items: [
-      { kind: 'blueprint', id: 'b4-0', presetIdx: 6, accent: 'primary', showTicks: true, tiltDeg: 1.6 },
-      { kind: 'motif', id: 'b4-1', variant: 'neck-section', scale: 0.98 },
-      { kind: 'ortho', id: 'b4-2', presetIdx: 3, progress: 62, accent: 'warm', scale: 0.96, tiltDeg: -1.8 },
-      { kind: 'motif', id: 'b4-3', variant: 'origami-star', scale: 0.92 },
-      { kind: 'blueprint', id: 'b4-4', presetIdx: 1, accent: 'cool', showTicks: true, tiltDeg: -1.2 },
-      { kind: 'ortho', id: 'b4-5', presetIdx: 10, progress: 34, accent: 'primary', scale: 0.95, tiltDeg: 2.2 },
-    ],
-  },
-  {
-    id: 'band-5',
-    direction: 'right',
-    durationSec: 80,
-    opacity: 0.18,
-    itemHeight: 130,
-    itemWidth: 210,
+    durationSec: 136,
+    bandHeight: 150,
     gapPx: 54,
+    baseOpacity: 0.16,
     items: [
-      { kind: 'ortho', id: 'b5-0', presetIdx: 4, progress: 76, accent: 'cool', scale: 0.95, tiltDeg: -1.2 },
-      { kind: 'blueprint', id: 'b5-1', presetIdx: 7, accent: 'primary', showTicks: true, tiltDeg: 1.8 },
-      { kind: 'motif', id: 'b5-2', variant: 'golden-grid', scale: 0.94, tiltDeg: -1 },
-      { kind: 'blueprint', id: 'b5-3', presetIdx: 2, accent: 'warm', showTicks: true, tiltDeg: -1.6 },
-      { kind: 'motif', id: 'b5-4', variant: 'corrugated-wave', scale: 0.96 },
-      { kind: 'ortho', id: 'b5-5', presetIdx: 8, progress: 52, accent: 'primary', scale: 0.92, tiltDeg: 1.5 },
+      { ref: 'preset:2', w: 190, h: 124, rotate: 1.5 },
+      { ref: 'octagon-tray', w: 108, h: 108, rotate: 7 },
+      { ref: 'wine-carrier-dual', w: 94, h: 116, rotate: -3, opacity: 0.9 },
+      { ref: 'pillow-slim', w: 172, h: 58, rotate: -2 },
+      { ref: 'auto-lock-base', w: 148, h: 104, rotate: 1 },
+      { ref: 'preset:6', w: 198, h: 116, rotate: -1.5, opacity: 0.88 },
+      { ref: 'cylinder-tin-squat', w: 118, h: 78, rotate: 3 },
+      { ref: 'tuck-wide-flat', w: 170, h: 98, rotate: -2 },
+      { ref: 'triangle-wedge', w: 118, h: 84, rotate: 5, opacity: 0.82 },
+      { ref: 'bag-wide-tote', w: 134, h: 100, rotate: -2.5 },
+      { ref: 'matchbox-tray-notch', w: 138, h: 94, rotate: 2 },
+      { ref: 'preset:9', w: 182, h: 112, rotate: -1 },
+      { ref: 'hang-tag-chamfer', w: 66, h: 108, rotate: 6, opacity: 0.78 },
+      { ref: 'shoulder-collar', w: 146, h: 82, rotate: -2 },
+      { ref: 'pyramid-blank', w: 114, h: 114, rotate: 4 },
+      { ref: 'roll-end-mailer-wings', w: 168, h: 118, rotate: -1.5 },
+    ],
+  },
+  {
+    id: 'ob-3',
+    direction: 'right',
+    durationSec: 124,
+    bandHeight: 136,
+    gapPx: 48,
+    baseOpacity: 0.19,
+    items: [
+      { ref: 'cup-carrier-tray', w: 156, h: 82, rotate: -2 },
+      { ref: 'preset:5', w: 188, h: 114, rotate: 1.2 },
+      { ref: 'pouch-standup', w: 86, h: 114, rotate: -4, opacity: 0.86 },
+      { ref: 'cross-deep-cube', w: 118, h: 118, rotate: 2.5 },
+      { ref: 'tuck-squat-jar', w: 152, h: 96, rotate: -1.5 },
+      { ref: 'flower-taper-carrier', w: 96, h: 112, rotate: 3 },
+      { ref: 'preset:1', w: 174, h: 112, rotate: -2, opacity: 0.9 },
+      { ref: 'hexagon-sleeve-wrap', w: 176, h: 74, rotate: 1 },
+      { ref: 'clamshell-burger', w: 150, h: 84, rotate: -3 },
+      { ref: 'pentagon-box', w: 102, h: 96, rotate: 5, opacity: 0.8 },
+      { ref: 'display-header-box', w: 104, h: 116, rotate: -2 },
+      { ref: 'preset:10', w: 182, h: 110, rotate: 1.5 },
+      { ref: 'boat-sushi-tray', w: 152, h: 64, rotate: -3 },
+      { ref: 'slipcase-thumb-cut', w: 88, h: 112, rotate: 4, opacity: 0.86 },
+      { ref: 'tray-6-cupcake', w: 154, h: 102, rotate: -1 },
+      { ref: 'diamond-favor', w: 118, h: 86, rotate: 6 },
+    ],
+  },
+  {
+    id: 'ob-4',
+    direction: 'left',
+    durationSec: 148,
+    bandHeight: 144,
+    gapPx: 52,
+    baseOpacity: 0.145,
+    items: [
+      { ref: 'preset:3', w: 184, h: 116, rotate: -1.5 },
+      { ref: 'tuck-strip-tube', w: 186, h: 80, rotate: 2 },
+      { ref: 'heart-gift-box', w: 106, h: 96, rotate: -5, opacity: 0.8 },
+      { ref: 'cross-notched-corners', w: 142, h: 116, rotate: 1.5 },
+      { ref: 'takeaway-noodle-blank', w: 128, h: 102, rotate: -3 },
+      { ref: 'preset:7', w: 182, h: 118, rotate: 2, opacity: 0.9 },
+      { ref: 'book-wrap-hinged', w: 182, h: 90, rotate: -1 },
+      { ref: 'pillow-tall', w: 88, h: 104, rotate: 4 },
+      { ref: 'divider-slot-comb', w: 170, h: 58, rotate: -2, opacity: 0.82 },
+      { ref: 'lantern-favor-blank', w: 132, h: 108, rotate: 3 },
+      { ref: 'bubble-mailer-seal', w: 96, h: 112, rotate: -3 },
+      { ref: 'tuck-arched-top', w: 94, h: 114, rotate: 2.5 },
+      { ref: 'pizza-blank-ears', w: 158, h: 124, rotate: -1.5, opacity: 0.88 },
+      { ref: 'fries-scoop-outline', w: 90, h: 104, rotate: -4 },
+      { ref: 'lid-skirt-frame', w: 132, h: 96, rotate: 2 },
+      { ref: 'bag-narrow-bottle', w: 62, h: 120, rotate: 3.5 },
+    ],
+  },
+  {
+    id: 'ob-5',
+    direction: 'right',
+    durationSec: 128,
+    bandHeight: 132,
+    gapPx: 44,
+    baseOpacity: 0.2,
+    items: [
+      { ref: 'cross-long-shirt', w: 180, h: 98, rotate: 1.5 },
+      { ref: 'tuck-mini-drop', w: 96, h: 82, rotate: -5, opacity: 0.82 },
+      { ref: 'bottle-collar-arc', w: 136, h: 94, rotate: 2 },
+      { ref: 'octagon-cross', w: 118, h: 118, rotate: -4 },
+      { ref: 'sandwich-wedge-hinge', w: 150, h: 78, rotate: 2 },
+      { ref: 'crate-slotted-blank', w: 152, h: 92, rotate: -1.5 },
+      { ref: 'bag-luxury-square', w: 102, h: 106, rotate: 3, opacity: 0.88 },
+      { ref: 'scalloped-cake-box', w: 158, h: 104, rotate: -2 },
+      { ref: 'pouch-gusset-tall', w: 72, h: 116, rotate: -3 },
+      { ref: 'double-wing-sleeve', w: 178, h: 74, rotate: 1 },
+      { ref: 'magnetic-clamshell-outline', w: 174, h: 112, rotate: -1.5 },
+      { ref: 'cone-sleeve-wrap', w: 114, h: 96, rotate: 4, opacity: 0.8 },
+      { ref: 'bottle-box-window-cut', w: 80, h: 118, rotate: -2 },
+      { ref: 'corner-lock-bakery', w: 156, h: 100, rotate: 1.5 },
+      { ref: 'hex-flat-star', w: 116, h: 108, rotate: -6 },
+      { ref: 'envelope-pointed-flap', w: 156, h: 92, rotate: 2.5 },
+      { ref: 'document-folder-tab', w: 162, h: 96, rotate: -1 },
     ],
   },
 ];
 
 /**
- * Memoized artistic ambient drafting backdrop for the Home screen combining all 11 real packaging
- * dielines, frozen 3D isometric fold studies, and architectural packaging craft motifs.
+ * Pure single-stroke packaging outlines scrolling across 5 alternating parallax bands.
+ * Zero fills, creases, ticks, text, or non-packaging shapes; long loops avoid repeats well past 50s.
  */
 export const HomeAmbientBackdrop = memo(function HomeAmbientBackdrop() {
-  const safePresets = BUILTIN_PRESETS;
-  const bandRows = useMemo(
-    () =>
-      BACKDROP_BANDS.map((band) => ({
-        ...band,
-        sequence: [...band.items, ...band.items],
-      })),
-    []
-  );
+  const { presetOutlines, silhouetteMap, resolvedBands } = useMemo(() => {
+    const pOutlines = BUILTIN_PRESETS.map((preset) => buildPresetCutOutline(preset.params));
+    const sMap = new Map<string, OutlineSpec>();
+    for (const s of PACKAGING_SILHOUETTES) {
+      sMap.set(s.id, s);
+    }
+    const bands = OUTLINE_BANDS.map((band) => ({
+      ...band,
+      // Two identical halves enable seamless -50% → 0% infinite looping;
+      // the loop period equals band.durationSec (118–148s per band).
+      sequence: [...band.items, ...band.items],
+    }));
+    return { presetOutlines: pOutlines, silhouetteMap: sMap, resolvedBands: bands };
+  }, []);
 
   return (
     <div
       aria-hidden="true"
       className="absolute inset-0 overflow-hidden pointer-events-none select-none flex flex-col justify-between py-2"
     >
-      {bandRows.map((band, bandIdx) => (
+      {resolvedBands.map((band) => (
         <div
           key={band.id}
           className="relative w-full overflow-hidden shrink-0"
-          style={{ height: band.itemHeight, opacity: band.opacity }}
+          style={{ height: band.bandHeight, opacity: band.baseOpacity }}
         >
           <div
             className={`flex items-center w-max ${
@@ -622,50 +669,47 @@ export const HomeAmbientBackdrop = memo(function HomeAmbientBackdrop() {
             }
           >
             {band.sequence.map((item, idx) => {
-              const preset =
-                item.kind === 'motif'
-                  ? null
-                  : safePresets[item.presetIdx % safePresets.length];
-              const driftDur = 12 + ((idx + bandIdx * 3) % 7) * 1.8;
-              const driftDelay = -((idx * 2.1 + bandIdx * 1.7) % 10);
-              const tilt = item.tiltDeg ?? 0;
-              const scale = item.scale ?? 1;
+              let viewBox: string;
+              let d: string;
+              if (item.ref.startsWith('preset:')) {
+                const presetIdx = Number(item.ref.slice(7));
+                const outline = presetOutlines[presetIdx % presetOutlines.length];
+                viewBox = outline.viewBox;
+                d = outline.d;
+              } else {
+                const spec = silhouetteMap.get(item.ref);
+                if (!spec) return null;
+                viewBox = spec.viewBox;
+                d = spec.d;
+              }
 
               return (
                 <div
-                  key={`${band.id}-${item.id}-${idx}`}
-                  className="shrink-0 flex items-center justify-center fc-ambient-drift"
-                  style={
-                    {
-                      width: band.itemWidth,
-                      height: band.itemHeight,
-                      '--fc-drift-duration': `${driftDur.toFixed(1)}s`,
-                      '--fc-drift-delay': `${driftDelay.toFixed(1)}s`,
-                    } as React.CSSProperties
-                  }
+                  key={`${band.id}-${item.ref}-${idx}`}
+                  className="shrink-0 flex items-center justify-center"
+                  style={{
+                    width: item.w,
+                    height: item.h,
+                    opacity: item.opacity ?? 1,
+                    transform: item.rotate ? `rotate(${item.rotate}deg)` : undefined,
+                  }}
                 >
-                  <div
-                    className="w-full h-full flex items-center justify-center"
-                    style={{
-                      transform: `rotate(${tilt}deg) scale(${scale})`,
-                    }}
+                  <svg
+                    viewBox={viewBox}
+                    preserveAspectRatio="xMidYMid meet"
+                    className="w-full h-full"
+                    aria-hidden="true"
                   >
-                    {item.kind === 'blueprint' && preset ? (
-                      <AnnotatedBlueprintSvg
-                        params={preset.params}
-                        showTicks={item.showTicks}
-                        accentVariant={item.accent}
-                      />
-                    ) : item.kind === 'ortho' && preset ? (
-                      <IsometricFoldStudySvg
-                        params={preset.params}
-                        progress={item.progress}
-                        accentVariant={item.accent}
-                      />
-                    ) : item.kind === 'motif' ? (
-                      <ArtisticDraftingMotif variant={item.variant} />
-                    ) : null}
-                  </div>
+                    <path
+                      d={d}
+                      fill="none"
+                      className="stroke-[#5d4d38] dark:stroke-[#d4b07e]"
+                      strokeWidth="0.7"
+                      strokeLinejoin="miter"
+                      strokeLinecap="round"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  </svg>
                 </div>
               );
             })}
@@ -673,19 +717,19 @@ export const HomeAmbientBackdrop = memo(function HomeAmbientBackdrop() {
         </div>
       ))}
 
-      {/* Soft architectural paper vignette keeps center welcome copy sharp & calm */}
+      {/* Soft paper vignette keeps center welcome typography crisp and legible */}
       <div
         className="absolute inset-0 dark:hidden"
         style={{
           background:
-            'radial-gradient(ellipse 64% 58% at 50% 42%, rgba(243,238,227,0.44) 0%, rgba(243,238,227,0.1) 58%, rgba(243,238,227,0.58) 100%)',
+            'radial-gradient(ellipse 64% 58% at 50% 42%, rgba(243,238,227,0.44) 0%, rgba(243,238,227,0.08) 60%, rgba(243,238,227,0.56) 100%)',
         }}
       />
       <div
         className="absolute inset-0 hidden dark:block"
         style={{
           background:
-            'radial-gradient(ellipse 64% 58% at 50% 42%, rgba(20,22,25,0.52) 0%, rgba(20,22,25,0.16) 58%, rgba(20,22,25,0.74) 100%)',
+            'radial-gradient(ellipse 64% 58% at 50% 42%, rgba(20,22,25,0.5) 0%, rgba(20,22,25,0.14) 60%, rgba(20,22,25,0.72) 100%)',
         }}
       />
     </div>

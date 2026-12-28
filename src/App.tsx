@@ -2055,7 +2055,14 @@ export default function App() {
         )}
 
         {!isHomeActive && activeView === 'assembly3d' && (
-          <div className="flex-1 min-h-0 px-4 sm:px-6 pb-3 flex flex-col overflow-hidden">
+          <div
+            className={`flex-1 min-h-0 px-4 sm:px-6 flex flex-col overflow-hidden transition-[padding] duration-200 ${
+              settings.navCapsulePosition === 'left-rail' ||
+              settings.navCapsulePosition === 'right-rail'
+                ? 'pb-3'
+                : 'pb-[5.25rem]'
+            }`}
+          >
             <Assembly3DView
               params={params}
               simProgress={simProgress}
