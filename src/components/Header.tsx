@@ -77,7 +77,7 @@ export function Header({
                 placeholder="Untitled Box"
                 aria-label="Project name"
                 title="Rename project (syncs saved .json and export file names)"
-                className="w-28 sm:w-44 md:w-48 h-7 px-2 text-xs sm:text-[13px] font-semibold text-[#252019] dark:text-white bg-transparent hover:bg-[#faf7f0]/75 dark:hover:bg-[#1f2226]/80 focus:bg-[#fdfbf7] dark:focus:bg-[#1f2226] border border-transparent hover:border-[#cfc4ae] dark:hover:border-[#3c414b] focus:border-[#5d4d38] dark:focus:border-[#cfa268] rounded-md truncate focus:outline-none transition-colors"
+                className="w-20 min-[390px]:w-28 sm:w-44 md:w-48 h-7 px-2 text-xs sm:text-[13px] font-semibold text-[#252019] dark:text-white bg-transparent hover:bg-[#faf7f0]/75 dark:hover:bg-[#1f2226]/80 focus:bg-[#fdfbf7] dark:focus:bg-[#1f2226] border border-transparent hover:border-[#cfc4ae] dark:hover:border-[#3c414b] focus:border-[#5d4d38] dark:focus:border-[#cfa268] rounded-md truncate focus:outline-none transition-colors"
               />
             </div>
           )}

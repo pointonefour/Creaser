@@ -271,6 +271,15 @@ html.fc-font-xl .text-\[11px\] {
   }
 }
 
+@media (min-width: 1024px) {
+  .pdf-bottom-bar[data-silhouette-region="insert-status"] {
+    border-width: 0.5px 0 0 0;
+    border-top-color: color-mix(in srgb, var(--fc-border) 75%, transparent);
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
 .sage-hud-surface {
   background: linear-gradient(
     115deg,

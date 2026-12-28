@@ -165,16 +165,28 @@ export default function App() {
   // Swappable agent adapter (isolated behind DielineAgentAdapter interface)
   const agentRef = useRef<DielineAgentAdapter>(createDefaultDielineAgent());
 
-  // Responsive viewport detection (phone = view & export only)
+  // Responsive viewport detection (phone in portrait OR rotated landscape = view & export only)
   const [isPhone, setIsPhone] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+    typeof window !== 'undefined'
+      ? window.innerWidth < 768 || window.innerHeight < 540
+      : false
   );
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 767px)');
-    const onChange = () => setIsPhone(mq.matches);
+    const mqWidth = window.matchMedia('(max-width: 767px)');
+    const mqHeight = window.matchMedia('(max-height: 539px)');
+    const onChange = () =>
+      setIsPhone(mqWidth.matches || mqHeight.matches || window.innerWidth < 768 || window.innerHeight < 540);
     onChange();
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    mqWidth.addEventListener('change', onChange);
+    mqHeight.addEventListener('change', onChange);
+    window.addEventListener('resize', onChange);
+    window.addEventListener('orientationchange', onChange);
+    return () => {
+      mqWidth.removeEventListener('change', onChange);
+      mqHeight.removeEventListener('change', onChange);
+      window.removeEventListener('resize', onChange);
+      window.removeEventListener('orientationchange', onChange);
+    };
   }, []);
 
   // Hydrate workspace from localStorage once on mount
@@ -1953,54 +1965,62 @@ export default function App() {
         )}
 
         {!isHomeActive && activeView === 'compartment' && unfoldResult && (
-          <div className="flex-1 min-h-0 px-4 sm:px-6 pb-3 flex flex-col overflow-hidden">
-            {/* Formal notice for phones & small viewports (< 768px) */}
-            <div className="flex md:hidden flex-1 min-h-0 items-center justify-center px-3 py-4 overflow-y-auto">
-              <div className="w-full max-w-md rounded-2xl border border-[#c4b8a1] dark:border-[#2d3138] bg-[#faf7f0] dark:bg-[#181a1d] p-6 shadow-[0_18px_42px_-16px_rgba(37,32,25,0.22)] dark:shadow-[0_18px_42px_-16px_rgba(0,0,0,0.65)] space-y-5">
-                <div className="flex items-start gap-3.5">
-                  <div className="w-11 h-11 rounded-xl bg-[#ebe4d5] dark:bg-[#25292f] border border-[#c4b8a1]/60 dark:border-[#3c414b] flex items-center justify-center shrink-0 text-[#5d4d38] dark:text-[#cfa268]">
-                    <Monitor className="w-5 h-5" aria-hidden="true" />
+          <div
+            className={`flex-1 min-h-0 px-3 sm:px-6 flex flex-col overflow-hidden transition-[padding] duration-200 ${
+              settings.navCapsulePosition === 'left-rail' ||
+              settings.navCapsulePosition === 'right-rail'
+                ? 'pb-3'
+                : 'pb-[5.25rem]'
+            }`}
+          >
+            {isPhone ? (
+              /* Formal notice for phones & compact viewports in BOTH portrait & landscape (< 768px wide or < 540px tall) */
+              <div className="flex flex-1 min-h-0 items-center justify-center px-2 py-2 sm:py-4 overflow-y-auto">
+                <div className="w-full max-w-md rounded-xl border-[0.5px] border-[#c4b8a1] dark:border-[#2d3138] bg-[#faf7f0] dark:bg-[#181a1d] p-4 sm:p-6 shadow-[0_18px_42px_-16px_rgba(37,32,25,0.22)] dark:shadow-[0_18px_42px_-16px_rgba(0,0,0,0.65)] space-y-3 sm:space-y-4">
+                  <div className="flex items-start gap-3">
+                    <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg bg-[#ebe4d5] dark:bg-[#25292f] border-[0.5px] border-[#c4b8a1]/60 dark:border-[#3c414b] flex items-center justify-center shrink-0 text-[#5d4d38] dark:text-[#cfa268]">
+                      <Monitor className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0 space-y-0.5">
+                      <p className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.14em] text-[#736858] dark:text-[#d8d4cc]">
+                        Workspace Notice
+                      </p>
+                      <h2 className="text-base sm:text-lg font-semibold leading-snug text-[#252019] dark:text-white">
+                        Insert Studio Requires a Larger Screen
+                      </h2>
+                    </div>
                   </div>
-                  <div className="min-w-0 space-y-1">
-                    <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#736858] dark:text-[#d8d4cc]">
-                      Workspace Notice
+
+                  <div className="space-y-2 text-xs sm:text-sm leading-relaxed text-[#4d453a] dark:text-[#ece9e2]">
+                    <p>
+                      Insert Studio includes precision 3D modeling controls—loop cuts, face extrusions, slot clearances, and multi-cavity cutout tools—that cannot be comfortably operated on a phone in portrait or landscape orientation.
                     </p>
-                    <h2 className="text-lg font-semibold leading-snug text-[#252019] dark:text-white">
-                      Insert Studio Requires a Larger Screen
-                    </h2>
+                    <p>
+                      Please open this project on a tablet or desktop viewport (at least 768 × 540 px). Your project data remains preserved across workspaces.
+                    </p>
                   </div>
-                </div>
 
-                <div className="space-y-3 text-sm leading-relaxed text-[#4d453a] dark:text-[#ece9e2]">
-                  <p>
-                    Insert Studio includes a comprehensive suite of precision 3D modeling controls—including loop cuts, face extrusions, slot clearances, and multi-cavity cutout tools—that cannot be comfortably or accurately operated on a phone or compact display.
-                  </p>
-                  <p>
-                    To design or edit structural inserts, please open this project on a tablet or desktop screen (minimum 768 px width). Your project data remains preserved across workspaces.
-                  </p>
-                </div>
-
-                <div className="pt-1 flex flex-col sm:flex-row gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setActiveView('dieline')}
-                    className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#5d4d38] dark:bg-[#b5894f] hover:bg-[#493c2b] dark:hover:bg-[#c89b5e] text-[#faf6ed] dark:text-[#111214] text-sm font-semibold transition-colors cursor-pointer"
-                  >
-                    Return to 2D Dieline
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveView('assembly3d')}
-                    className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#ebe4d5] dark:bg-[#25292f] hover:bg-[#dfd5c2] dark:hover:bg-[#2f343b] border border-[#c4b8a1] dark:border-[#3c414b] text-[#252019] dark:text-white text-sm font-semibold transition-colors cursor-pointer"
-                  >
-                    Open 3D View
-                  </button>
+                  <div className="pt-1 flex flex-col min-[420px]:flex-row gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setActiveView('dieline')}
+                      className="flex-1 min-h-[40px] sm:min-h-[44px] px-3.5 py-2 rounded-lg bg-[#5d4d38] dark:bg-[#b5894f] hover:bg-[#493c2b] dark:hover:bg-[#c89b5e] text-[#faf6ed] dark:text-[#111214] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                    >
+                      Return to 2D Dieline
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveView('assembly3d')}
+                      className="flex-1 min-h-[40px] sm:min-h-[44px] px-3.5 py-2 rounded-lg bg-[#ebe4d5] dark:bg-[#25292f] hover:bg-[#dfd5c2] dark:hover:bg-[#2f343b] border-[0.5px] border-[#c4b8a1] dark:border-[#3c414b] text-[#252019] dark:text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                    >
+                      Open 3D View
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-
-            {/* Full Insert Studio workspace on tablet & desktop (>= 768px) */}
-            <div className="hidden md:flex flex-1 min-h-0 flex-col overflow-hidden">
+            ) : (
+              /* Full Insert Studio workspace on tablet & desktop (>= 768×540) */
+              <div className="flex flex-1 min-h-0 flex-col overflow-hidden">
               <CompartmentDesignView
                 params={params}
                 drawerCount={params.style === 'drawer' ? drawerCount : 1}
@@ -2051,6 +2071,7 @@ export default function App() {
                 }}
               />
             </div>
+            )}
           </div>
         )}
 

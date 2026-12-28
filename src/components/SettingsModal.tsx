@@ -185,7 +185,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#252019]/35 dark:bg-black/65 backdrop-blur-[2px] animate-fade-up"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 bg-[#252019]/35 dark:bg-black/65 backdrop-blur-[2px] animate-fade-up"
       role="dialog"
       aria-modal="true"
       aria-labelledby="settings-modal-title"
@@ -193,14 +193,14 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-3xl max-h-[88dvh] flex flex-col rounded-2xl border border-[#d6ccb8] dark:border-[#2d3138] bg-[#faf7f0] dark:bg-[#181a1d] text-[#252019] dark:text-white shadow-[0_24px_60px_-18px_rgba(20,18,15,0.45)] overflow-hidden">
+      <div className="w-full max-w-3xl max-h-[94dvh] sm:max-h-[88dvh] flex flex-col rounded-xl sm:rounded-2xl border-[0.5px] border-[#d6ccb8] dark:border-[#2d3138] bg-[#faf7f0] dark:bg-[#181a1d] text-[#252019] dark:text-white shadow-[0_24px_60px_-18px_rgba(20,18,15,0.45)] overflow-hidden">
         {/* Top Modal Header */}
-        <div className="px-5 py-3.5 border-b border-[#d6ccb8] dark:border-[#2d3138] fc-window-band flex items-center justify-between gap-4 shrink-0">
-          <div>
-            <h2 id="settings-modal-title" className="text-sm sm:text-base font-semibold tracking-tight">
+        <div className="px-4 sm:px-5 py-2.5 sm:py-3.5 border-b-[0.5px] border-[#d6ccb8] dark:border-[#2d3138] fc-window-band flex items-center justify-between gap-3 shrink-0">
+          <div className="min-w-0">
+            <h2 id="settings-modal-title" className="text-sm sm:text-base font-semibold tracking-tight truncate">
               Application Settings
             </h2>
-            <p className="text-[11px] text-[#736858] dark:text-[#d8d4cc] mt-0.5">
+            <p className="hidden sm:block text-[11px] text-[#736858] dark:text-[#d8d4cc] mt-0.5 truncate">
               Theme, 3D graphics pipeline, history limits, cache memory, and save preferences
             </p>
           </div>
@@ -208,7 +208,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
             type="button"
             onClick={onClose}
             aria-label="Close settings"
-            className="p-1.5 rounded-lg text-[#544c40] dark:text-[#ece9e2] hover:text-[#252019] dark:hover:text-white hover:bg-[#ebe4d5] dark:hover:bg-[#2a2e35] transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[#544c40] dark:text-[#ece9e2] hover:text-[#252019] dark:hover:text-white hover:bg-[#ebe4d5] dark:hover:bg-[#2a2e35] transition-colors cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -219,7 +219,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
           {/* Left Category Sidebar */}
           <nav
             aria-label="Settings categories"
-            className="sm:w-52 shrink-0 border-b sm:border-b-0 sm:border-r border-[#d6ccb8] dark:border-[#2d3138] bg-[#f3eee3]/75 dark:bg-[#131518] p-2 sm:p-3 flex sm:flex-col gap-1 overflow-x-auto no-scrollbar"
+            className="sm:w-44 md:w-52 shrink-0 border-b-[0.5px] sm:border-b-0 sm:border-r-[0.5px] border-[#d6ccb8] dark:border-[#2d3138] bg-[#f3eee3]/75 dark:bg-[#131518] p-1.5 sm:p-3 flex sm:flex-col gap-1 overflow-x-auto sm:overflow-x-hidden sm:overflow-y-auto no-scrollbar"
           >
             {SECTIONS.map((item) => {
               const Icon = item.icon;
@@ -229,7 +229,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                   key={item.id}
                   type="button"
                   onClick={() => setSection(item.id)}
-                  className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer text-left ${
+                  className={`flex items-center gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer text-left ${
                     active
                       ? 'bg-[#5d4d38] dark:bg-[#b5894f] text-white dark:text-[#111214] font-semibold shadow-2xs'
                       : 'text-[#544c40] dark:text-[#ece9e2] hover:bg-[#ebe4d5] dark:hover:bg-[#22262c] hover:text-[#252019] dark:hover:text-[#f0ece3]'
@@ -243,14 +243,14 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
           </nav>
 
           {/* Right Settings Content */}
-          <div className="flex-1 min-h-0 overflow-y-auto p-5 space-y-6">
+          <div className="flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-5 space-y-5 sm:space-y-6">
             {section === 'appearance' && (
-              <div className="space-y-6">
+              <div className="space-y-5 sm:space-y-6">
                 <div>
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-[#736858] dark:text-[#d8d4cc] mb-3">
                     Theme Mode
                   </h3>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2">
                     {(
                       [
                         { id: 'light' as ThemePreference, label: 'Light', desc: 'Cardboard Parchment', icon: Sun },
@@ -296,8 +296,8 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                 </div>
 
                 {/* Window Band Gradient Control */}
-                <div className="p-4 rounded-xl border border-[#d6ccb8] dark:border-[#2d3138] bg-[#f3eee3]/70 dark:bg-[#131518] space-y-3">
-                  <div className="flex items-center justify-between gap-2">
+                <div className="p-3.5 sm:p-4 rounded-xl border-[0.5px] border-[#d6ccb8] dark:border-[#2d3138] bg-[#f3eee3]/70 dark:bg-[#131518] space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <div className="text-xs font-semibold">Window Band Accent Gradient</div>
                       <div className="text-[11px] text-[#736858] dark:text-[#d8d4cc]">
@@ -333,7 +333,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                       background: `linear-gradient(90deg, ${bandGrad.color1} 0%, ${bandGrad.color2} 100%)`,
                     }}
                   />
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-2.5">
                     <label className="flex items-center justify-between gap-2 p-2 rounded-lg border border-[#d6ccb8] dark:border-[#2d3138] bg-[#fdfbf7] dark:bg-[#1f2226] cursor-pointer">
                       <div>
                         <span className="block text-[10px] text-[#736858] dark:text-[#d8d4cc]">Color 1</span>
@@ -429,7 +429,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                   <p className="text-[11px] text-[#736858] dark:text-[#d8d4cc] mb-3">
                     Quickly aligns navigation and status banners to your dominant hand. You can fine-tune capsule placement below.
                   </p>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2">
                     {(
                       [
                         {
@@ -562,7 +562,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-[#736858] dark:text-[#d8d4cc] mb-2">
                     Font Size
                   </h3>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-1 min-[400px]:grid-cols-3 gap-2">
                     {(
                       [
                         { id: 'default' as FontScaleOption, label: 'Default', scale: '100%' },
@@ -780,7 +780,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-[#736858] dark:text-[#d8d4cc] mb-2">
                     Render Scale (Pixel Ratio Cap)
                   </h3>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2">
                     {([1, 1.5, 2] as PixelRatioCap[]).map((dpr) => {
                       const active = settings.pixelRatioCap === dpr;
                       return (
@@ -821,7 +821,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                   <p className="text-[11px] text-[#736858] dark:text-[#d8d4cc] mb-3">
                     Maximum snapshots retained across Parameter edits, Wrap Studio, and Insert Studio.
                   </p>
-                  <div className="grid grid-cols-5 gap-2">
+                  <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
                     {([20, 50, 80, 150, 300] as UndoStepsOption[]).map((steps) => {
                       const active = settings.maxUndoSteps === steps;
                       return (
@@ -849,7 +849,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                   <p className="text-[11px] text-[#736858] dark:text-[#d8d4cc] mb-3">
                     Memory budget allocated for decoded wrap artwork images, filtered previews, and baked 3D textures ({formatBytes(maxBudgetBytes)} cap).
                   </p>
-                  <div className="grid grid-cols-4 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {([64, 128, 256, 512] as CacheLimitMbOption[]).map((mb) => {
                       const active = settings.cacheLimitMb === mb;
                       return (
@@ -884,7 +884,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                       style={{ width: `${Math.max(2, storagePct)}%` }}
                     />
                   </div>
-                  <div className="grid grid-cols-3 gap-2 text-[11px] text-[#544c40] dark:text-[#ece9e2]">
+                  <div className="grid grid-cols-1 min-[400px]:grid-cols-3 gap-2 text-[11px] text-[#544c40] dark:text-[#ece9e2]">
                     <div>
                       <span className="block text-[#736858] dark:text-[#d8d4cc]">Projects</span>
                       <span className="font-mono font-medium">{formatBytes(storage.projectsBytes)}</span>
@@ -976,7 +976,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
 
                   <div className="space-y-1.5">
                     <span className="text-xs font-semibold block">Auto-Save Workspace Interval</span>
-                    <div className="grid grid-cols-4 gap-1.5">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                       {([0, 15, 30, 60] as AutoSaveIntervalOption[]).map((sec) => {
                         const active = settings.autoSaveIntervalSec === sec;
                         return (
@@ -1075,7 +1075,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 border-t border-[#d6ccb8] dark:border-[#2d3138] bg-[#f3eee3]/85 dark:bg-[#131518] flex items-center justify-between gap-3 shrink-0">
+        <div className="px-4 sm:px-5 py-2.5 sm:py-3 border-t-[0.5px] border-[#d6ccb8] dark:border-[#2d3138] bg-[#f3eee3]/85 dark:bg-[#131518] flex items-center justify-between gap-3 shrink-0">
           <button
             type="button"
             onClick={handleResetAll}

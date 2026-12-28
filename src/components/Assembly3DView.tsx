@@ -19,6 +19,7 @@ import {
   Maximize2,
   PanelRightClose,
   PanelRightOpen,
+  X,
 } from 'lucide-react';
 import {
   isLightHexColor,
@@ -338,7 +339,24 @@ function FullAssembly3DView({
   compact = false,
   onExpand3D,
 }: Assembly3DViewProps) {
-  const [inspectorOpen, setInspectorOpen] = useState(true);
+  const [isXlViewport, setIsXlViewport] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1280 : true
+  );
+  const [inspectorOpen, setInspectorOpen] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1280 : true
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1280px)');
+    const onChange = () => {
+      setIsXlViewport(mq.matches);
+      if (!mq.matches) {
+        setInspectorOpen(false);
+      }
+    };
+    setIsXlViewport(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
   const [isPlaying, setIsPlaying] = useState(false);
   const [playSpeed, setPlaySpeed] = useState<0.5 | 1 | 2>(1);
   const [wireframe, setWireframe] = useState(false);
@@ -3780,7 +3798,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
         {/* Center Stage */}
         <div
           data-silhouette-region="assembly3d-stage"
-          className="flex-1 flex flex-col gap-2.5 xl:gap-0 min-w-0 min-h-[420px] lg:min-h-0"
+          className="flex-1 flex flex-col gap-2 xl:gap-0 min-w-0 min-h-[200px] sm:min-h-[260px] xl:min-h-0"
         >
           {/* Top-center Floating Pill Toolbar */}
           <div className="flex items-center justify-center shrink-0 z-20 xl:py-1.5 xl:px-3 xl:border-b-[0.5px] xl:border-[#d6ccb8]/70 xl:dark:border-[#2d3138]">
@@ -3935,8 +3953,8 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                 type="button"
                 onClick={() => setInspectorOpen((v) => !v)}
                 aria-expanded={inspectorOpen}
-                title={inspectorOpen ? 'Slide scene controls out' : 'Slide scene controls in'}
-                className={`hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border cursor-pointer transition-colors whitespace-nowrap ${
+                title={inspectorOpen ? 'Hide scene controls' : 'Show scene controls'}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border cursor-pointer transition-colors whitespace-nowrap ${
                   inspectorOpen
                     ? 'bg-[#efe8db] dark:bg-[#2c3038] border-[#d6c8b0] dark:border-[#4b515e] text-[#5d4d38] dark:text-[#f0c98d]'
                     : 'bg-[#ebe4d5] dark:bg-[#23272e] border-[#cbc0ab] dark:border-[#383d46] text-[#544c40] dark:text-[#f0ede6] hover:text-[#252019] dark:hover:text-[#f5f1e8]'
@@ -3985,27 +4003,64 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
             )}
 
             {/* Orbit Hint */}
-            <div className="absolute bottom-2.5 left-2.5 sage-hud-surface border rounded-md px-2.5 py-1 text-[11px] text-[#4d453a] dark:text-[#e5e2dc] font-mono tabular-nums pointer-events-none">
+            <div className="hidden sm:block absolute bottom-2.5 left-2.5 sage-hud-surface border rounded-md px-2.5 py-1 text-[11px] text-[#4d453a] dark:text-[#e5e2dc] font-mono tabular-nums pointer-events-none">
               Left drag: orbit · Right drag: pan · Scroll: zoom ({zoomPercent}%)
             </div>
           </div>
         </div>
 
-        {/* Right Sliding Inspector Panel (all scene & advanced controls in main 3D workbench) */}
+        {/* Backdrop for slide-over Controls drawer below xl */}
+        {!isXlViewport && inspectorOpen && (
+          <button
+            type="button"
+            aria-label="Close scene controls"
+            onClick={() => setInspectorOpen(false)}
+            className="fixed inset-0 z-40 bg-[#252019]/35 dark:bg-black/60 backdrop-blur-[1px] cursor-pointer"
+          />
+        )}
+
+        {/* Right Sliding Inspector Panel (inline at xl+, slide-over drawer below xl) */}
         <div
-          data-silhouette-region={inspectorOpen ? 'assembly3d-inspector' : undefined}
+          data-silhouette-region={isXlViewport && inspectorOpen ? 'assembly3d-inspector' : undefined}
           aria-label="3D scene and advanced controls"
           aria-hidden={!inspectorOpen}
-          style={{
-            width: inspectorOpen ? 276 : 0,
-            opacity: inspectorOpen ? 1 : 0,
-            transform: inspectorOpen ? 'translateX(0)' : 'translateX(28px)',
-          }}
-          className={`hidden xl:flex shrink-0 h-full overflow-hidden fc-slide-panel ${
-            inspectorOpen ? 'pointer-events-auto' : 'pointer-events-none'
-          }`}
+          style={
+            isXlViewport
+              ? {
+                  width: inspectorOpen ? 276 : 0,
+                  opacity: inspectorOpen ? 1 : 0,
+                  transform: inspectorOpen ? 'translateX(0)' : 'translateX(28px)',
+                }
+              : {
+                  transform: inspectorOpen ? 'translateX(0)' : 'translateX(100%)',
+                }
+          }
+          className={
+            isXlViewport
+              ? `flex shrink-0 h-full overflow-hidden fc-slide-panel ${
+                  inspectorOpen ? 'pointer-events-auto' : 'pointer-events-none'
+                }`
+              : `fixed inset-y-0 right-0 z-50 w-[min(320px,90vw)] max-w-full bg-[#faf7f0] dark:bg-[#181a1d] shadow-2xl border-l-[0.5px] border-[#d6ccb8] dark:border-[#2d3138] flex flex-col overflow-hidden fc-slide-drawer ${
+                  inspectorOpen ? 'pointer-events-auto visible' : 'pointer-events-none invisible'
+                }`
+          }
         >
-          <aside className="w-[276px] shrink-0 bg-transparent border-l-[0.5px] border-[#d6ccb8]/70 dark:border-[#2d3138] flex flex-col min-h-0 h-full overflow-x-hidden overflow-y-auto">
+          <aside className="w-full xl:w-[276px] shrink-0 bg-transparent xl:border-l-[0.5px] border-[#d6ccb8]/70 dark:border-[#2d3138] flex flex-col min-h-0 h-full overflow-x-hidden overflow-y-auto">
+          {!isXlViewport && (
+            <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b-[0.5px] border-[#d6ccb8] dark:border-[#2d3138] fc-window-band shrink-0">
+              <span className="text-xs font-semibold text-[#252019] dark:text-white">
+                Scene & Controls
+              </span>
+              <button
+                type="button"
+                onClick={() => setInspectorOpen(false)}
+                aria-label="Close scene controls"
+                className="p-1 rounded-md text-[#544c40] dark:text-[#ece9e2] hover:bg-[#ebe4d5] dark:hover:bg-[#2a2e35] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
           <CollapsiblePanel
             panelId="assembly3d.kinematics"
             title="Fold Kinematics"
@@ -4233,9 +4288,9 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
       {/* Slim Floating Bottom Playback Bar (included in silhouette so mask never hides it) */}
       <div
         data-silhouette-region="assembly3d-playback"
-        className="relative z-20 pdf-bottom-bar fc-fold-dock rounded-lg xl:rounded-none xl:border-x-0 xl:border-b-0 xl:border-t-[0.5px] xl:border-[#d6ccb8]/70 xl:dark:border-[#2d3138] px-3.5 py-2 flex flex-wrap items-center justify-between gap-3 shrink-0"
+        className="relative z-20 pdf-bottom-bar fc-fold-dock rounded-lg xl:rounded-none xl:border-x-0 xl:border-b-0 xl:border-t-[0.5px] xl:border-[#d6ccb8]/70 xl:dark:border-[#2d3138] px-2.5 sm:px-3.5 py-1.5 sm:py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-3 shrink-0"
       >
-        <div className="flex items-center gap-2.5 flex-1 min-w-[260px]">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-2.5 flex-1 min-w-0 w-full sm:w-auto sm:min-w-[260px]">
           <button
             type="button"
             onClick={togglePlay}
@@ -4331,7 +4386,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
         </div>
 
         {/* Phase Jump Presets */}
-        <div className="flex items-center gap-0.5 p-0.5 bg-[#e5dccb] dark:bg-[#23272e] rounded-md border border-[#c4b8a1]/35 dark:border-[#383d46] shrink-0">
+        <div className="flex items-center gap-0.5 p-0.5 bg-[#e5dccb] dark:bg-[#23272e] rounded-md border border-[#c4b8a1]/35 dark:border-[#383d46] max-w-full overflow-x-auto no-scrollbar shrink-0">
           {(params.style === 'bag'
             ? [
                 { label: '0% Blank', val: 0 },

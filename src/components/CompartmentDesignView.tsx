@@ -7318,7 +7318,7 @@ export function CompartmentDesignView({
   );
 
   return (
-    <div className="flex-1 flex flex-col gap-2.5 lg:gap-0 min-w-0 min-h-0 lg:h-full">
+    <div className="flex-1 flex flex-col gap-2.5 lg:gap-0 min-w-0 min-h-0 overflow-y-auto lg:overflow-hidden lg:h-full">
       {/* Multi-Drawer Special Case Selector Bar */}
       {params.style === 'drawer' && drawerCount > 1 && onSelectDrawerIndex && (
         <div
@@ -7705,7 +7705,7 @@ export function CompartmentDesignView({
         {mode === 'paper' && (
           <aside
             data-silhouette-region="insert-sidebar"
-            className="w-full lg:w-52 bg-transparent border-b lg:border-b-0 lg:border-r border-[#d6ccb8]/70 dark:border-[#2d3138] flex lg:flex-col overflow-x-auto lg:overflow-y-auto shrink-0"
+            className="w-full lg:w-44 xl:w-52 bg-transparent border-b-[0.5px] lg:border-b-0 lg:border-r-[0.5px] border-[#d6ccb8]/70 dark:border-[#2d3138] flex lg:flex-col overflow-x-auto lg:overflow-y-auto shrink-0"
           >
             <CollapsiblePanel
               panelId="compartment.tools"
@@ -7876,11 +7876,11 @@ export function CompartmentDesignView({
         {/* Center 3D CAD Column: Canvas Viewport + Bottom Viewport Controls Panel */}
         <div
           data-silhouette-region="insert-canvas"
-          className="flex-1 flex flex-col min-h-[380px] min-w-0"
+          className="flex-1 flex flex-col min-h-[300px] sm:min-h-[340px] lg:min-h-0 min-w-0"
         >
           <div
             ref={viewportStageRef}
-            className="relative flex-1 min-h-[340px] overflow-hidden"
+            className="relative flex-1 min-h-[240px] lg:min-h-0 overflow-hidden"
             style={{
               background: `linear-gradient(180deg, ${studio.bgColor} 0%, ${studio.bgColor2} 100%)`,
             }}
@@ -8649,7 +8649,10 @@ export function CompartmentDesignView({
           </div>
 
           {/* Bottom Viewport Status Panel */}
-          <div className="pdf-bottom-bar rounded-[5px] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] shrink-0">
+          <div
+            data-silhouette-region="insert-status"
+            className="relative z-20 pdf-bottom-bar rounded-[5px] lg:rounded-none px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] shrink-0"
+          >
             <div className="text-[#4d453a] dark:text-[#e5e2dc] font-mono tabular-nums flex items-center gap-2">
               <span>Left click: select/apply · Middle/Right drag: orbit/pan · Scroll: zoom</span>
             </div>
@@ -8662,7 +8665,7 @@ export function CompartmentDesignView({
         {/* Right Column: Inspector */}
         <aside
           data-silhouette-region="insert-inspector"
-          className="w-full lg:w-[388px] bg-transparent border-t lg:border-t-0 lg:border-l border-[#d6ccb8]/70 dark:border-[#2d3138] flex flex-col min-h-0 shrink-0 overflow-hidden"
+          className="w-full lg:w-[296px] xl:w-[348px] 2xl:w-[388px] max-h-[48vh] lg:max-h-none bg-transparent border-t-[0.5px] lg:border-t-0 lg:border-l-[0.5px] border-[#d6ccb8]/70 dark:border-[#2d3138] flex flex-col min-h-0 shrink-0 overflow-hidden"
         >
           <div className="overflow-y-auto flex-1 min-h-0 divide-y divide-[#c4b8a1]/24">
             {/* Shared Scene & Lighting Controls (Synced with Assembly 3D) */}

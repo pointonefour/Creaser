@@ -1357,7 +1357,7 @@ export function WrapDesignView({
       {/* Design Bench Inspector — Left sidebar on lg+, focused slide-up bottom sheet on phones */}
       <aside
         data-silhouette-region="wrap-sidebar"
-        className={`order-2 lg:order-1 fixed inset-x-0 bottom-0 z-50 w-full max-h-[68dvh] rounded-t-2xl border-t border-x border-[#c4b8a1] dark:border-[#3d4450] shadow-[0_-12px_36px_rgba(37,32,25,0.22)] pb-[env(safe-area-inset-bottom)] flex flex-col pdf-panel transition-transform duration-200 ease-out lg:static lg:inset-auto lg:z-auto lg:w-[344px] lg:max-h-none lg:shrink-0 lg:rounded-none lg:border-0 lg:border-r lg:border-[#d6ccb8]/70 lg:dark:border-[#2d3138] lg:shadow-none lg:bg-transparent lg:pb-0 lg:translate-y-0 lg:pointer-events-auto lg:visible ${
+        className={`order-2 lg:order-1 fixed inset-x-0 bottom-0 z-50 w-full max-h-[68dvh] rounded-t-2xl border-t border-x border-[#c4b8a1] dark:border-[#3d4450] shadow-[0_-12px_36px_rgba(37,32,25,0.22)] pb-[env(safe-area-inset-bottom)] flex flex-col pdf-panel transition-transform duration-200 ease-out lg:static lg:inset-auto lg:z-auto lg:w-[296px] xl:w-[344px] lg:max-h-none lg:shrink-0 lg:rounded-none lg:border-0 lg:border-r lg:border-[#d6ccb8]/70 lg:dark:border-[#2d3138] lg:shadow-none lg:bg-transparent lg:pb-0 lg:translate-y-0 lg:pointer-events-auto lg:visible ${
           mobileSheetOpen
             ? 'translate-y-0 pointer-events-auto visible'
             : 'translate-y-full pointer-events-none invisible lg:pointer-events-auto lg:visible'
