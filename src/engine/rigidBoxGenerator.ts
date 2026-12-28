@@ -20,6 +20,7 @@ import {
   computePanelWindowCutout,
   computeReftMetrics,
   computeRscMetrics,
+  computeRscSlotSpecs,
   computeRteMetrics,
   computeSteMetrics,
   formatDim,
@@ -247,9 +248,31 @@ function addFilletedPolyline(
       entities.push({ kind: 'arc', layer, ...nxt.arc });
     }
   }
-  if (closed && corners[0].arc) {
-    entities.push({ kind: 'arc', layer, ...corners[0].arc });
-  }
+}
+
+function addRoundedRectCut(
+  entities: CadEntity[],
+  cx: number,
+  cy: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  const hw = w / 2;
+  const hh = h / 2;
+  const rr = Math.max(0.2, Math.min(r, hw * 0.9, hh * 0.9));
+  addFilletedPolyline(
+    entities,
+    'CUT',
+    [
+      [cx - hw, cy - hh],
+      [cx + hw, cy - hh],
+      [cx + hw, cy + hh],
+      [cx - hw, cy + hh],
+    ],
+    [rr, rr, rr, rr],
+    true
+  );
 }
 
 function addText(
@@ -2268,6 +2291,73 @@ function buildRscCarton(
   for (const [xa, xb] of flapSpans) {
     addLine(entities, 'CREASE', X(xa), Y(m.y0), X(xb), Y(m.y0));
     addLine(entities, 'CREASE', X(xa), Y(m.y1), X(xb), Y(m.y1));
+  }
+
+  // FEFCO 0201 carry hand-holds (short side walls + top inner minor flaps) & bottom corner grip slots (long faces)
+  const slots = computeRscSlotSpecs(params, m);
+  if (slots.handHoldsEnabled) {
+    const leftSideCx = X((m.x1 + m.x2) / 2);
+    const rightSideCx = X((m.x3 + m.x4) / 2);
+    const handleCy = Y((m.y0 + m.y1) / 2 + slots.handleOffsetY);
+    addRoundedRectCut(entities, leftSideCx, handleCy, slots.handleW, slots.handleH, slots.handleR);
+    addRoundedRectCut(entities, rightSideCx, handleCy, slots.handleW, slots.handleH, slots.handleR);
+    if (activeGizmoCollector) {
+      activeGizmoCollector.rscHandles = {
+        panelCx: leftSideCx,
+        panelCy: Y((m.y0 + m.y1) / 2),
+        panelW: m.pSide,
+        panelH: m.bodyH,
+        cx: leftSideCx,
+        cy: handleCy,
+        width: slots.handleW,
+        height: slots.handleH,
+        cornerRadius: slots.handleR,
+        offsetY: slots.handleOffsetY,
+        maxWidth: slots.maxHandleW,
+        maxHeight: slots.maxHandleH,
+        minOffsetY: slots.minHandleOffsetY,
+        maxOffsetY: slots.maxHandleOffsetY,
+      };
+    }
+  }
+  if (slots.flapHandlesEnabled && slots.flapHandleFits) {
+    const topFlapCy = Y((m.yTopEdge + m.y0) / 2);
+    const leftMinorCx = X((m.x1 + (m.x2 - hs)) / 2);
+    const rightMinorCx = X(((m.x3 + hs) + (m.x4 - hs)) / 2);
+    addRoundedRectCut(entities, leftMinorCx, topFlapCy, slots.flapHandleW, slots.flapHandleH, slots.flapHandleR);
+    addRoundedRectCut(entities, rightMinorCx, topFlapCy, slots.flapHandleW, slots.flapHandleH, slots.flapHandleR);
+  }
+  if (slots.cornerSlotsEnabled) {
+    const cornerCy = Y(m.y1 - slots.cornerInsetY);
+    const frontLeftCx = X(m.x2 + slots.cornerInsetX);
+    const frontRightCx = X(m.x3 - slots.cornerInsetX);
+    const backLeftCx = X(m.x4 + slots.cornerInsetX);
+    const backRightCx = X(m.x5 - slots.cornerInsetX);
+    addRoundedRectCut(entities, frontLeftCx, cornerCy, slots.cornerW, slots.cornerH, slots.cornerR);
+    addRoundedRectCut(entities, frontRightCx, cornerCy, slots.cornerW, slots.cornerH, slots.cornerR);
+    addRoundedRectCut(entities, backLeftCx, cornerCy, slots.cornerW, slots.cornerH, slots.cornerR);
+    addRoundedRectCut(entities, backRightCx, cornerCy, slots.cornerW, slots.cornerH, slots.cornerR);
+    if (activeGizmoCollector) {
+      activeGizmoCollector.rscCornerSlots = {
+        panelCx: X((m.x2 + m.x3) / 2),
+        panelCy: Y((m.y0 + m.y1) / 2),
+        panelW: m.pMain,
+        panelH: m.bodyH,
+        cx: frontRightCx,
+        cy: cornerCy,
+        width: slots.cornerW,
+        height: slots.cornerH,
+        cornerRadius: slots.cornerR,
+        insetX: slots.cornerInsetX,
+        insetY: slots.cornerInsetY,
+        maxWidth: slots.maxCornerW,
+        maxHeight: slots.maxCornerH,
+        minInsetX: slots.minCornerInsetX,
+        maxInsetX: slots.maxCornerInsetX,
+        minInsetY: slots.minCornerInsetY,
+        maxInsetY: slots.maxCornerInsetY,
+      };
+    }
   }
 
   // Optional window cutout on front body panel or front major top flap

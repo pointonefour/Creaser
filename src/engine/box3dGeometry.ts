@@ -7,6 +7,7 @@ import {
   computePanelWindowCutout,
   computeReftMetrics,
   computeRscMetrics,
+  computeRscSlotSpecs,
   computeRteMetrics,
   computeSteMetrics,
   getDefaultWindowPanel,
@@ -1193,6 +1194,26 @@ export function buildBox3DScene(
     if (params.windowEnabled && (params.windowPanel ?? getDefaultWindowPanel(params.style)) === 'front') {
       attachWindowCutoutToSlab(frontSlab, params, m.pMain, m.bodyH, { cx: 0, cz: 0 });
     }
+    const rscSlots = computeRscSlotSpecs(params, m);
+    if (rscSlots.cornerSlotsEnabled) {
+      frontSlab.rectHoles = [
+        ...(frontSlab.rectHoles ?? []),
+        {
+          x: -m.pMain / 2 + rscSlots.cornerInsetX,
+          z: m.bodyH / 2 - rscSlots.cornerInsetY,
+          w: rscSlots.cornerW,
+          d: rscSlots.cornerH,
+          r: rscSlots.cornerR,
+        },
+        {
+          x: m.pMain / 2 - rscSlots.cornerInsetX,
+          z: m.bodyH / 2 - rscSlots.cornerInsetY,
+          w: rscSlots.cornerW,
+          d: rscSlots.cornerH,
+          r: rscSlots.cornerR,
+        },
+      ];
+    }
     allSlabs.push(frontSlab);
 
     // Left Side Panel
@@ -1210,6 +1231,19 @@ export function buildBox3DScene(
       partGroup: 'base',
       objectName: 'RSC_0201_Body',
       uvFaces: makeUv(m.x1, m.x2, m.y0, m.y1),
+      ...(rscSlots.handHoldsEnabled
+        ? {
+            rectHoles: [
+              {
+                x: -m.pSide / 2,
+                z: rscSlots.handleOffsetY,
+                w: rscSlots.handleW,
+                d: rscSlots.handleH,
+                r: rscSlots.handleR,
+              },
+            ],
+          }
+        : {}),
     });
 
     // Glue Joint Flap
@@ -1248,6 +1282,19 @@ export function buildBox3DScene(
       partGroup: 'base',
       objectName: 'RSC_0201_Body',
       uvFaces: makeUv(m.x3, m.x4, m.y0, m.y1),
+      ...(rscSlots.handHoldsEnabled
+        ? {
+            rectHoles: [
+              {
+                x: m.pSide / 2,
+                z: rscSlots.handleOffsetY,
+                w: rscSlots.handleW,
+                d: rscSlots.handleH,
+                r: rscSlots.handleR,
+              },
+            ],
+          }
+        : {}),
     });
 
     // Back Panel
@@ -1265,6 +1312,26 @@ export function buildBox3DScene(
       partGroup: 'base',
       objectName: 'RSC_0201_Body',
       uvFaces: makeUv(m.x4, m.x5, m.y0, m.y1),
+      ...(rscSlots.cornerSlotsEnabled
+        ? {
+            rectHoles: [
+              {
+                x: rscSlots.cornerInsetX,
+                z: m.bodyH / 2 - rscSlots.cornerInsetY,
+                w: rscSlots.cornerW,
+                d: rscSlots.cornerH,
+                r: rscSlots.cornerR,
+              },
+              {
+                x: m.pMain - rscSlots.cornerInsetX,
+                z: m.bodyH / 2 - rscSlots.cornerInsetY,
+                w: rscSlots.cornerW,
+                d: rscSlots.cornerH,
+                r: rscSlots.cornerR,
+              },
+            ],
+          }
+        : {}),
     });
 
     // Minor inner flaps (Left & Right, Top & Bottom) stacked strictly inside major flaps
@@ -1283,6 +1350,19 @@ export function buildBox3DScene(
         partGroup: 'flap',
         objectName: 'RSC_0201_MinorFlaps',
         uvFaces: makeUv(m.x1, m.x2 - hs, m.yTopEdge, m.y0),
+        ...(rscSlots.flapHandlesEnabled && rscSlots.flapHandleFits
+          ? {
+              rectHoles: [
+                {
+                  x: (-m.pSide - hs) / 2,
+                  z: -m.flapH / 2,
+                  w: rscSlots.flapHandleW,
+                  d: rscSlots.flapHandleH,
+                  r: rscSlots.flapHandleR,
+                },
+              ],
+            }
+          : {}),
       },
       {
         x0: -m.pSide,
@@ -1311,6 +1391,19 @@ export function buildBox3DScene(
         partGroup: 'flap',
         objectName: 'RSC_0201_MinorFlaps',
         uvFaces: makeUv(m.x3 + hs, m.x4 - hs, m.yTopEdge, m.y0),
+        ...(rscSlots.flapHandlesEnabled && rscSlots.flapHandleFits
+          ? {
+              rectHoles: [
+                {
+                  x: m.pSide / 2,
+                  z: -m.flapH / 2,
+                  w: rscSlots.flapHandleW,
+                  d: rscSlots.flapHandleH,
+                  r: rscSlots.flapHandleR,
+                },
+              ],
+            }
+          : {}),
       },
       {
         x0: hs,

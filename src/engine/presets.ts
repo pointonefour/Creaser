@@ -581,6 +581,131 @@ export function computeRscMetrics(params: BoxParams): RscMetrics {
   };
 }
 
+export interface RscSlotSpecs {
+  handHoldsEnabled: boolean;
+  flapHandlesEnabled: boolean;
+  handleW: number;
+  handleH: number;
+  handleR: number;
+  handleOffsetY: number;
+  maxHandleW: number;
+  maxHandleH: number;
+  minHandleOffsetY: number;
+  maxHandleOffsetY: number;
+  flapHandleFits: boolean;
+  flapHandleW: number;
+  flapHandleH: number;
+  flapHandleR: number;
+  cornerSlotsEnabled: boolean;
+  cornerW: number;
+  cornerH: number;
+  cornerR: number;
+  cornerInsetX: number;
+  cornerInsetY: number;
+  maxCornerW: number;
+  maxCornerH: number;
+  minCornerInsetX: number;
+  maxCornerInsetX: number;
+  minCornerInsetY: number;
+  maxCornerInsetY: number;
+}
+
+/**
+ * Shared FEFCO 0201 (RSC) hand-hold slot, top minor-flap carry slot, and long-face
+ * bottom corner slot dimensions & clamped positions, kept identical across 2D CAD,
+ * interactive drag gizmos, and 3D folding slabs.
+ */
+export function computeRscSlotSpecs(params: BoxParams, metrics?: RscMetrics): RscSlotSpecs {
+  const m = metrics ?? computeRscMetrics(params);
+  const handHoldsEnabled = params.rscHandHoldsEnabled !== false;
+  const flapHandlesEnabled = params.rscFlapHandlesEnabled !== false;
+  const cornerSlotsEnabled = params.rscCornerSlotsEnabled !== false;
+
+  const sideMargin = Math.max(8, Math.min(18, m.pSide * 0.12));
+  const vertMargin = Math.max(8, Math.min(18, m.bodyH * 0.1));
+  const maxHandleW = Math.max(20, m.pSide - sideMargin * 2);
+  const maxHandleH = Math.max(10, Math.min(54, m.bodyH - vertMargin * 2));
+  const defaultHandleW = Math.max(20, Math.min(maxHandleW, Math.min(72, m.pSide * 0.36)));
+  const defaultHandleH = Math.max(10, Math.min(maxHandleH, Math.min(24, m.bodyH * 0.14)));
+
+  const handleW = Math.max(20, Math.min(maxHandleW, params.rscHandleWidth ?? defaultHandleW));
+  const handleH = Math.max(10, Math.min(maxHandleH, params.rscHandleHeight ?? defaultHandleH));
+  const handleR = Math.min(handleH * 0.44, handleW * 0.25);
+
+  const minHandleOffsetY = Math.min(0, -(m.bodyH / 2 - handleH / 2 - vertMargin));
+  const maxHandleOffsetY = Math.max(0, m.bodyH / 2 - handleH / 2 - vertMargin);
+  const defaultOffsetY = -m.bodyH * 0.14;
+  const handleOffsetY = Math.max(
+    minHandleOffsetY,
+    Math.min(maxHandleOffsetY, params.rscHandleOffsetY ?? defaultOffsetY)
+  );
+
+  // Top inner minor flap matching carry cutouts
+  const flapUsableW = m.pSide - m.slotW;
+  const flapMargin = Math.max(6, Math.min(14, m.flapH * 0.16));
+  const flapHandleFits = flapUsableW >= 30 && m.flapH >= 24;
+  const flapHandleW = flapHandleFits ? Math.max(18, Math.min(handleW, flapUsableW - 14)) : 0;
+  const flapHandleH = flapHandleFits ? Math.max(10, Math.min(handleH, m.flapH - flapMargin * 2)) : 0;
+  const flapHandleR = Math.min(flapHandleH * 0.44, flapHandleW * 0.25);
+
+  // Long-face bottom-left and bottom-right grip/interlock slots
+  const cornerMargin = Math.max(6, Math.min(12, m.pMain * 0.04, m.bodyH * 0.06));
+  const maxCornerW = Math.max(14, Math.min(100, m.pMain * 0.34));
+  const maxCornerH = Math.max(8, Math.min(44, m.bodyH * 0.28));
+  const defaultCornerW = Math.max(14, Math.min(maxCornerW, Math.min(34, m.pMain * 0.12)));
+  const defaultCornerH = Math.max(8, Math.min(maxCornerH, Math.min(14, m.bodyH * 0.09)));
+
+  const cornerW = Math.max(14, Math.min(maxCornerW, params.rscCornerSlotWidth ?? defaultCornerW));
+  const cornerH = Math.max(8, Math.min(maxCornerH, params.rscCornerSlotHeight ?? defaultCornerH));
+  const cornerR = Math.min(cornerH * 0.42, cornerW * 0.25);
+
+  const minCornerInsetX = cornerW / 2 + cornerMargin;
+  const maxCornerInsetX = Math.max(minCornerInsetX, m.pMain / 2 - cornerW / 2 - 8);
+  const minCornerInsetY = cornerH / 2 + cornerMargin;
+  const maxCornerInsetY = Math.max(minCornerInsetY, m.bodyH - cornerH / 2 - cornerMargin);
+
+  const defaultInsetX = Math.max(minCornerInsetX, Math.min(maxCornerInsetX, cornerW / 2 + 18));
+  const defaultInsetY = Math.max(minCornerInsetY, Math.min(maxCornerInsetY, cornerH / 2 + 18));
+
+  const cornerInsetX = Math.max(
+    minCornerInsetX,
+    Math.min(maxCornerInsetX, params.rscCornerSlotInsetX ?? defaultInsetX)
+  );
+  const cornerInsetY = Math.max(
+    minCornerInsetY,
+    Math.min(maxCornerInsetY, params.rscCornerSlotInsetY ?? defaultInsetY)
+  );
+
+  return {
+    handHoldsEnabled,
+    flapHandlesEnabled,
+    handleW,
+    handleH,
+    handleR,
+    handleOffsetY,
+    maxHandleW,
+    maxHandleH,
+    minHandleOffsetY,
+    maxHandleOffsetY,
+    flapHandleFits,
+    flapHandleW,
+    flapHandleH,
+    flapHandleR,
+    cornerSlotsEnabled,
+    cornerW,
+    cornerH,
+    cornerR,
+    cornerInsetX,
+    cornerInsetY,
+    maxCornerW,
+    maxCornerH,
+    minCornerInsetX,
+    maxCornerInsetX,
+    minCornerInsetY,
+    maxCornerInsetY,
+  };
+}
+
 export interface SteMetrics {
   innerL: number;
   innerW: number;

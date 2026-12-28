@@ -129,7 +129,15 @@ export function DielineViewport({
       | 'win-wid-s'
       | 'win-corner-se'
       | 'win-radius-e'
-      | 'win-radius-n';
+      | 'win-radius-n'
+      | 'rsc-handle-move'
+      | 'rsc-handle-w-e'
+      | 'rsc-handle-w-w'
+      | 'rsc-handle-h-n'
+      | 'rsc-handle-h-s'
+      | 'rsc-corner-move'
+      | 'rsc-corner-w-w'
+      | 'rsc-corner-h-n';
     startX: number;
     startY: number;
     startParam: number;
@@ -141,6 +149,8 @@ export function DielineViewport({
     maxWinWid: number;
     maxOffX: number;
     maxOffY: number;
+    minOffX?: number;
+    minOffY?: number;
     sign: 1 | -1;
     scale: 1 | 2;
     min: number;
@@ -615,6 +625,31 @@ export function DielineViewport({
         const maxDia = Math.min(drag.maxWinLen, drag.maxWinWid);
         const nextDia = Math.max(6, Math.min(maxDia, roundVal(drag.startWinLen + delta * 2)));
         onUpdateParams({ windowLength: nextDia, windowWidth: nextDia }, recordUndo);
+      } else if (drag.kind === 'rsc-handle-move') {
+        const minY = drag.minOffY ?? -drag.maxOffY;
+        const nextOffY = Math.max(minY, Math.min(drag.maxOffY, roundVal(drag.startWinOffY + dy)));
+        onUpdateParams({ rscHandleOffsetY: nextOffY }, recordUndo);
+      } else if (drag.kind === 'rsc-handle-w-e' || drag.kind === 'rsc-handle-w-w') {
+        const s = drag.kind === 'rsc-handle-w-e' ? 1 : -1;
+        const nextW = Math.max(20, Math.min(drag.maxWinLen, roundVal(drag.startWinLen + dx * s * 2)));
+        onUpdateParams({ rscHandleWidth: nextW }, recordUndo);
+      } else if (drag.kind === 'rsc-handle-h-n' || drag.kind === 'rsc-handle-h-s') {
+        const s = drag.kind === 'rsc-handle-h-s' ? 1 : -1;
+        const nextH = Math.max(10, Math.min(drag.maxWinWid, roundVal(drag.startWinWid + dy * s * 2)));
+        onUpdateParams({ rscHandleHeight: nextH }, recordUndo);
+      } else if (drag.kind === 'rsc-corner-move') {
+        const minX = drag.minOffX ?? 0;
+        const minY = drag.minOffY ?? 0;
+        // Front-right corner anchor: dragging left increases insetX, dragging up increases insetY
+        const nextInsetX = Math.max(minX, Math.min(drag.maxOffX, roundVal(drag.startWinOffX - dx)));
+        const nextInsetY = Math.max(minY, Math.min(drag.maxOffY, roundVal(drag.startWinOffY - dy)));
+        onUpdateParams({ rscCornerSlotInsetX: nextInsetX, rscCornerSlotInsetY: nextInsetY }, recordUndo);
+      } else if (drag.kind === 'rsc-corner-w-w') {
+        const nextW = Math.max(14, Math.min(drag.maxWinLen, roundVal(drag.startWinLen - dx * 2)));
+        onUpdateParams({ rscCornerSlotWidth: nextW }, recordUndo);
+      } else if (drag.kind === 'rsc-corner-h-n') {
+        const nextH = Math.max(8, Math.min(drag.maxWinWid, roundVal(drag.startWinWid - dy * 2)));
+        onUpdateParams({ rscCornerSlotHeight: nextH }, recordUndo);
       }
 
       if (cursorRef.current) {
@@ -2076,6 +2111,308 @@ export function DielineViewport({
                     )}
                   </g>
                 )}
+
+                {/* FEFCO 0201 (RSC) Side Hand-Hold Slot Gizmo */}
+                {dieline.gizmos.rscHandles && (() => {
+                  const rh = dieline.gizmos.rscHandles;
+                  const rhDragging = activeGizmoId?.startsWith('rsc-handle-');
+                  const rhHovered = hoveredGizmoId?.startsWith('rsc-handle-');
+                  const showInfo = rhDragging || rhHovered;
+                  return (
+                    <g opacity={activeGizmoId && !rhDragging ? 0.35 : 1}>
+                      {showInfo && (
+                        <rect
+                          x={rh.panelCx - rh.panelW / 2}
+                          y={rh.panelCy - rh.panelH / 2}
+                          width={rh.panelW}
+                          height={rh.panelH}
+                          fill="none"
+                          stroke="#b45309"
+                          strokeOpacity={0.5}
+                          strokeWidth={baseStroke * 0.9}
+                          strokeDasharray={`${baseStroke * 4} ${baseStroke * 3}`}
+                          pointerEvents="none"
+                        />
+                      )}
+                      {showInfo && (() => {
+                        const text =
+                          activeGizmoId === 'rsc-handle-move'
+                            ? `HANDLE Y ${rh.offsetY >= 0 ? '+' : ''}${formatDim(rh.offsetY, u, 1)} ${u}`
+                            : `HANDLE ${formatDim(rh.width, u, 1)} × ${formatDim(rh.height, u, 1)} ${u}`;
+                        const pw = Math.max(54, text.length * 3.65) * gScale;
+                        const ph = 12 * gScale;
+                        const by = rh.cy - rh.height / 2 - ph - handleR * 1.3;
+                        return (
+                          <g pointerEvents="none">
+                            <rect
+                              x={rh.cx - pw / 2}
+                              y={by}
+                              width={pw}
+                              height={ph}
+                              rx={ph * 0.35}
+                              fill="#252019"
+                              fillOpacity={0.94}
+                            />
+                            <text
+                              x={rh.cx}
+                              y={by + ph / 2}
+                              textAnchor="middle"
+                              dominantBaseline="central"
+                              fill="#fdfbf7"
+                              fontFamily="IBM Plex Mono, monospace"
+                              fontSize={4.8 * gScale}
+                              fontWeight={600}
+                            >
+                              {text}
+                            </text>
+                          </g>
+                        );
+                      })()}
+                      {/* Vertical Position Move Handle */}
+                      <g
+                        data-cursor="ns-resize"
+                        onPointerDown={(e) =>
+                          beginGizmoDrag(e, {
+                            id: 'rsc-handle-move',
+                            kind: 'rsc-handle-move',
+                            startParam: 0,
+                            startWinLen: rh.width,
+                            startWinWid: rh.height,
+                            startWinOffX: 0,
+                            startWinOffY: rh.offsetY,
+                            maxWinLen: rh.maxWidth,
+                            maxWinWid: rh.maxHeight,
+                            maxOffX: 0,
+                            maxOffY: rh.maxOffsetY,
+                            minOffY: rh.minOffsetY,
+                            sign: 1,
+                            scale: 1,
+                            min: rh.minOffsetY,
+                            max: rh.maxOffsetY,
+                          })
+                        }
+                        onPointerEnter={() => setHoveredGizmoId('rsc-handle-move')}
+                        onPointerLeave={() => setHoveredGizmoId((prev) => (prev === 'rsc-handle-move' ? null : prev))}
+                      >
+                        <circle cx={rh.cx} cy={rh.cy} r={handleR * 2.0} fill="transparent" />
+                        <circle
+                          cx={rh.cx}
+                          cy={rh.cy}
+                          r={handleR * (activeGizmoId === 'rsc-handle-move' || hoveredGizmoId === 'rsc-handle-move' ? 1.15 : 0.86)}
+                          fill={activeGizmoId === 'rsc-handle-move' || hoveredGizmoId === 'rsc-handle-move' ? '#b45309' : '#fdfbf7'}
+                          stroke="#b45309"
+                          strokeWidth={baseStroke * 1.15}
+                        />
+                        <path
+                          d={`M ${rh.cx} ${rh.cy - handleR * 0.44} V ${rh.cy + handleR * 0.44} M ${rh.cx - handleR * 0.25} ${rh.cy - handleR * 0.22} L ${rh.cx} ${rh.cy - handleR * 0.44} L ${rh.cx + handleR * 0.25} ${rh.cy - handleR * 0.22} M ${rh.cx - handleR * 0.25} ${rh.cy + handleR * 0.22} L ${rh.cx} ${rh.cy + handleR * 0.44} L ${rh.cx + handleR * 0.25} ${rh.cy + handleR * 0.22}`}
+                          fill="none"
+                          stroke={activeGizmoId === 'rsc-handle-move' || hoveredGizmoId === 'rsc-handle-move' ? '#fdfbf7' : '#b45309'}
+                          strokeWidth={baseStroke * 0.95}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          pointerEvents="none"
+                        />
+                      </g>
+                      {/* Width & Height Resize Handles */}
+                      {([
+                        { id: 'rsc-handle-w-e', kind: 'rsc-handle-w-e' as const, x: rh.cx + rh.width / 2, y: rh.cy, cursor: 'ew-resize' },
+                        { id: 'rsc-handle-w-w', kind: 'rsc-handle-w-w' as const, x: rh.cx - rh.width / 2, y: rh.cy, cursor: 'ew-resize' },
+                        { id: 'rsc-handle-h-n', kind: 'rsc-handle-h-n' as const, x: rh.cx, y: rh.cy - rh.height / 2, cursor: 'ns-resize' },
+                        { id: 'rsc-handle-h-s', kind: 'rsc-handle-h-s' as const, x: rh.cx, y: rh.cy + rh.height / 2, cursor: 'ns-resize' },
+                      ]).map((h) => {
+                        const hot = activeGizmoId === h.id || hoveredGizmoId === h.id;
+                        return (
+                          <g
+                            key={h.id}
+                            data-cursor={h.cursor}
+                            onPointerDown={(e) =>
+                              beginGizmoDrag(e, {
+                                id: h.id,
+                                kind: h.kind,
+                                startParam: 0,
+                                startWinLen: rh.width,
+                                startWinWid: rh.height,
+                                startWinOffX: 0,
+                                startWinOffY: rh.offsetY,
+                                maxWinLen: rh.maxWidth,
+                                maxWinWid: rh.maxHeight,
+                                maxOffX: 0,
+                                maxOffY: rh.maxOffsetY,
+                                minOffY: rh.minOffsetY,
+                                sign: 1,
+                                scale: 2,
+                                min: 10,
+                                max: rh.maxWidth,
+                              })
+                            }
+                            onPointerEnter={() => setHoveredGizmoId(h.id)}
+                            onPointerLeave={() => setHoveredGizmoId((prev) => (prev === h.id ? null : prev))}
+                          >
+                            <circle cx={h.x} cy={h.y} r={handleR * 1.8} fill="transparent" />
+                            <circle
+                              cx={h.x}
+                              cy={h.y}
+                              r={handleR * (hot ? 0.88 : 0.62)}
+                              fill={hot ? '#b45309' : '#fdfbf7'}
+                              stroke="#b45309"
+                              strokeWidth={baseStroke * 1.1}
+                            />
+                          </g>
+                        );
+                      })}
+                    </g>
+                  );
+                })()}
+
+                {/* FEFCO 0201 (RSC) Long-Face Bottom Corner Slot Gizmo */}
+                {dieline.gizmos.rscCornerSlots && (() => {
+                  const cs = dieline.gizmos.rscCornerSlots;
+                  const csDragging = activeGizmoId?.startsWith('rsc-corner-');
+                  const csHovered = hoveredGizmoId?.startsWith('rsc-corner-');
+                  const showInfo = csDragging || csHovered;
+                  return (
+                    <g opacity={activeGizmoId && !csDragging ? 0.35 : 1}>
+                      {showInfo && (
+                        <rect
+                          x={cs.panelCx - cs.panelW / 2}
+                          y={cs.panelCy - cs.panelH / 2}
+                          width={cs.panelW}
+                          height={cs.panelH}
+                          fill="none"
+                          stroke="#b45309"
+                          strokeOpacity={0.45}
+                          strokeWidth={baseStroke * 0.9}
+                          strokeDasharray={`${baseStroke * 4} ${baseStroke * 3}`}
+                          pointerEvents="none"
+                        />
+                      )}
+                      {showInfo && (() => {
+                        const text =
+                          activeGizmoId === 'rsc-corner-move'
+                            ? `INSET ${formatDim(cs.insetX, u, 1)}, ${formatDim(cs.insetY, u, 1)} ${u}`
+                            : `SLOT ${formatDim(cs.width, u, 1)} × ${formatDim(cs.height, u, 1)} ${u}`;
+                        const pw = Math.max(54, text.length * 3.65) * gScale;
+                        const ph = 12 * gScale;
+                        const by = cs.cy - cs.height / 2 - ph - handleR * 1.3;
+                        return (
+                          <g pointerEvents="none">
+                            <rect
+                              x={cs.cx - pw / 2}
+                              y={by}
+                              width={pw}
+                              height={ph}
+                              rx={ph * 0.35}
+                              fill="#252019"
+                              fillOpacity={0.94}
+                            />
+                            <text
+                              x={cs.cx}
+                              y={by + ph / 2}
+                              textAnchor="middle"
+                              dominantBaseline="central"
+                              fill="#fdfbf7"
+                              fontFamily="IBM Plex Mono, monospace"
+                              fontSize={4.8 * gScale}
+                              fontWeight={600}
+                            >
+                              {text}
+                            </text>
+                          </g>
+                        );
+                      })()}
+                      {/* Corner Slot Move Handle */}
+                      <g
+                        data-cursor="move"
+                        onPointerDown={(e) =>
+                          beginGizmoDrag(e, {
+                            id: 'rsc-corner-move',
+                            kind: 'rsc-corner-move',
+                            startParam: 0,
+                            startWinLen: cs.width,
+                            startWinWid: cs.height,
+                            startWinOffX: cs.insetX,
+                            startWinOffY: cs.insetY,
+                            maxWinLen: cs.maxWidth,
+                            maxWinWid: cs.maxHeight,
+                            minOffX: cs.minInsetX,
+                            maxOffX: cs.maxInsetX,
+                            minOffY: cs.minInsetY,
+                            maxOffY: cs.maxInsetY,
+                            sign: 1,
+                            scale: 1,
+                            min: 0,
+                            max: 0,
+                          })
+                        }
+                        onPointerEnter={() => setHoveredGizmoId('rsc-corner-move')}
+                        onPointerLeave={() => setHoveredGizmoId((prev) => (prev === 'rsc-corner-move' ? null : prev))}
+                      >
+                        <circle cx={cs.cx} cy={cs.cy} r={handleR * 1.9} fill="transparent" />
+                        <circle
+                          cx={cs.cx}
+                          cy={cs.cy}
+                          r={handleR * (activeGizmoId === 'rsc-corner-move' || hoveredGizmoId === 'rsc-corner-move' ? 1.12 : 0.78)}
+                          fill={activeGizmoId === 'rsc-corner-move' || hoveredGizmoId === 'rsc-corner-move' ? '#b45309' : '#fdfbf7'}
+                          stroke="#b45309"
+                          strokeWidth={baseStroke * 1.1}
+                        />
+                        <path
+                          d={`M ${cs.cx - handleR * 0.34} ${cs.cy} H ${cs.cx + handleR * 0.34} M ${cs.cx} ${cs.cy - handleR * 0.34} V ${cs.cy + handleR * 0.34}`}
+                          stroke={activeGizmoId === 'rsc-corner-move' || hoveredGizmoId === 'rsc-corner-move' ? '#fdfbf7' : '#b45309'}
+                          strokeWidth={baseStroke * 0.95}
+                          strokeLinecap="round"
+                          pointerEvents="none"
+                        />
+                      </g>
+                      {/* Width & Height Resize Handles */}
+                      {([
+                        { id: 'rsc-corner-w-w', kind: 'rsc-corner-w-w' as const, x: cs.cx - cs.width / 2, y: cs.cy, cursor: 'ew-resize' },
+                        { id: 'rsc-corner-h-n', kind: 'rsc-corner-h-n' as const, x: cs.cx, y: cs.cy - cs.height / 2, cursor: 'ns-resize' },
+                      ]).map((h) => {
+                        const hot = activeGizmoId === h.id || hoveredGizmoId === h.id;
+                        return (
+                          <g
+                            key={h.id}
+                            data-cursor={h.cursor}
+                            onPointerDown={(e) =>
+                              beginGizmoDrag(e, {
+                                id: h.id,
+                                kind: h.kind,
+                                startParam: 0,
+                                startWinLen: cs.width,
+                                startWinWid: cs.height,
+                                startWinOffX: cs.insetX,
+                                startWinOffY: cs.insetY,
+                                maxWinLen: cs.maxWidth,
+                                maxWinWid: cs.maxHeight,
+                                minOffX: cs.minInsetX,
+                                maxOffX: cs.maxInsetX,
+                                minOffY: cs.minInsetY,
+                                maxOffY: cs.maxInsetY,
+                                sign: 1,
+                                scale: 2,
+                                min: 8,
+                                max: cs.maxWidth,
+                              })
+                            }
+                            onPointerEnter={() => setHoveredGizmoId(h.id)}
+                            onPointerLeave={() => setHoveredGizmoId((prev) => (prev === h.id ? null : prev))}
+                          >
+                            <circle cx={h.x} cy={h.y} r={handleR * 1.7} fill="transparent" />
+                            <circle
+                              cx={h.x}
+                              cy={h.y}
+                              r={handleR * (hot ? 0.85 : 0.58)}
+                              fill={hot ? '#b45309' : '#fdfbf7'}
+                              stroke="#b45309"
+                              strokeWidth={baseStroke * 1.1}
+                            />
+                          </g>
+                        );
+                      })}
+                    </g>
+                  );
+                })()}
               </g>
             );
           })()}

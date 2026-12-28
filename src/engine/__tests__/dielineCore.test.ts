@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BUILTIN_PRESETS,
+  buildBox3DScene,
   buildPaperTrayDieline,
   buildSubContainerDieline,
   clampTrayRimWidth,
@@ -9,6 +10,7 @@ import {
   computeGableMetrics,
   computeReftMetrics,
   computeRscMetrics,
+  computeRscSlotSpecs,
   computeRteMetrics,
   computeSteMetrics,
   createDefaultSubContainer,
@@ -111,6 +113,47 @@ describe('Crease compensation & board thickness scaling', () => {
     expect(m.totalW).toBeCloseTo(m.glueLap + 2 * m.pMain + 2 * m.pSide, 4);
     expect(m.flapH).toBeGreaterThan(0);
     expect(m.slotW).toBeGreaterThan(0);
+  });
+
+  it('adds FEFCO 0201 hand-hold, top minor-flap, and bottom corner slots in 2D and 3D with gizmos', () => {
+    const base: BoxParams = {
+      ...DEFAULT_BOX_PARAMS,
+      style: 'rsc',
+      length: 300,
+      width: 200,
+      height: 180,
+      boardThickness: 3.0,
+      rscHandHoldsEnabled: true,
+      rscFlapHandlesEnabled: true,
+      rscCornerSlotsEnabled: true,
+    };
+    const disabled: BoxParams = {
+      ...base,
+      rscHandHoldsEnabled: false,
+      rscFlapHandlesEnabled: false,
+      rscCornerSlotsEnabled: false,
+    };
+
+    const specs = computeRscSlotSpecs(base);
+    expect(specs.flapHandleFits).toBe(true);
+    expect(specs.handleOffsetY).toBeLessThan(0);
+
+    const dOn = generateRigidBoxDieline(base);
+    const dOff = generateRigidBoxDieline(disabled);
+    const cutOn = dOn.entities.filter((e) => e.layer === 'CUT').length;
+    const cutOff = dOff.entities.filter((e) => e.layer === 'CUT').length;
+    // 8 rounded-rect slots × 8 entities (4 lines + 4 arcs) = 64 extra CUT entities
+    expect(cutOn - cutOff).toBe(64);
+    expect(dOn.gizmos?.rscHandles).toBeDefined();
+    expect(dOn.gizmos?.rscCornerSlots).toBeDefined();
+    expect(dOff.gizmos?.rscHandles).toBeUndefined();
+    expect(dOff.gizmos?.rscCornerSlots).toBeUndefined();
+
+    const scene = buildBox3DScene(base, 85, false);
+    const totalHoles = scene.slabs.reduce((sum, s) => sum + (s.rectHoles?.length ?? 0), 0);
+    expect(totalHoles).toBe(8);
+    expect(scene.slabs.some((s) => s.windowFilm)).toBe(false);
+    expect(validateDieline(base, dOn).issues.filter((i) => i.severity === 'error')).toEqual([]);
   });
 
   it('accounts for crash-lock hanging slot flap option cleanly', () => {

@@ -809,6 +809,118 @@ export function ParameterSidebar({
           </div>
         )}
 
+        {params.style === 'rsc' && (
+          <div className="mt-3 pt-3 border-t border-[#c4b8a1]/25 dark:border-[#2d323b] space-y-2.5">
+            <label className="flex items-center justify-between gap-2 cursor-pointer">
+              <span className="text-[11px] font-medium text-[#4d453a] dark:text-[#f2f0ec]">
+                Side Hand-Hold Slots (Two-Hand)
+              </span>
+              <input
+                type="checkbox"
+                checked={params.rscHandHoldsEnabled !== false}
+                onChange={(e) => update('rscHandHoldsEnabled', e.target.checked)}
+                className="w-4 h-4 accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+              />
+            </label>
+            {params.rscHandHoldsEnabled !== false && (
+              <div className="grid grid-cols-3 gap-2">
+                <NumericField
+                  label="Width"
+                  valueMm={params.rscHandleWidth ?? Math.min(72, Math.round(params.width * 0.36))}
+                  unit={params.unit}
+                  minMm={20}
+                  maxMm={Math.max(20, params.width - 16)}
+                  stepMm={1}
+                  onChangeMm={(v) => update('rscHandleWidth', v)}
+                />
+                <NumericField
+                  label="Height"
+                  valueMm={params.rscHandleHeight ?? Math.min(24, Math.round(params.height * 0.14))}
+                  unit={params.unit}
+                  minMm={10}
+                  maxMm={Math.max(10, Math.min(54, params.height - 16))}
+                  stepMm={1}
+                  onChangeMm={(v) => update('rscHandleHeight', v)}
+                />
+                <NumericField
+                  label="Offset Y"
+                  valueMm={params.rscHandleOffsetY ?? Math.round(-params.height * 0.14)}
+                  unit={params.unit}
+                  minMm={-Math.round(params.height * 0.4)}
+                  maxMm={Math.round(params.height * 0.4)}
+                  stepMm={1}
+                  onChangeMm={(v) => update('rscHandleOffsetY', v)}
+                />
+              </div>
+            )}
+            <label className="flex items-center justify-between gap-2 cursor-pointer pt-1">
+              <span className="text-[11px] font-medium text-[#4d453a] dark:text-[#f2f0ec]">
+                Top Inner Flap Carry Slots
+              </span>
+              <input
+                type="checkbox"
+                checked={params.rscFlapHandlesEnabled !== false}
+                onChange={(e) => update('rscFlapHandlesEnabled', e.target.checked)}
+                className="w-4 h-4 accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+              />
+            </label>
+            <label className="flex items-center justify-between gap-2 cursor-pointer pt-1 border-t border-[#c4b8a1]/20 dark:border-[#2d323b]">
+              <span className="text-[11px] font-medium text-[#4d453a] dark:text-[#f2f0ec]">
+                Bottom Corner Slots (Long Faces)
+              </span>
+              <input
+                type="checkbox"
+                checked={params.rscCornerSlotsEnabled !== false}
+                onChange={(e) => update('rscCornerSlotsEnabled', e.target.checked)}
+                className="w-4 h-4 accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+              />
+            </label>
+            {params.rscCornerSlotsEnabled !== false && (
+              <div className="grid grid-cols-2 gap-2">
+                <NumericField
+                  label="Slot W"
+                  valueMm={params.rscCornerSlotWidth ?? Math.min(34, Math.round(params.length * 0.12))}
+                  unit={params.unit}
+                  minMm={14}
+                  maxMm={Math.max(14, Math.min(100, Math.round(params.length * 0.34)))}
+                  stepMm={1}
+                  onChangeMm={(v) => update('rscCornerSlotWidth', v)}
+                />
+                <NumericField
+                  label="Slot H"
+                  valueMm={params.rscCornerSlotHeight ?? Math.min(14, Math.round(params.height * 0.09))}
+                  unit={params.unit}
+                  minMm={8}
+                  maxMm={Math.max(8, Math.min(44, Math.round(params.height * 0.28)))}
+                  stepMm={1}
+                  onChangeMm={(v) => update('rscCornerSlotHeight', v)}
+                />
+                <NumericField
+                  label="Inset X"
+                  valueMm={params.rscCornerSlotInsetX ?? 35}
+                  unit={params.unit}
+                  minMm={12}
+                  maxMm={Math.max(12, Math.round(params.length * 0.45))}
+                  stepMm={1}
+                  onChangeMm={(v) => update('rscCornerSlotInsetX', v)}
+                />
+                <NumericField
+                  label="Inset Y"
+                  valueMm={params.rscCornerSlotInsetY ?? 25}
+                  unit={params.unit}
+                  minMm={10}
+                  maxMm={Math.max(10, Math.round(params.height * 0.85))}
+                  stepMm={1}
+                  onChangeMm={(v) => update('rscCornerSlotInsetY', v)}
+                />
+              </div>
+            )}
+            <p className="text-[10px] text-[#6b6152] dark:text-[#a8b0bc] leading-snug">
+              Drag the slot gizmos directly on the 2D dieline to resize or reposition.
+            </p>
+          </div>
+        )}
+
         {params.style === 'crashlock' && (
           <div className="mt-3 pt-3 border-t border-[#c4b8a1]/25 dark:border-[#2d323b] space-y-2.5">
             <label className="flex items-center justify-between gap-2 cursor-pointer">

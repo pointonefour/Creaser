@@ -66,6 +66,17 @@ export interface BoxParams {
   windowOffsetX?: number;
   windowOffsetY?: number;
   windowFilm?: boolean;
+  // FEFCO 0201 (RSC) two-hand carry slots & long-face bottom corner slots (mm)
+  rscHandHoldsEnabled?: boolean;
+  rscFlapHandlesEnabled?: boolean;
+  rscHandleWidth?: number;
+  rscHandleHeight?: number;
+  rscHandleOffsetY?: number; // offset from body vertical center (negative = up)
+  rscCornerSlotsEnabled?: boolean;
+  rscCornerSlotWidth?: number;
+  rscCornerSlotHeight?: number;
+  rscCornerSlotInsetX?: number; // distance from side crease edge to slot center
+  rscCornerSlotInsetY?: number; // distance from bottom crease edge to slot center
   // Material & thickness compensation (mm)
   boardThickness: number;
   creaseMethod: CreaseMethod;
@@ -205,8 +216,47 @@ export interface DimensionGizmoAnchor {
   max: number;
 }
 
+export interface RscHandleGizmoAnchor {
+  panelCx: number;
+  panelCy: number;
+  panelW: number;
+  panelH: number;
+  cx: number;
+  cy: number;
+  width: number;
+  height: number;
+  cornerRadius: number;
+  offsetY: number;
+  maxWidth: number;
+  maxHeight: number;
+  minOffsetY: number;
+  maxOffsetY: number;
+}
+
+export interface RscCornerSlotGizmoAnchor {
+  panelCx: number;
+  panelCy: number;
+  panelW: number;
+  panelH: number;
+  cx: number;
+  cy: number;
+  width: number;
+  height: number;
+  cornerRadius: number;
+  insetX: number;
+  insetY: number;
+  maxWidth: number;
+  maxHeight: number;
+  minInsetX: number;
+  maxInsetX: number;
+  minInsetY: number;
+  maxInsetY: number;
+}
+
 export interface DielineGizmoAnchors {
   window?: WindowGizmoAnchor;
+  rscHandles?: RscHandleGizmoAnchor;
+  rscCornerSlots?: RscCornerSlotGizmoAnchor;
   dimensions: DimensionGizmoAnchor[];
 }
 

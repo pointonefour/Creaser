@@ -587,6 +587,120 @@ export function StageDrawer({
               </div>
             )}
 
+            {params.style === 'rsc' && (
+              <div className="flex flex-col gap-3 p-3 rounded-lg bg-[#ebe4d5]/55 dark:bg-[#23272e] border border-[#d6ccb8] dark:border-[#323842]">
+                <label className="flex items-center justify-between gap-2 cursor-pointer">
+                  <span className="text-xs font-medium text-[#252019] dark:text-white">
+                    Two-hand carry slots (short sides)
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={params.rscHandHoldsEnabled !== false}
+                    onChange={(e) => update('rscHandHoldsEnabled', e.target.checked)}
+                    className="w-4 h-4 accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+                  />
+                </label>
+                {params.rscHandHoldsEnabled !== false && (
+                  <div className="grid grid-cols-3 gap-2">
+                    <NumberInput
+                      label="Width"
+                      valueMm={params.rscHandleWidth ?? Math.min(72, Math.round(params.width * 0.36))}
+                      unit={params.unit}
+                      minMm={20}
+                      maxMm={Math.max(20, params.width - 16)}
+                      stepMm={1}
+                      onChangeMm={(v) => update('rscHandleWidth', v)}
+                    />
+                    <NumberInput
+                      label="Height"
+                      valueMm={params.rscHandleHeight ?? Math.min(24, Math.round(params.height * 0.14))}
+                      unit={params.unit}
+                      minMm={10}
+                      maxMm={Math.max(10, Math.min(54, params.height - 16))}
+                      stepMm={1}
+                      onChangeMm={(v) => update('rscHandleHeight', v)}
+                    />
+                    <NumberInput
+                      label="Offset Y"
+                      valueMm={params.rscHandleOffsetY ?? Math.round(-params.height * 0.14)}
+                      unit={params.unit}
+                      minMm={-Math.round(params.height * 0.4)}
+                      maxMm={Math.round(params.height * 0.4)}
+                      stepMm={1}
+                      onChangeMm={(v) => update('rscHandleOffsetY', v)}
+                    />
+                  </div>
+                )}
+                <label className="flex items-center justify-between gap-2 cursor-pointer">
+                  <span className="text-xs font-medium text-[#252019] dark:text-white">
+                    Top inner flap carry slots
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={params.rscFlapHandlesEnabled !== false}
+                    onChange={(e) => update('rscFlapHandlesEnabled', e.target.checked)}
+                    className="w-4 h-4 accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+                  />
+                </label>
+                <div className="pt-2 border-t border-[#d6ccb8]/70 dark:border-[#323842] flex flex-col gap-2.5">
+                  <label className="flex items-center justify-between gap-2 cursor-pointer">
+                    <span className="text-xs font-medium text-[#252019] dark:text-white">
+                      Bottom corner slots (long faces)
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={params.rscCornerSlotsEnabled !== false}
+                      onChange={(e) => update('rscCornerSlotsEnabled', e.target.checked)}
+                      className="w-4 h-4 accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+                    />
+                  </label>
+                  {params.rscCornerSlotsEnabled !== false && (
+                    <div className="grid grid-cols-2 gap-2">
+                      <NumberInput
+                        label="Slot width"
+                        valueMm={params.rscCornerSlotWidth ?? Math.min(34, Math.round(params.length * 0.12))}
+                        unit={params.unit}
+                        minMm={14}
+                        maxMm={Math.max(14, Math.min(100, Math.round(params.length * 0.34)))}
+                        stepMm={1}
+                        onChangeMm={(v) => update('rscCornerSlotWidth', v)}
+                      />
+                      <NumberInput
+                        label="Slot height"
+                        valueMm={params.rscCornerSlotHeight ?? Math.min(14, Math.round(params.height * 0.09))}
+                        unit={params.unit}
+                        minMm={8}
+                        maxMm={Math.max(8, Math.min(44, Math.round(params.height * 0.28)))}
+                        stepMm={1}
+                        onChangeMm={(v) => update('rscCornerSlotHeight', v)}
+                      />
+                      <NumberInput
+                        label="Inset X"
+                        valueMm={params.rscCornerSlotInsetX ?? 35}
+                        unit={params.unit}
+                        minMm={12}
+                        maxMm={Math.max(12, Math.round(params.length * 0.45))}
+                        stepMm={1}
+                        onChangeMm={(v) => update('rscCornerSlotInsetX', v)}
+                      />
+                      <NumberInput
+                        label="Inset Y"
+                        valueMm={params.rscCornerSlotInsetY ?? 25}
+                        unit={params.unit}
+                        minMm={10}
+                        maxMm={Math.max(10, Math.round(params.height * 0.85))}
+                        stepMm={1}
+                        onChangeMm={(v) => update('rscCornerSlotInsetY', v)}
+                      />
+                    </div>
+                  )}
+                </div>
+                <p className="text-[11px] text-[#6b6152] dark:text-[#a8b0bc] leading-snug">
+                  Drag the amber slot gizmos directly on the 2D dieline to resize or reposition.
+                </p>
+              </div>
+            )}
+
             {params.style === 'crashlock' && (
               <div className="flex flex-col gap-3 p-3 rounded-lg bg-[#ebe4d5]/55 dark:bg-[#23272e] border border-[#d6ccb8] dark:border-[#323842]">
                 <label className="flex items-center justify-between gap-2 cursor-pointer">
