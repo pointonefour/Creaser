@@ -19,7 +19,7 @@ function escapeXml(str: string): string {
 }
 
 function buildQrSvg(meta: WrapCodeMeta): GeneratedCodeSvgResult {
-  const payload = meta.payload.trim() || 'https://formacad.app';
+  const payload = meta.payload.trim() || 'https://creaser.app';
   const qr = QRCode.create(payload, { errorCorrectionLevel: 'M' });
   const size = qr.modules.size;
   const margin = 2;
@@ -75,7 +75,7 @@ function normalizeBarcodePayload(
   format: WrapCodeMeta['format']
 ): { value: string; format: NonNullable<WrapCodeMeta['format']>; warning?: string } {
   const fmt = format ?? 'CODE128';
-  const trimmed = raw.trim() || 'FORMACAD-01';
+  const trimmed = raw.trim() || 'CREASER-01';
   if (fmt === 'EAN13') {
     const digits = trimmed.replace(/\D/g, '');
     if (digits.length === 12 || digits.length === 13) {
@@ -103,7 +103,7 @@ function normalizeBarcodePayload(
   if (fmt === 'CODE39') {
     const cleaned = trimmed.toUpperCase().replace(/[^0-9A-Z\- .$/+%]/g, '');
     return {
-      value: cleaned || 'FORMACAD',
+      value: cleaned || 'CREASER',
       format: 'CODE39',
     };
   }
@@ -133,7 +133,7 @@ function buildBarcodeSvg(meta: WrapCodeMeta): GeneratedCodeSvgResult {
       textMargin: 4,
     });
   } catch {
-    JsBarcode(svgEl, value || 'FORMACAD-01', {
+    JsBarcode(svgEl, value || 'CREASER-01', {
       format: 'CODE128',
       lineColor: fg,
       background: bg,

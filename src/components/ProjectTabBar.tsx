@@ -1,5 +1,6 @@
 import { FolderOpen, Plus, Save, SaveAll, X } from 'lucide-react';
-import { ProjectDocument, PROJECT_LOGO_URL } from '../engine/projectFile';
+import { ProjectDocument } from '../engine/projectFile';
+import { CreaserLogo } from './CreaserLogo';
 
 interface ProjectTabBarProps {
   openProjects: ProjectDocument[];
@@ -90,11 +91,9 @@ export function ProjectTabBar({
                 onClick={() => onSelectProject(project.id)}
                 className="inline-flex items-center gap-1.5 min-w-0 cursor-pointer focus-visible:outline-none"
               >
-                <img
-                  src={PROJECT_LOGO_URL}
-                  alt=""
-                  aria-hidden="true"
-                  className="w-3.5 h-3.5 rounded-[2px] object-cover border border-[#4d453a]/30 dark:border-[#3c414b] shrink-0"
+                <CreaserLogo
+                  decorative
+                  className="w-3.5 h-3.5 text-current shrink-0"
                 />
                 <span className="text-xs truncate leading-none">{displayLabel}</span>
                 {project.isDirty && (
@@ -137,7 +136,7 @@ export function ProjectTabBar({
         <button
           type="button"
           onClick={onOpenFile}
-          title="Open FormaCAD .json config"
+          title="Open Creaser .json config"
           className="h-7 px-2 rounded-[6px] inline-flex items-center gap-1 text-[11px] font-semibold text-[#252019] dark:text-white bg-[#e8dfd0]/85 dark:bg-[#23272e] hover:bg-[#f0e9db] dark:hover:bg-[#2c313a] border border-[#4d453a]/35 dark:border-[#383d46] transition-colors cursor-pointer whitespace-nowrap"
         >
           <FolderOpen className="w-3.5 h-3.5" aria-hidden="true" />

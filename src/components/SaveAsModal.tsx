@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Save, X } from 'lucide-react';
 import {
   ensureJsonExtension,
-  PROJECT_LOGO_URL,
   sanitizeFileBaseName,
 } from '../engine/projectFile';
+import { CreaserLogo } from './CreaserLogo';
 
 interface SaveAsModalProps {
   isOpen: boolean;
@@ -64,10 +64,9 @@ export function SaveAsModal({
       >
         <div className="px-4 py-3 bg-[#efe8db] dark:bg-[#131518] border-b border-[#d6ccb8] dark:border-[#2d3138] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <img
-              src={PROJECT_LOGO_URL}
-              alt="FormaCAD config file icon"
-              className="w-6 h-6 rounded-[4px] object-cover border border-[#bdb097] dark:border-[#3c414b] shrink-0"
+            <CreaserLogo
+              label="Creaser config file icon"
+              className="w-6 h-6 p-0.5 text-[#252019] dark:text-[#f5f2eb] shrink-0"
             />
             <h2
               id="save-as-modal-title"
@@ -105,11 +104,9 @@ export function SaveAsModal({
           </label>
 
           <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#f3eee3] dark:bg-[#1f2226] border border-[#d6ccb8] dark:border-[#2d3138] text-xs text-[#544c40] dark:text-[#ece9e2]">
-            <img
-              src={PROJECT_LOGO_URL}
-              alt=""
-              aria-hidden="true"
-              className="w-5 h-5 rounded-[3px] object-cover border border-[#bdb097] dark:border-[#3c414b] shrink-0"
+            <CreaserLogo
+              decorative
+              className="w-5 h-5 p-0.5 text-[#252019] dark:text-[#f5f2eb] shrink-0"
             />
             <span className="truncate font-mono font-medium text-[#252019] dark:text-white">
               {resolvedFileName}
@@ -118,7 +115,7 @@ export function SaveAsModal({
 
           <p className="text-[11px] text-[#736858] dark:text-[#d8d4cc] leading-relaxed">
             Saves box dimensions, glue flap settings, wrap graphics, and insert layouts to a
-            portable FormaCAD config file.
+            portable Creaser config file.
           </p>
         </div>
 

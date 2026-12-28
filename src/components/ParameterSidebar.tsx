@@ -13,7 +13,7 @@ import {
   getEffectiveWindowPanelSize,
   toUnit,
 } from '../engine/presets';
-import { PROJECT_LOGO_URL } from '../engine/projectFile';
+import { CreaserLogo } from './CreaserLogo';
 import { CollapsiblePanel } from './ui/CollapsiblePanel';
 
 interface ParameterSidebarProps {
@@ -234,10 +234,9 @@ export function ParameterSidebar({
       <div className="p-3 bg-[#dfeeda]/95 dark:bg-[#1c2320]/95 border-b border-[#c4b8a1]/35 dark:border-[#343a44] space-y-2.5 shrink-0">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <img
-              src={PROJECT_LOGO_URL}
-              alt="FormaCAD .json config"
-              className="w-6 h-6 rounded-[4px] object-cover border border-[#c4b8a1]/55 dark:border-[#3f4550] shrink-0"
+            <CreaserLogo
+              label="Creaser .json config"
+              className="w-6 h-6 p-0.5 text-[#252019] dark:text-[#f5f2eb] shrink-0"
             />
             <span
               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ${

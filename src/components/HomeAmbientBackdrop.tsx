@@ -35,7 +35,7 @@ interface PresetTemplateData {
 }
 
 /**
- * Real FormaCAD packaging template paths separated into primary CUT outlines and subtle CREASE lines.
+ * Real Creaser packaging template paths separated into primary CUT outlines and subtle CREASE lines.
  */
 function buildPresetTemplate(params: BoxParams): PresetTemplateData {
   const dl = generateRigidBoxDieline(params);

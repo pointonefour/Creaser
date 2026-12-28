@@ -115,7 +115,7 @@ export function CommandSurface({
       className="fixed inset-x-0 top-14 z-50 flex justify-center px-3 sm:px-4 pointer-events-none"
       role="dialog"
       aria-modal="false"
-      aria-label="FormaCAD command and intent bar"
+      aria-label="Creaser command and intent bar"
     >
       <div className="w-full max-w-xl studio-panel rounded-xl overflow-hidden pointer-events-auto animate-fade-up">
         {/* Top Command Input */}

@@ -3,7 +3,6 @@ import { AlertCircle, ArrowRight, ArrowUp, ChevronDown, Compass, FolderOpen, X }
 import { AgentClarification, DielineAgentResponse, EXAMPLE_INTENTS } from '../agent/dielineAgent';
 import {
   ProjectDocument,
-  PROJECT_LOGO_URL,
   formatRelativeTime,
   getBoxStyleDisplayLabel,
 } from '../engine/projectFile';
@@ -11,6 +10,7 @@ import { BUILTIN_PRESETS, formatDim } from '../engine/presets';
 import { BoxParams } from '../types/dieline';
 import { TemplateLineArt } from './TemplateLineArt';
 import { HomeAmbientBackdrop } from './HomeAmbientBackdrop';
+import { CreaserLogo } from './CreaserLogo';
 
 interface EmptyIntentViewProps {
   projects: ProjectDocument[];
@@ -90,7 +90,7 @@ export function EmptyIntentView({
   return (
     <section
       className="relative flex-1 min-h-0 bg-[#f3eee3] dark:bg-[#141619] overflow-y-auto overflow-x-hidden"
-      aria-label="Welcome to FormaCAD"
+      aria-label="Welcome to Creaser"
     >
       {/* Layered artistic blueprint, isometric fold study & drafting-motif backdrop */}
       <HomeAmbientBackdrop />
@@ -135,11 +135,7 @@ export function EmptyIntentView({
               className="animate-logo-settle flex justify-center"
               style={{ animationDelay: '70ms' }}
             >
-              <img
-                src={PROJECT_LOGO_URL}
-                alt="FormaCAD"
-                className="w-12 h-12 rounded-xl object-cover border border-[#d6ccb8] dark:border-[#323842] shadow-[0_8px_20px_-10px_rgba(37,32,25,0.26)]"
-              />
+              <CreaserLogo className="w-14 h-14 p-1 text-[#252019] dark:text-[#f5f2eb]" />
             </div>
 
             <div
@@ -150,7 +146,7 @@ export function EmptyIntentView({
                 className="text-[clamp(1.85rem,3.6vw,2.75rem)] font-semibold tracking-[-0.025em] leading-[1.12] text-[#252019] dark:text-white"
                 style={{ textWrap: 'balance' }}
               >
-                Welcome to FormaCAD
+                Welcome to Creaser
               </h1>
               <p className="text-sm sm:text-[15px] text-[#544c40] dark:text-[#f0ede6] leading-relaxed">
                 Describe your box below, resume a paused workspace, or open Discover Projects for templates and recents.

@@ -27,7 +27,7 @@ import {
   type LayerName,
 } from '../core';
 
-describe('FormaCAD pure core (zero DOM / React)', () => {
+describe('Creaser pure core (zero DOM / React)', () => {
   it('runs without browser globals', () => {
     expect(typeof window).toBe('undefined');
     expect(typeof document).toBe('undefined');

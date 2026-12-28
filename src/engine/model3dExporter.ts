@@ -2301,7 +2301,7 @@ export function exportToGlb(
   const gltfJsonObj: Record<string, unknown> = {
     asset: {
       version: '2.0',
-      generator: 'FormaCAD Rigid Box Engine (PBR + Wrap + Blender Animation)',
+      generator: 'Creaser Rigid Box Engine (PBR + Wrap + Blender Animation)',
     },
     scene: 0,
     scenes: [
@@ -2434,7 +2434,7 @@ export function exportToObj(
   }
 
   const lines: string[] = [
-    `# FormaCAD Rigid Box 3D Export (Wavefront OBJ with UVs)`,
+    `# Creaser Rigid Box 3D Export (Wavefront OBJ with UVs)`,
     `# Part: ${params.partName} (${params.partNumber})`,
     `# Style: ${params.style.toUpperCase()} | Fold State: ${Math.round(simProgress)}%`,
     `# Scale: ${scaleSummary.detailLabel}`,

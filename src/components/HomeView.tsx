@@ -11,11 +11,11 @@ import {
 import {
   formatRelativeTime,
   getBoxStyleDisplayLabel,
-  PROJECT_LOGO_URL,
   ProjectDocument,
 } from '../engine/projectFile';
 import { BUILTIN_PRESETS, formatDim } from '../engine/presets';
 import { BoxParams } from '../types/dieline';
+import { CreaserLogo } from './CreaserLogo';
 
 interface HomeViewProps {
   projects: ProjectDocument[];
@@ -52,11 +52,7 @@ export function HomeView({
         {/* Hero / Quick Actions Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#c4b8a1]/30 dark:border-[#2d3138]">
           <div className="flex items-center gap-3.5">
-            <img
-              src={PROJECT_LOGO_URL}
-              alt="FormaCAD"
-              className="w-12 h-12 rounded-[10px] object-cover border border-[#c4b8a1]/55 dark:border-[#3f4550] shadow-sm shrink-0"
-            />
+            <CreaserLogo className="w-12 h-12 p-1 text-[#252019] dark:text-[#f5f2eb] shrink-0" />
             <div>
               <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#252019] dark:text-white">
                 Projects
@@ -150,17 +146,15 @@ export function HomeView({
               Workspace Files ({sortedProjects.length})
             </h2>
             <span className="text-[11px] font-mono text-[#6b6152] dark:text-[#c8c4bc]">
-              FormaCAD .json configs
+              Creaser .json configs
             </span>
           </div>
 
           {sortedProjects.length === 0 ? (
             <div className="rounded-[10px] border border-dashed border-[#c4b8a1]/45 dark:border-[#3f4550] bg-[#ebf3e6]/60 dark:bg-[#1f2226] px-6 py-12 text-center space-y-3">
-              <img
-                src={PROJECT_LOGO_URL}
-                alt=""
-                aria-hidden="true"
-                className="w-10 h-10 rounded-lg mx-auto opacity-85 border border-[#c4b8a1]/40 dark:border-[#3f4550]"
+              <CreaserLogo
+                decorative
+                className="w-10 h-10 p-1 mx-auto opacity-85 text-[#252019] dark:text-[#f5f2eb]"
               />
               <p className="text-sm font-medium text-[#4d453a] dark:text-white">No projects in workspace yet.</p>
               <div className="flex items-center justify-center gap-2">
@@ -207,10 +201,9 @@ export function HomeView({
                     >
                       <div className="flex items-start justify-between gap-2.5">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <img
-                            src={PROJECT_LOGO_URL}
-                            alt="FormaCAD .json file"
-                            className="w-9 h-9 rounded-[7px] object-cover border border-[#c4b8a1]/55 dark:border-[#3f4550] shrink-0"
+                          <CreaserLogo
+                            label="Creaser .json file"
+                            className="w-9 h-9 p-1 text-[#252019] dark:text-[#f5f2eb] shrink-0"
                           />
                           <div className="min-w-0">
                             <h3 className="text-sm font-bold text-[#252019] dark:text-white truncate leading-tight">

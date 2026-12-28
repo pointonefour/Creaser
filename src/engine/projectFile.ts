@@ -22,7 +22,7 @@ export type ProjectWorkspaceView =
   | 'spec'
   | 'presets';
 
-export const PROJECT_LOGO_URL = '/assets/aistudio/Mask_group_8892eef3.png';
+export const PROJECT_LOGO_URL = '/assets/aistudio/creaser-favicon.svg';
 export const PROJECTS_STORAGE_KEY = 'formacad_projects_workspace_v1';
 
 export interface ProjectDocument {
@@ -45,7 +45,7 @@ export interface ProjectDocument {
 export interface FormaCadProjectJson {
   format: 'formacad-project';
   version: 1;
-  app: 'FormaCAD';
+  app: 'Creaser' | 'FormaCAD';
   fileName: string;
   savedAt: string;
   params: BoxParams;
@@ -220,7 +220,7 @@ export function serializeProjectJson(doc: ProjectDocument, fileNameOverride?: st
   const payload: FormaCadProjectJson = {
     format: 'formacad-project',
     version: 1,
-    app: 'FormaCAD',
+    app: 'Creaser',
     fileName,
     savedAt,
     params: doc.params,
@@ -323,7 +323,7 @@ export function parseProjectJson(
   }
 
   if (!parsed || typeof parsed !== 'object') {
-    return { ok: false, error: 'Invalid FormaCAD configuration file.' };
+    return { ok: false, error: 'Invalid Creaser configuration file.' };
   }
 
   const obj = parsed as Record<string, unknown>;
@@ -337,7 +337,7 @@ export function parseProjectJson(
   if (!rawParams) {
     return {
       ok: false,
-      error: 'Missing FormaCAD box parameters in this .json file.',
+      error: 'Missing Creaser box parameters in this .json file.',
     };
   }
 

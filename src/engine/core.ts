@@ -1,5 +1,5 @@
 /**
- * FormaCAD Pure TypeScript Geometry & CAD Core
+ * Creaser Pure TypeScript Geometry & CAD Core
  *
  * Strictly zero React, zero DOM (`window`/`document`), and zero Three.js imports.
  * Safe to execute directly in Node.js, Vitest, Vercel serverless functions,

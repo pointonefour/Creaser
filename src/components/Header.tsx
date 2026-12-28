@@ -5,7 +5,7 @@ import {
   Search,
   Settings,
 } from 'lucide-react';
-import { PROJECT_LOGO_URL } from '../engine/projectFile';
+import { CreaserLogo } from './CreaserLogo';
 
 export type WorkspaceView =
   | 'home'
@@ -53,19 +53,15 @@ export function Header({
         data-silhouette-region="nav"
         className="h-12 px-3 sm:px-5 bg-transparent flex items-center justify-between gap-2 sm:gap-4"
       >
-        {/* Zone 1: FormaCAD Logo + Inline Editable Project Name */}
+        {/* Zone 1: Creaser Logo + Inline Editable Project Name */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             type="button"
             onClick={onGoHome}
             className="inline-flex items-center gap-2 text-[15px] font-semibold tracking-[-0.02em] text-[#252019] dark:text-white whitespace-nowrap shrink-0 cursor-pointer hover:text-[#5d4d38] dark:hover:text-[#cfa268] transition-colors rounded-sm"
           >
-            <img
-              src={PROJECT_LOGO_URL}
-              alt="FormaCAD"
-              className="w-7 h-7 rounded-md object-cover border border-[#d6ccb8] dark:border-[#3c414b] shadow-2xs shrink-0"
-            />
-            <span className={showStageNav ? 'hidden sm:inline' : ''}>FormaCAD</span>
+            <CreaserLogo className="w-7 h-7 p-0.5 shrink-0" />
+            <span className={showStageNav ? 'hidden sm:inline' : ''}>Creaser</span>
           </button>
 
           {showStageNav && onRenameProject && (

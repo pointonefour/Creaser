@@ -826,7 +826,7 @@ export function WrapDesignView({
     const targetPanel = heroPanel;
     const payload =
       kind === 'qr'
-        ? 'https://formacad.app'
+        ? 'https://creaser.app'
         : (params.partNumber || 'FC-89012345').replace(/\s+/g, '-');
     const codeMeta: WrapCodeMeta = {
       kind,
