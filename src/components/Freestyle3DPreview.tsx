@@ -958,12 +958,12 @@ export function Freestyle3DPreview({
 
       {/* Slim floating bottom fold scrub bar cleared above bottom workbench navigation */}
       <div className="absolute bottom-[72px] left-1/2 -translate-x-1/2 z-10 w-[min(320px,calc(100%-24px))]">
-        <div className="bg-white/95 border border-[#d6ccb8] rounded-xl px-2 py-1.5 flex items-center gap-2 shadow-xs">
+        <div className="fc-fold-dock bg-white/95 dark:bg-[#181a1d]/95 border border-[#d6ccb8] dark:border-[#3c414b] rounded-xl px-2.5 py-2 flex items-center gap-2.5 shadow-xs">
           <button
             type="button"
             onClick={togglePlay}
             aria-label={isPlaying ? 'Pause fold animation' : 'Play fold animation'}
-            className="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-[#18181b] hover:bg-[#3f3f46] text-white transition-colors shrink-0 cursor-pointer"
+            className="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-[#18181b] dark:bg-[#cfa268] hover:bg-[#3f3f46] dark:hover:bg-[#dfb57e] text-white dark:text-[#17191c] transition-colors shrink-0 cursor-pointer"
           >
             {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
           </button>
@@ -978,9 +978,10 @@ export function Freestyle3DPreview({
               onChangeSimProgress(Number(e.target.value));
             }}
             aria-label="Folding simulation progress"
-            className="flex-1 min-w-0 accent-[#18181b] cursor-pointer"
+            style={{ '--fc-slider-pct': `${Math.max(0, Math.min(100, simProgress))}%` } as React.CSSProperties}
+            className="fc-fold-slider flex-1 min-w-0"
           />
-          <span className="font-mono text-[11px] font-medium text-[#18181b] tabular-nums w-9 text-right shrink-0">
+          <span className="font-mono text-xs font-semibold text-[#18181b] dark:text-white tabular-nums w-10 text-right shrink-0">
             {Math.round(simProgress)}%
           </span>
         </div>

@@ -1,4 +1,5 @@
-import { WrapImageAdjustments } from '../types/dieline';
+import { WrapFillSpec, WrapImageAdjustments } from '../types/dieline';
+import { buildSvgPaintDefXml } from './wrapFillEngine';
 
 export const DEFAULT_IMAGE_ADJUSTMENTS: WrapImageAdjustments = {
   brightness: 0,
@@ -222,6 +223,91 @@ export function recolorSvgDataUrl(
   const raw = decodeSvgDataUrl(originalSvgDataUrl);
   if (!raw) return null;
   return sanitizeAndNormalizeSvg(raw, tintColor);
+}
+
+/**
+ * Recolors an imported SVG data URL with a solid, linear/radial gradient, or progressive
+ * Bezier spline gradient using viewBox userSpaceOnUse `<defs>` so multi-path SVGs receive
+ * one continuous gradient across the entire mark.
+ */
+export function recolorSvgDataUrlWithFill(
+  originalSvgDataUrl: string,
+  fill: WrapFillSpec,
+  fallbackColor = '#0F172A'
+): { dataUrl: string; aspect: number } | null {
+  if (fill.mode === 'solid') {
+    return recolorSvgDataUrl(originalSvgDataUrl, fill.solidColor || fallbackColor);
+  }
+  const raw = decodeSvgDataUrl(originalSvgDataUrl);
+  if (!raw) return null;
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(raw, 'image/svg+xml');
+  const svg = doc.documentElement;
+  if (doc.querySelector('parsererror') || !svg || svg.tagName.toLowerCase() !== 'svg') {
+    return null;
+  }
+  stripUnsafeSvgNodes(svg);
+
+  let vbX = 0;
+  let vbY = 0;
+  let vbW = 256;
+  let vbH = 256;
+  const vbRaw = svg.getAttribute('viewBox');
+  if (vbRaw) {
+    const parts = vbRaw.trim().split(/[\s,]+/).map(Number);
+    if (parts.length === 4 && parts.every(Number.isFinite) && parts[2] > 0 && parts[3] > 0) {
+      [vbX, vbY, vbW, vbH] = parts;
+    }
+  } else {
+    const aw = parseLengthPx(svg.getAttribute('width'));
+    const ah = parseLengthPx(svg.getAttribute('height'));
+    if (aw && ah && aw > 0 && ah > 0) {
+      vbW = aw;
+      vbH = ah;
+      svg.setAttribute('viewBox', `0 0 ${vbW} ${vbH}`);
+    }
+  }
+
+  const aspect = Math.max(0.05, Math.min(20, vbW / vbH));
+  const maxRasterPx = 1024;
+  svg.setAttribute('width', String(aspect >= 1 ? maxRasterPx : Math.max(64, Math.round(maxRasterPx * aspect))));
+  svg.setAttribute('height', String(aspect >= 1 ? Math.max(64, Math.round(maxRasterPx / aspect)) : maxRasterPx));
+  if (!svg.getAttribute('xmlns')) svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+
+  const defId = 'fc-svg-tint';
+  const built = buildSvgPaintDefXml(defId, fill, fallbackColor, {
+    x: vbX,
+    y: vbY,
+    w: vbW,
+    h: vbH,
+  });
+
+  if (built.defXml) {
+    const existingOld = svg.querySelector('#fc-svg-tint');
+    if (existingOld) existingOld.remove();
+    const ns = 'http://www.w3.org/2000/svg';
+    let defsEl = svg.querySelector('defs');
+    if (!defsEl) {
+      defsEl = doc.createElementNS(ns, 'defs');
+      svg.insertBefore(defsEl, svg.firstChild);
+    }
+    const wrapperDoc = parser.parseFromString(
+      `<svg xmlns="${ns}">${built.defXml}</svg>`,
+      'image/svg+xml'
+    );
+    const node = wrapperDoc.documentElement.firstChild;
+    if (node) {
+      defsEl.appendChild(doc.importNode(node, true));
+    }
+  }
+
+  applySvgTint(svg, built.paintAttr);
+
+  const serialized = new XMLSerializer().serializeToString(svg);
+  return {
+    dataUrl: encodeSvgDataUrl(serialized),
+    aspect,
+  };
 }
 
 interface CacheEntry {

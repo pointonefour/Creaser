@@ -8,7 +8,12 @@ import {
 } from '../types/dieline';
 import { getAdjustedImageCanvas, hasActiveImageAdjustments } from './imageAdjustments';
 import { computeContentBlockGeometry } from './wrapBlockGeometry';
-import { fillCurrentPathWithSpec, resolveFillSpec } from './wrapFillEngine';
+import {
+  createCanvasPaintFromSpec,
+  fillCurrentPathWithSpec,
+  resolveFillSpec,
+  strokeCurrentPathWithSpec,
+} from './wrapFillEngine';
 import {
   computeBagMetrics,
   computeCrashLockMetrics,
@@ -2227,36 +2232,65 @@ export function renderWrapTextureToCanvas(
         );
         ctx.restore();
       }
-      if (el.strokeWidth && el.strokeWidth > 0 && el.strokeColor) {
+      if (
+        el.strokeWidth &&
+        el.strokeWidth > 0 &&
+        (el.strokeFill || el.strokeColor)
+      ) {
         ctx.save();
         ctx.globalAlpha = Math.max(0, Math.min(1, el.strokeOpacity ?? 1));
         traceRectPath();
-        ctx.strokeStyle = el.strokeColor;
         ctx.lineWidth = el.strokeWidth;
-        ctx.stroke();
+        const pad = el.strokeWidth * 0.5;
+        strokeCurrentPathWithSpec(
+          ctx,
+          el.strokeFill,
+          el.strokeColor || '#252019',
+          -hw - pad,
+          -hh - pad,
+          el.width + el.strokeWidth,
+          el.height + el.strokeWidth
+        );
         ctx.restore();
       }
       if (el.contentBlock) {
         const blockGeo = computeContentBlockGeometry(el);
         if (blockGeo) {
+          const textFill = el.contentBlock.textFill;
           ctx.save();
           ctx.globalAlpha = 1;
           for (const ln of blockGeo.lines) {
             ctx.save();
             ctx.globalAlpha = ln.opacity;
-            ctx.strokeStyle = blockGeo.textColor;
             ctx.lineWidth = ln.strokeWidth;
             ctx.beginPath();
             ctx.moveTo(ln.x1, ln.y1);
             ctx.lineTo(ln.x2, ln.y2);
-            ctx.stroke();
+            strokeCurrentPathWithSpec(
+              ctx,
+              textFill,
+              blockGeo.textColor,
+              -hw,
+              -hh,
+              el.width,
+              el.height
+            );
             ctx.restore();
           }
           ctx.scale(1 / pxPerMm, 1 / pxPerMm);
+          const blockPaint = createCanvasPaintFromSpec(
+            ctx,
+            textFill,
+            blockGeo.textColor,
+            -hw * pxPerMm,
+            -hh * pxPerMm,
+            el.width * pxPerMm,
+            el.height * pxPerMm
+          );
           for (const t of blockGeo.texts) {
             ctx.save();
             ctx.globalAlpha = t.opacity ?? 1;
-            ctx.fillStyle = blockGeo.textColor;
+            ctx.fillStyle = blockPaint ?? blockGeo.textColor;
             ctx.font = `${t.fontWeight} ${Math.max(3, t.fontSize * pxPerMm).toFixed(2)}px ${t.fontFamily}`;
             ctx.textAlign = t.align;
             ctx.textBaseline = 'middle';
@@ -2285,24 +2319,44 @@ export function renderWrapTextureToCanvas(
         );
         ctx.restore();
       }
-      if (el.strokeWidth && el.strokeWidth > 0 && el.strokeColor) {
+      if (
+        el.strokeWidth &&
+        el.strokeWidth > 0 &&
+        (el.strokeFill || el.strokeColor)
+      ) {
         ctx.save();
         ctx.globalAlpha = Math.max(0, Math.min(1, el.strokeOpacity ?? 1));
         ctx.beginPath();
         ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = el.strokeColor;
         ctx.lineWidth = el.strokeWidth;
-        ctx.stroke();
+        const pad = el.strokeWidth * 0.5;
+        strokeCurrentPathWithSpec(
+          ctx,
+          el.strokeFill,
+          el.strokeColor || '#252019',
+          -rx - pad,
+          -ry - pad,
+          rx * 2 + el.strokeWidth,
+          ry * 2 + el.strokeWidth
+        );
         ctx.restore();
       }
     } else if (el.kind === 'line') {
-      ctx.strokeStyle = el.color || '#0F172A';
-      ctx.lineWidth = Math.max(0.25, el.height || el.strokeWidth || 0.6);
+      const lw = Math.max(0.25, el.height || el.strokeWidth || 0.6);
+      ctx.lineWidth = lw;
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(-el.width / 2, 0);
       ctx.lineTo(el.width / 2, 0);
-      ctx.stroke();
+      strokeCurrentPathWithSpec(
+        ctx,
+        el.fill,
+        el.color || '#0F172A',
+        -el.width / 2,
+        -lw / 2,
+        el.width,
+        lw
+      );
     } else if (el.kind === 'image' && el.imageDataUrl) {
       const img = imageMap.get(el.imageDataUrl);
       if (img && img.complete && img.naturalWidth > 0) {
@@ -2324,13 +2378,24 @@ export function renderWrapTextureToCanvas(
       const transformed = applyTextTransform(el.text, el.textTransform);
       const lines = transformed.split('\n');
       const totalH = (lines.length - 1) * lh;
+      const boxH = Math.max(fontSizePx * 1.15, (lines.length - 1) * lh + fontSizePx);
+      const boxW = Math.max(fontSizePx, el.width * pxPerMm);
       const anchorX =
         align === 'left'
           ? -(el.width / 2) * pxPerMm
           : align === 'right'
             ? (el.width / 2) * pxPerMm
             : 0;
-      ctx.fillStyle = el.color;
+      const textPaint = createCanvasPaintFromSpec(
+        ctx,
+        el.fill,
+        el.color || '#0F172A',
+        -boxW / 2,
+        -boxH / 2,
+        boxW,
+        boxH
+      );
+      ctx.fillStyle = textPaint ?? (el.color || '#0F172A');
       ctx.font = `${weight} ${fontSizePx.toFixed(2)}px ${family}`;
       ctx.textAlign = align;
       ctx.textBaseline = 'middle';
@@ -2465,7 +2530,7 @@ export function renderWrapPrintMaskToCanvas(
       } else if (el.fill || (el.color && el.color !== 'transparent')) {
         ctx.fillRect(-el.width / 2, -el.height / 2, el.width, el.height);
       }
-      if (el.strokeWidth && el.strokeWidth > 0 && el.strokeColor) {
+      if (el.strokeWidth && el.strokeWidth > 0 && (el.strokeFill || el.strokeColor)) {
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = el.strokeWidth;
         ctx.strokeRect(-el.width / 2, -el.height / 2, el.width, el.height);
@@ -2477,7 +2542,7 @@ export function renderWrapPrintMaskToCanvas(
         ctx.fillStyle = '#ffffff';
         ctx.fill();
       }
-      if (el.strokeWidth && el.strokeWidth > 0 && el.strokeColor) {
+      if (el.strokeWidth && el.strokeWidth > 0 && (el.strokeFill || el.strokeColor)) {
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = el.strokeWidth;
         ctx.stroke();

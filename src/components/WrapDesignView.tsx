@@ -72,6 +72,7 @@ import {
   hasActiveImageAdjustments,
   normalizeImageAdjustments,
   recolorSvgDataUrl,
+  recolorSvgDataUrlWithFill,
   sanitizeAndNormalizeSvg,
 } from '../engine/imageAdjustments';
 import { computeBagMetrics, computeCrashLockMetrics, computeGableMetrics, formatDim } from '../engine/presets';
@@ -83,7 +84,12 @@ import {
 } from '../engine/wrapDesignLibrary';
 import { generateWrapCodeSvg } from '../engine/wrapCodeGenerator';
 import { computeContentBlockGeometry } from '../engine/wrapBlockGeometry';
-import { getProgressiveFillDataUrl, resolveFillSpec, rgbToHex } from '../engine/wrapFillEngine';
+import {
+  getFillPrimaryColor,
+  getProgressiveFillDataUrl,
+  resolveFillSpec,
+  rgbToHex,
+} from '../engine/wrapFillEngine';
 import { WrapColorPicker, WrapSampleColorContext } from './WrapColorPicker';
 import { CollapsiblePanel } from './ui/CollapsiblePanel';
 import {
@@ -1338,7 +1344,7 @@ export function WrapDesignView({
 
   return (
     <WrapSampleColorContext.Provider value={sampleContextValue}>
-    <div className="flex-1 flex flex-col lg:flex-row gap-2 lg:gap-3 min-w-0 min-h-0 h-full overflow-hidden relative">
+    <div className="flex-1 flex flex-col lg:flex-row gap-2 lg:gap-0 min-w-0 min-h-0 h-full overflow-hidden relative">
       {/* Mobile Bottom Sheet Backdrop */}
       {mobileSheetOpen && (
         <div
@@ -1350,7 +1356,8 @@ export function WrapDesignView({
 
       {/* Design Bench Inspector — Left sidebar on lg+, focused slide-up bottom sheet on phones */}
       <aside
-        className={`order-2 lg:order-1 fixed inset-x-0 bottom-0 z-50 w-full max-h-[68dvh] rounded-t-2xl border-t border-x border-[#c4b8a1] dark:border-[#3d4450] shadow-[0_-12px_36px_rgba(37,32,25,0.22)] pb-[env(safe-area-inset-bottom)] flex flex-col pdf-panel transition-transform duration-200 ease-out lg:static lg:inset-auto lg:z-auto lg:w-[344px] lg:max-h-none lg:shrink-0 lg:rounded-[6px] lg:border lg:shadow-none lg:pb-0 lg:translate-y-0 lg:pointer-events-auto lg:visible ${
+        data-silhouette-region="wrap-sidebar"
+        className={`order-2 lg:order-1 fixed inset-x-0 bottom-0 z-50 w-full max-h-[68dvh] rounded-t-2xl border-t border-x border-[#c4b8a1] dark:border-[#3d4450] shadow-[0_-12px_36px_rgba(37,32,25,0.22)] pb-[env(safe-area-inset-bottom)] flex flex-col pdf-panel transition-transform duration-200 ease-out lg:static lg:inset-auto lg:z-auto lg:w-[344px] lg:max-h-none lg:shrink-0 lg:rounded-none lg:border-0 lg:border-r lg:border-[#d6ccb8]/70 lg:dark:border-[#2d3138] lg:shadow-none lg:bg-transparent lg:pb-0 lg:translate-y-0 lg:pointer-events-auto lg:visible ${
           mobileSheetOpen
             ? 'translate-y-0 pointer-events-auto visible'
             : 'translate-y-full pointer-events-none invisible lg:pointer-events-auto lg:visible'
@@ -2055,8 +2062,23 @@ export function WrapDesignView({
                       label="Stroke Color"
                       compact
                       color={selectedEl.strokeColor ?? '#252019'}
+                      fill={selectedEl.strokeFill}
+                      allowGradients={true}
                       quickSwatches={INK_SWATCHES}
-                      onChangeColor={(hex) => updateElement(selectedEl.id, { strokeColor: hex })}
+                      onChangeColor={(hex) =>
+                        updateElement(selectedEl.id, {
+                          strokeColor: hex,
+                          strokeFill: selectedEl.strokeFill
+                            ? { ...selectedEl.strokeFill, solidColor: hex }
+                            : undefined,
+                        })
+                      }
+                      onChangeFill={(nextFill) =>
+                        updateElement(selectedEl.id, {
+                          strokeColor: getFillPrimaryColor(nextFill, selectedEl.strokeColor ?? '#252019'),
+                          strokeFill: nextFill,
+                        })
+                      }
                     />
                     <label className="block pt-0.5">
                       <div className="flex items-center justify-between text-[11px] text-[#574e41] dark:text-[#ece8e0] mb-1">
@@ -2192,7 +2214,7 @@ export function WrapDesignView({
                 label={selectedEl.kind === 'rect' || selectedEl.kind === 'ellipse' ? 'Fill' : 'Color'}
                 color={selectedEl.color}
                 fill={selectedEl.fill}
-                allowGradients={selectedEl.kind === 'rect' || selectedEl.kind === 'ellipse'}
+                allowGradients={true}
                 quickSwatches={INK_SWATCHES}
                 onChangeColor={(nextHex) =>
                   updateDesign((prev) => ({
@@ -2215,7 +2237,7 @@ export function WrapDesignView({
                       el.id === selectedEl.id
                         ? {
                             ...el,
-                            color: nextFill.solidColor || el.color,
+                            color: getFillPrimaryColor(nextFill, el.color),
                             fill: nextFill,
                           }
                         : el
@@ -2276,8 +2298,21 @@ export function WrapDesignView({
                     label="Copy Color"
                     compact
                     color={cb.textColor}
+                    fill={cb.textFill}
+                    allowGradients={true}
                     quickSwatches={INK_SWATCHES}
-                    onChangeColor={(hex) => updateBlock({ textColor: hex })}
+                    onChangeColor={(hex) =>
+                      updateBlock({
+                        textColor: hex,
+                        textFill: cb.textFill ? { ...cb.textFill, solidColor: hex } : undefined,
+                      })
+                    }
+                    onChangeFill={(nextFill) =>
+                      updateBlock({
+                        textColor: getFillPrimaryColor(nextFill, cb.textColor),
+                        textFill: nextFill,
+                      })
+                    }
                   />
 
                   {cb.kind === 'ingredients' ? (
@@ -2441,8 +2476,21 @@ export function WrapDesignView({
                       label="Code Ink Color"
                       compact
                       color={meta.fgColor}
+                      fill={meta.fgFill}
+                      allowGradients={true}
                       quickSwatches={['#0F172A', '#252019', '#1E293B', '#14532D', '#7F1D1D', '#F8FAFC']}
-                      onChangeColor={(fg) => regenerateCode({ fgColor: fg })}
+                      onChangeColor={(fg) =>
+                        regenerateCode({
+                          fgColor: fg,
+                          fgFill: meta.fgFill ? { ...meta.fgFill, solidColor: fg } : undefined,
+                        })
+                      }
+                      onChangeFill={(nextFill) =>
+                        regenerateCode({
+                          fgColor: getFillPrimaryColor(nextFill, meta.fgColor),
+                          fgFill: nextFill,
+                        })
+                      }
                     />
                     <div className="space-y-1">
                       <div className="flex items-center justify-between">
@@ -2452,6 +2500,7 @@ export function WrapDesignView({
                           onClick={() =>
                             regenerateCode({
                               bgColor: meta.bgColor === 'transparent' ? '#FFFFFF' : 'transparent',
+                              bgFill: meta.bgColor === 'transparent' ? meta.bgFill : undefined,
                             })
                           }
                           className="text-[10px] font-medium text-[#5d4d38] dark:text-[#f0c78c] hover:underline cursor-pointer"
@@ -2463,8 +2512,21 @@ export function WrapDesignView({
                         <WrapColorPicker
                           compact
                           color={meta.bgColor}
+                          fill={meta.bgFill}
+                          allowGradients={true}
                           quickSwatches={['#FFFFFF', '#F8FAFC', '#F3EFE6', '#0F172A']}
-                          onChangeColor={(bg) => regenerateCode({ bgColor: bg })}
+                          onChangeColor={(bg) =>
+                            regenerateCode({
+                              bgColor: bg,
+                              bgFill: meta.bgFill ? { ...meta.bgFill, solidColor: bg } : undefined,
+                            })
+                          }
+                          onChangeFill={(nextFill) =>
+                            regenerateCode({
+                              bgColor: getFillPrimaryColor(nextFill, meta.bgColor),
+                              bgFill: nextFill,
+                            })
+                          }
                         />
                       )}
                     </div>
@@ -2546,21 +2608,39 @@ export function WrapDesignView({
                   imageAdjustments: { ...adj, [key]: val },
                 });
               };
-              const applySvgInk = (tintHex?: string) => {
+              const applySvgInk = (tintHex?: string, tintFill?: WrapFillSpec) => {
                 const orig = selectedEl.svgOriginalUrl ?? selectedEl.imageDataUrl;
                 if (!orig) return;
-                if (!tintHex) {
+                if (!tintHex && !tintFill) {
                   updateElement(selectedEl.id, {
                     imageDataUrl: orig,
                     svgTint: undefined,
+                    svgTintFill: undefined,
                   });
                   return;
                 }
-                const recolored = recolorSvgDataUrl(orig, tintHex);
+                if (tintFill && tintFill.mode !== 'solid') {
+                  const recolored = recolorSvgDataUrlWithFill(
+                    orig,
+                    tintFill,
+                    tintHex ?? selectedEl.svgTint ?? '#0F172A'
+                  );
+                  if (recolored) {
+                    updateElement(selectedEl.id, {
+                      imageDataUrl: recolored.dataUrl,
+                      svgTint: getFillPrimaryColor(tintFill, selectedEl.svgTint ?? '#0F172A'),
+                      svgTintFill: tintFill,
+                    });
+                  }
+                  return;
+                }
+                const hex = tintFill?.solidColor ?? tintHex;
+                const recolored = recolorSvgDataUrl(orig, hex);
                 if (recolored) {
                   updateElement(selectedEl.id, {
                     imageDataUrl: recolored.dataUrl,
-                    svgTint: tintHex,
+                    svgTint: hex,
+                    svgTintFill: tintFill,
                   });
                 }
               };
@@ -2587,10 +2667,10 @@ export function WrapDesignView({
                         <span className="text-[11px] font-semibold text-[#4d453a] dark:text-[#f2f0ec]">
                           SVG Ink Color
                         </span>
-                        {selectedEl.svgTint && (
+                        {(selectedEl.svgTint || selectedEl.svgTintFill) && (
                           <button
                             type="button"
-                            onClick={() => applySvgInk(undefined)}
+                            onClick={() => applySvgInk(undefined, undefined)}
                             className="text-[10px] text-[#4e402e] dark:text-[#f5f2ec] hover:underline cursor-pointer"
                           >
                             Original
@@ -2600,8 +2680,11 @@ export function WrapDesignView({
                       <WrapColorPicker
                         compact
                         color={selectedEl.svgTint ?? '#0F172A'}
+                        fill={selectedEl.svgTintFill}
+                        allowGradients={true}
                         quickSwatches={INK_SWATCHES}
-                        onChangeColor={(hex) => applySvgInk(hex)}
+                        onChangeColor={(hex) => applySvgInk(hex, undefined)}
+                        onChangeFill={(nextFill) => applySvgInk(undefined, nextFill)}
                       />
                     </div>
                   )}
@@ -2751,22 +2834,25 @@ export function WrapDesignView({
       </aside>
 
       {/* Main UV Map Artboard Viewport — Hero first on phones! */}
-      <div className="order-1 lg:order-2 flex-1 flex flex-col gap-1.5 lg:gap-2.5 min-w-0 min-h-0">
+      <div
+        data-silhouette-region="wrap-canvas"
+        className="order-1 lg:order-2 flex-1 flex flex-col gap-1.5 lg:gap-0 min-w-0 min-h-0"
+      >
         {/* Toolbar */}
-        <div className="pdf-mint-pill rounded-[14px] px-2 sm:px-3.5 py-1 sm:py-1.5 flex items-center justify-between gap-1.5 sm:gap-3 shrink-0 overflow-x-auto no-scrollbar mx-auto max-w-full w-full lg:w-auto">
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <span className="hidden sm:inline text-xs font-semibold text-[#252019] dark:text-white">
+        <div className="pdf-mint-pill rounded-[14px] lg:rounded-none lg:border-0 lg:border-b lg:border-[#d6ccb8]/70 lg:dark:border-[#2d3138] lg:shadow-none px-2.5 sm:px-3.5 py-1.5 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5 shrink-0 w-full max-w-full min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0">
+            <span className="hidden sm:inline text-xs font-semibold text-[#252019] dark:text-white truncate max-w-[160px] 2xl:max-w-none">
               {layout.title}
             </span>
             <span className="hidden sm:inline text-[#c4b8a1]/60 dark:text-[#8c929e]/75">·</span>
-            <span className="text-[11px] sm:text-xs font-mono font-semibold sm:font-normal text-[#252019] dark:text-white sm:text-[#6b6152] tabular-nums">
+            <span className="text-[11px] sm:text-xs font-mono font-semibold sm:font-normal text-[#252019] dark:text-white sm:text-[#6b6152] sm:dark:text-[#d8d4cc] tabular-nums whitespace-nowrap">
               <span className="sm:hidden">{layout.partCode}</span>
-              <span className="hidden sm:inline">UV Map ({layout.partCode})</span>
+              <span className="hidden sm:inline">UV ({layout.partCode})</span>
             </span>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="inline-flex items-center border border-[#c4b8a1]/42 dark:border-[#383e48] rounded-lg bg-[#f4efe4]/90 dark:bg-[#1f2329]/92">
+          <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 min-w-0">
+            <div className="inline-flex items-center border border-[#c4b8a1]/42 dark:border-[#383e48] rounded-lg bg-[#f4efe4]/90 dark:bg-[#1f2329]/92 shrink-0">
               <button
                 type="button"
                 onClick={handleUndo}
@@ -2792,33 +2878,34 @@ export function WrapDesignView({
             <button
               type="button"
               onClick={() => setShowGuides((v) => !v)}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border cursor-pointer whitespace-nowrap ${
+              title="Toggle UV fold guides"
+              className={`inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-lg border cursor-pointer whitespace-nowrap shrink-0 ${
                 showGuides
                   ? 'bg-[#efe9dc] dark:bg-[#23272e] border-[#4d453a]/45 dark:border-[#c99a5b]/60 text-[#252019] dark:text-white'
                   : 'bg-[#f4efe4]/88 dark:bg-[#1f2329]/90 border-[#c4b8a1]/38 dark:border-[#343a44] text-[#4d453a] dark:text-[#f2f0ec] hover:bg-[#dcd2be] dark:hover:bg-[#343a44]'
               }`}
             >
               {showGuides ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-              <span className="hidden sm:inline">UV Fold Guides</span>
-              <span className="sm:hidden">Guides</span>
+              <span className="hidden 2xl:inline">UV Fold Guides</span>
+              <span className="2xl:hidden">Guides</span>
             </button>
 
             <button
               type="button"
               onClick={() => setShowShadowZones((v) => !v)}
               title="Highlight areas hidden after box assembly (turn-in flaps, dust flaps, glue tabs)"
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border cursor-pointer whitespace-nowrap ${
+              className={`inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-lg border cursor-pointer whitespace-nowrap shrink-0 ${
                 showShadowZones
                   ? 'bg-[#fef3c7]/90 dark:bg-[#422a0a]/92 border-[#b45309]/45 dark:border-[#d97706]/60 text-[#78350f] dark:text-[#fde68a]'
                   : 'bg-[#f4efe4]/88 dark:bg-[#1f2329]/90 border-[#c4b8a1]/38 dark:border-[#343a44] text-[#4d453a] dark:text-[#f2f0ec] hover:bg-[#dcd2be] dark:hover:bg-[#343a44]'
               }`}
             >
               <ShieldAlert className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Shadow Zones</span>
-              <span className="sm:hidden">Shadow</span>
+              <span className="hidden 2xl:inline">Shadow Zones</span>
+              <span className="2xl:hidden">Shadow</span>
             </button>
 
-            <div className="inline-flex items-center border border-[#c4b8a1]/42 dark:border-[#383e48] rounded-lg bg-[#f4efe4]/90 dark:bg-[#1f2329]/92">
+            <div className="inline-flex items-center border border-[#c4b8a1]/42 dark:border-[#383e48] rounded-lg bg-[#f4efe4]/90 dark:bg-[#1f2329]/92 shrink-0">
               <button
                 type="button"
                 onClick={() =>
@@ -2834,7 +2921,7 @@ export function WrapDesignView({
               >
                 <Minus className="w-3.5 h-3.5" />
               </button>
-              <span className="px-2 text-xs font-mono tabular-nums text-[#383127] dark:text-white border-x border-[#c4b8a1]/30 dark:border-[#323842]">
+              <span className="px-1.5 text-xs font-mono tabular-nums text-[#383127] dark:text-white border-x border-[#c4b8a1]/30 dark:border-[#323842]">
                 {zoomPercent}%
               </span>
               <button
@@ -2865,10 +2952,12 @@ export function WrapDesignView({
             <button
               type="button"
               onClick={handleExportUvPng}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#383127] dark:text-white bg-[#f4efe4]/90 dark:bg-[#1f2329]/92 hover:bg-[#dcd2be] dark:hover:bg-[#343a44] border border-[#c4b8a1]/42 dark:border-[#383e48] rounded-lg cursor-pointer whitespace-nowrap"
+              title="Export UV PNG"
+              className="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium text-[#383127] dark:text-white bg-[#f4efe4]/90 dark:bg-[#1f2329]/92 hover:bg-[#dcd2be] dark:hover:bg-[#343a44] border border-[#c4b8a1]/42 dark:border-[#383e48] rounded-lg cursor-pointer whitespace-nowrap shrink-0"
             >
               <Download className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">Export UV PNG</span>
+              <span className="hidden 2xl:inline">Export UV PNG</span>
+              <span className="hidden md:inline 2xl:hidden">UV PNG</span>
               <span className="md:hidden">PNG</span>
             </button>
 
@@ -2876,10 +2965,12 @@ export function WrapDesignView({
               <button
                 type="button"
                 onClick={onExportWrapPdf}
-                className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-xs font-medium text-[#332d24] dark:text-white bg-[#f4efe4]/90 dark:bg-[#1f2329]/92 hover:bg-[#dcd2be] dark:hover:bg-[#343a44] border border-[#c4b8a1]/42 dark:border-[#383e48] rounded-lg cursor-pointer whitespace-nowrap"
+                title="Export Print PDF"
+                className="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium text-[#332d24] dark:text-white bg-[#f4efe4]/90 dark:bg-[#1f2329]/92 hover:bg-[#dcd2be] dark:hover:bg-[#343a44] border border-[#c4b8a1]/42 dark:border-[#383e48] rounded-lg cursor-pointer whitespace-nowrap shrink-0"
               >
                 <FileDown className="w-3.5 h-3.5 text-[#4e402e] dark:text-[#f5f2ec]" />
-                <span className="hidden md:inline">Export Print PDF</span>
+                <span className="hidden 2xl:inline">Export Print PDF</span>
+                <span className="hidden md:inline 2xl:hidden">Print PDF</span>
                 <span className="md:hidden">PDF</span>
               </button>
             )}
@@ -2887,10 +2978,12 @@ export function WrapDesignView({
             <button
               type="button"
               onClick={onOpen3DPreview}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 text-xs font-semibold text-white bg-[#5d4d38] dark:bg-[#8a6534] hover:bg-[#493c2b] dark:hover:bg-[#9f753e] rounded-lg cursor-pointer whitespace-nowrap shadow-xs transition-colors"
+              title="Preview on 3D Box"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-white bg-[#5d4d38] dark:bg-[#8a6534] hover:bg-[#493c2b] dark:hover:bg-[#9f753e] rounded-lg cursor-pointer whitespace-nowrap shrink-0 shadow-xs transition-colors"
             >
               <Box className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Preview on 3D Box</span>
+              <span className="hidden 2xl:inline">Preview on 3D Box</span>
+              <span className="hidden sm:inline 2xl:hidden">3D Preview</span>
               <span className="sm:hidden">3D</span>
             </button>
           </div>
@@ -2974,7 +3067,8 @@ export function WrapDesignView({
               const renderSvgFillDef = (
                 defId: string,
                 fillSpec: WrapFillSpec | undefined,
-                fallbackColor: string
+                fallbackColor: string,
+                userSpaceBounds?: { x: number; y: number; w: number; h: number }
               ): { defNode: React.ReactNode; fillAttr: string } => {
                 if (!fillSpec && fallbackColor === 'transparent') {
                   return { defNode: null, fillAttr: 'none' };
@@ -2988,6 +3082,32 @@ export function WrapDesignView({
                     (a, b) => a.offset - b.offset
                   );
                   if (resolved.gradientKind === 'radial') {
+                    if (userSpaceBounds) {
+                      const cx = userSpaceBounds.x + userSpaceBounds.w * 0.5;
+                      const cy = userSpaceBounds.y + userSpaceBounds.h * 0.5;
+                      const r = Math.max(0.5, Math.hypot(userSpaceBounds.w, userSpaceBounds.h) * 0.5);
+                      return {
+                        fillAttr: `url(#${defId})`,
+                        defNode: (
+                          <radialGradient
+                            key={defId}
+                            id={defId}
+                            gradientUnits="userSpaceOnUse"
+                            cx={cx}
+                            cy={cy}
+                            r={r}
+                          >
+                            {sortedStops.map((s) => (
+                              <stop
+                                key={s.id}
+                                offset={`${Math.round(s.offset * 100)}%`}
+                                stopColor={s.color}
+                              />
+                            ))}
+                          </radialGradient>
+                        ),
+                      };
+                    }
                     return {
                       fillAttr: `url(#${defId})`,
                       defNode: (
@@ -3011,6 +3131,40 @@ export function WrapDesignView({
                     };
                   }
                   const rad = (((resolved.gradientAngle ?? 135) - 90) * Math.PI) / 180;
+                  if (userSpaceBounds) {
+                    const cx = userSpaceBounds.x + userSpaceBounds.w * 0.5;
+                    const cy = userSpaceBounds.y + userSpaceBounds.h * 0.5;
+                    const halfSpan = Math.max(
+                      0.5,
+                      (Math.abs(userSpaceBounds.w * Math.cos(rad)) +
+                        Math.abs(userSpaceBounds.h * Math.sin(rad))) *
+                        0.5
+                    );
+                    const dx = Math.cos(rad) * halfSpan;
+                    const dy = Math.sin(rad) * halfSpan;
+                    return {
+                      fillAttr: `url(#${defId})`,
+                      defNode: (
+                        <linearGradient
+                          key={defId}
+                          id={defId}
+                          gradientUnits="userSpaceOnUse"
+                          x1={cx - dx}
+                          y1={cy - dy}
+                          x2={cx + dx}
+                          y2={cy + dy}
+                        >
+                          {sortedStops.map((s) => (
+                            <stop
+                              key={s.id}
+                              offset={`${Math.round(s.offset * 100)}%`}
+                              stopColor={s.color}
+                            />
+                          ))}
+                        </linearGradient>
+                      ),
+                    };
+                  }
                   const x1 = 50 - Math.cos(rad) * 50;
                   const y1 = 50 - Math.sin(rad) * 50;
                   const x2 = 50 + Math.cos(rad) * 50;
@@ -3040,6 +3194,31 @@ export function WrapDesignView({
                 }
                 const progUrl = getProgressiveFillDataUrl(resolved, 160, 120);
                 if (progUrl) {
+                  if (userSpaceBounds) {
+                    const bw = Math.max(0.5, userSpaceBounds.w);
+                    const bh = Math.max(0.5, userSpaceBounds.h);
+                    return {
+                      fillAttr: `url(#${defId})`,
+                      defNode: (
+                        <pattern
+                          key={defId}
+                          id={defId}
+                          patternUnits="userSpaceOnUse"
+                          x={userSpaceBounds.x}
+                          y={userSpaceBounds.y}
+                          width={bw}
+                          height={bh}
+                        >
+                          <image
+                            href={progUrl}
+                            width={bw}
+                            height={bh}
+                            preserveAspectRatio="none"
+                          />
+                        </pattern>
+                      ),
+                    };
+                  }
                   return {
                     fillAttr: `url(#${defId})`,
                     defNode: (
@@ -3065,11 +3244,83 @@ export function WrapDesignView({
                 design.paperColor || '#F8FAFC'
               );
               const elSvgFills = new Map<string, { defNode: React.ReactNode; fillAttr: string }>();
+              const elSvgStrokes = new Map<string, { defNode: React.ReactNode; fillAttr: string }>();
+              const elBlockFills = new Map<string, { defNode: React.ReactNode; fillAttr: string }>();
               for (const el of design.elements) {
                 if (el.kind === 'rect' || el.kind === 'ellipse') {
                   elSvgFills.set(
                     el.id,
                     renderSvgFillDef(`${clipId}-el-${el.id}`, el.fill, el.color)
+                  );
+                  if (el.strokeWidth && el.strokeWidth > 0 && (el.strokeFill || el.strokeColor)) {
+                    const pad = el.strokeWidth * 0.5;
+                    elSvgStrokes.set(
+                      el.id,
+                      renderSvgFillDef(
+                        `${clipId}-el-st-${el.id}`,
+                        el.strokeFill,
+                        el.strokeColor || '#252019',
+                        {
+                          x: -el.width / 2 - pad,
+                          y: -el.height / 2 - pad,
+                          w: el.width + el.strokeWidth,
+                          h: el.height + el.strokeWidth,
+                        }
+                      )
+                    );
+                  }
+                  if (el.contentBlock) {
+                    elBlockFills.set(
+                      el.id,
+                      renderSvgFillDef(
+                        `${clipId}-el-blk-${el.id}`,
+                        el.contentBlock.textFill,
+                        el.contentBlock.textColor,
+                        {
+                          x: -el.width / 2,
+                          y: -el.height / 2,
+                          w: el.width,
+                          h: el.height,
+                        }
+                      )
+                    );
+                  }
+                } else if (el.kind === 'line') {
+                  const lw = Math.max(0.25, el.height || el.strokeWidth || 0.6);
+                  elSvgFills.set(
+                    el.id,
+                    renderSvgFillDef(
+                      `${clipId}-el-${el.id}`,
+                      el.fill,
+                      el.color || '#0F172A',
+                      {
+                        x: -el.width / 2,
+                        y: -lw / 2,
+                        w: el.width,
+                        h: lw,
+                      }
+                    )
+                  );
+                } else if (el.kind === 'text') {
+                  const rawTxt = el.text ?? '';
+                  const lineCount = Math.max(1, rawTxt.split('\n').length);
+                  const fs = el.fontSize ?? 10;
+                  const lh = fs * (el.lineHeight ?? 1.2);
+                  const boxH = Math.max(fs * 1.15, (lineCount - 1) * lh + fs);
+                  const boxW = Math.max(fs, el.width);
+                  elSvgFills.set(
+                    el.id,
+                    renderSvgFillDef(
+                      `${clipId}-el-${el.id}`,
+                      el.fill,
+                      el.color || '#0F172A',
+                      {
+                        x: -boxW / 2,
+                        y: -boxH / 2,
+                        w: boxW,
+                        h: boxH,
+                      }
+                    )
                   );
                 }
               }
@@ -3131,6 +3382,8 @@ export function WrapDesignView({
                     </pattern>
                     {stockSvgFill.defNode}
                     {Array.from(elSvgFills.values()).map((entry) => entry.defNode)}
+                    {Array.from(elSvgStrokes.values()).map((entry) => entry.defNode)}
+                    {Array.from(elBlockFills.values()).map((entry) => entry.defNode)}
                   </defs>
 
                   {/* Bleed sheet shadow backdrop */}
@@ -3209,7 +3462,14 @@ export function WrapDesignView({
 
                       if (el.kind === 'rect') {
                         const rectFillAttr = elSvgFills.get(el.id)?.fillAttr ?? (el.color === 'transparent' ? 'none' : el.color);
+                        const rectStrokeAttr =
+                          el.strokeWidth && el.strokeWidth > 0
+                            ? (elSvgStrokes.get(el.id)?.fillAttr ?? el.strokeColor)
+                            : undefined;
                         const blockGeo = el.contentBlock ? computeContentBlockGeometry(el) : null;
+                        const blockPaintAttr = blockGeo
+                          ? (elBlockFills.get(el.id)?.fillAttr ?? blockGeo.textColor)
+                          : undefined;
                         return (
                           <g
                             key={el.id}
@@ -3225,7 +3485,7 @@ export function WrapDesignView({
                               rx={el.borderRadius ?? 0}
                               fill={rectFillAttr}
                               fillOpacity={el.opacity ?? 1}
-                              stroke={el.strokeWidth && el.strokeWidth > 0 ? el.strokeColor : undefined}
+                              stroke={rectStrokeAttr}
                               strokeWidth={el.strokeWidth && el.strokeWidth > 0 ? el.strokeWidth : undefined}
                               strokeOpacity={el.strokeWidth && el.strokeWidth > 0 ? (el.strokeOpacity ?? 1) : undefined}
                             />
@@ -3238,7 +3498,7 @@ export function WrapDesignView({
                                     y1={ln.y1}
                                     x2={ln.x2}
                                     y2={ln.y2}
-                                    stroke={blockGeo.textColor}
+                                    stroke={blockPaintAttr}
                                     strokeOpacity={ln.opacity}
                                     strokeWidth={ln.strokeWidth}
                                   />
@@ -3248,7 +3508,7 @@ export function WrapDesignView({
                                     key={`blk-tx-${ti}`}
                                     x={t.x}
                                     y={t.y}
-                                    fill={blockGeo.textColor}
+                                    fill={blockPaintAttr}
                                     fillOpacity={t.opacity ?? 1}
                                     fontSize={t.fontSize}
                                     fontWeight={t.fontWeight}
@@ -3268,6 +3528,10 @@ export function WrapDesignView({
 
                       if (el.kind === 'ellipse') {
                         const ellFillAttr = elSvgFills.get(el.id)?.fillAttr ?? (el.color === 'transparent' ? 'none' : el.color);
+                        const ellStrokeAttr =
+                          el.strokeWidth && el.strokeWidth > 0
+                            ? (elSvgStrokes.get(el.id)?.fillAttr ?? el.strokeColor)
+                            : undefined;
                         return (
                           <g
                             key={el.id}
@@ -3282,7 +3546,7 @@ export function WrapDesignView({
                               ry={Math.max(0.5, el.height / 2)}
                               fill={ellFillAttr}
                               fillOpacity={el.opacity ?? 1}
-                              stroke={el.strokeWidth && el.strokeWidth > 0 ? el.strokeColor : undefined}
+                              stroke={ellStrokeAttr}
                               strokeWidth={el.strokeWidth && el.strokeWidth > 0 ? el.strokeWidth : undefined}
                               strokeOpacity={el.strokeWidth && el.strokeWidth > 0 ? (el.strokeOpacity ?? 1) : undefined}
                             />
@@ -3291,6 +3555,7 @@ export function WrapDesignView({
                       }
 
                 if (el.kind === 'line') {
+                  const lineStrokeAttr = elSvgFills.get(el.id)?.fillAttr ?? (el.color || '#0F172A');
                   return (
                     <g
                       key={el.id}
@@ -3312,7 +3577,7 @@ export function WrapDesignView({
                         y1={0}
                         x2={el.width / 2}
                         y2={0}
-                        stroke={el.color || '#0F172A'}
+                        stroke={lineStrokeAttr}
                         strokeWidth={Math.max(0.25, el.height || el.strokeWidth || 0.6)}
                         strokeLinecap="round"
                       />
@@ -3343,6 +3608,7 @@ export function WrapDesignView({
                 }
 
                 if (el.kind === 'text') {
+                  const textFillAttr = elSvgFills.get(el.id)?.fillAttr ?? el.color;
                   const raw =
                     el.textTransform === 'uppercase'
                       ? (el.text ?? '').toUpperCase()
@@ -3368,7 +3634,7 @@ export function WrapDesignView({
                       <text
                         x={ax}
                         y={-((lines.length - 1) * lh) / 2}
-                        fill={el.color}
+                        fill={textFillAttr}
                         fontSize={fs}
                         fontFamily={el.fontFamily ?? "'Plus Jakarta Sans', sans-serif"}
                         fontWeight={el.fontWeight ?? '700'}

@@ -1,22 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
 import {
-  ArrowLeftRight,
   ArrowRight,
   Download,
-  Moon,
-  RotateCcw,
   Save,
   Search,
   Settings,
-  Sun,
 } from 'lucide-react';
 import { PROJECT_LOGO_URL } from '../engine/projectFile';
-import { useAppSettings } from '../utils/appSettings';
-import {
-  applyWindowBandGradientToDom,
-  useWindowBandGradient,
-  WINDOW_BAND_PRESETS,
-} from '../utils/windowBandGradient';
 
 export type WorkspaceView =
   | 'home'
@@ -57,30 +46,13 @@ export function Header({
   onOpenSettings,
 }: HeaderProps) {
   const showStageNav = !isHome;
-  const { isDark, updateSettings } = useAppSettings();
-  const { gradient: bandGrad, setGradient: setBandGrad, resetGradient: resetBandGrad } =
-    useWindowBandGradient();
-  const [gradOpen, setGradOpen] = useState(false);
-  const gradRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    applyWindowBandGradientToDom(bandGrad, isDark);
-  }, [bandGrad, isDark]);
-
-  useEffect(() => {
-    if (!gradOpen) return;
-    const onDown = (e: MouseEvent) => {
-      if (gradRef.current && !gradRef.current.contains(e.target as Node)) {
-        setGradOpen(false);
-      }
-    };
-    window.addEventListener('mousedown', onDown);
-    return () => window.removeEventListener('mousedown', onDown);
-  }, [gradOpen]);
 
   return (
-    <div className="shrink-0 z-40">
-      <header className="h-12 px-3 sm:px-5 fc-window-band border-b border-[#d6ccb8] dark:border-[#2d3138] flex items-center justify-between gap-2 sm:gap-4">
+    <div className="shrink-0 z-40 px-2 pt-2 sm:px-2.5 sm:pt-2">
+      <header
+        data-silhouette-region="nav"
+        className="h-12 px-3 sm:px-5 bg-transparent flex items-center justify-between gap-2 sm:gap-4"
+      >
         {/* Zone 1: FormaCAD Logo + Inline Editable Project Name */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
@@ -132,127 +104,8 @@ export function Header({
           )}
         </nav>
 
-        {/* Zone 3: Quick Theme + Window Band Gradient + Settings Menu + Workspace Actions */}
+        {/* Zone 3: Settings Menu + Workspace Actions */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => updateSettings({ theme: isDark ? 'light' : 'dark' })}
-            title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-[#d6ccb8] dark:border-[#2d3138] bg-[#faf7f0]/80 dark:bg-[#1f2226]/85 hover:bg-[#f0eadc] dark:hover:bg-[#2a2e35] text-[#544c40] dark:text-[#cfa268] cursor-pointer transition-colors"
-          >
-            {isDark ? (
-              <Sun className="w-3.5 h-3.5" aria-hidden="true" />
-            ) : (
-              <Moon className="w-3.5 h-3.5" aria-hidden="true" />
-            )}
-          </button>
-
-          <div ref={gradRef} className="relative">
-            <button
-              type="button"
-              onClick={() => setGradOpen((v) => !v)}
-              title="Customize shifting window band gradient (Color 1 & Color 2)"
-              aria-label="Window band gradient colors"
-              aria-expanded={gradOpen}
-              className="h-8 px-1.5 inline-flex items-center gap-1.5 rounded-lg border border-[#d6ccb8] dark:border-[#2d3138] bg-[#faf7f0]/80 dark:bg-[#1f2226]/85 hover:bg-[#f0eadc] dark:hover:bg-[#2a2e35] cursor-pointer transition-colors"
-            >
-              <span
-                className="w-5 h-5 rounded-md border border-[#bdb097] dark:border-[#3c414b] shadow-2xs shrink-0"
-                style={{
-                  background: `linear-gradient(135deg, ${bandGrad.color1} 0%, ${bandGrad.color2} 100%)`,
-                }}
-              />
-            </button>
-
-            {gradOpen && (
-              <div className="absolute right-0 top-full mt-2 w-64 rounded-lg border border-[#c4b8a1] dark:border-[#2d3138] bg-[#faf7f0] dark:bg-[#181a1d] shadow-[0_14px_30px_-8px_rgba(37,32,25,0.28)] dark:shadow-[0_14px_30px_-8px_rgba(0,0,0,0.65)] z-50 p-3 space-y-2.5 text-[11px] text-[#252019] dark:text-white">
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold text-xs">Window Band Gradient</span>
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setBandGrad({ color1: bandGrad.color2, color2: bandGrad.color1 })
-                      }
-                      title="Swap Color 1 & Color 2"
-                      className="p-1 rounded border border-[#c4b8a1]/40 dark:border-[#2d3138] bg-[#f4efe4] dark:bg-[#1f2226] hover:bg-[#dcd2be] dark:hover:bg-[#2a2e35] text-[#4d453a] dark:text-[#ece9e2] cursor-pointer"
-                    >
-                      <ArrowLeftRight className="w-3 h-3" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={resetBandGrad}
-                      title="Reset to default gradient"
-                      className="p-1 rounded border border-[#c4b8a1]/40 dark:border-[#2d3138] bg-[#f4efe4] dark:bg-[#1f2226] hover:bg-[#dcd2be] dark:hover:bg-[#2a2e35] text-[#4d453a] dark:text-[#ece9e2] cursor-pointer"
-                    >
-                      <RotateCcw className="w-3 h-3" />
-                    </button>
-                  </div>
-                </div>
-
-                <div
-                  className="h-3 w-full rounded-md border border-[#c4b8a1]/45 dark:border-[#2d3138]"
-                  style={{
-                    background: `linear-gradient(90deg, ${bandGrad.color1} 0%, ${bandGrad.color2} 100%)`,
-                  }}
-                />
-
-                <div className="grid grid-cols-2 gap-2">
-                  <label className="flex items-center justify-between gap-1.5 p-1.5 rounded border border-[#c4b8a1]/35 dark:border-[#2d3138] bg-[#f4efe4]/80 dark:bg-[#1f2226] cursor-pointer">
-                    <div className="min-w-0">
-                      <span className="block text-[10px] text-[#6b6152] dark:text-[#d8d4cc]">Color 1</span>
-                      <span className="font-mono text-[10px] uppercase">{bandGrad.color1}</span>
-                    </div>
-                    <input
-                      type="color"
-                      aria-label="Window band gradient Color 1"
-                      value={bandGrad.color1}
-                      onChange={(e) => setBandGrad({ ...bandGrad, color1: e.target.value })}
-                      className="w-6 h-5 rounded border border-[#c4b8a1]/40 dark:border-[#3c414b] bg-transparent cursor-pointer p-0 shrink-0"
-                    />
-                  </label>
-                  <label className="flex items-center justify-between gap-1.5 p-1.5 rounded border border-[#c4b8a1]/35 dark:border-[#2d3138] bg-[#f4efe4]/80 dark:bg-[#1f2226] cursor-pointer">
-                    <div className="min-w-0">
-                      <span className="block text-[10px] text-[#6b6152] dark:text-[#d8d4cc]">Color 2</span>
-                      <span className="font-mono text-[10px] uppercase">{bandGrad.color2}</span>
-                    </div>
-                    <input
-                      type="color"
-                      aria-label="Window band gradient Color 2"
-                      value={bandGrad.color2}
-                      onChange={(e) => setBandGrad({ ...bandGrad, color2: e.target.value })}
-                      className="w-6 h-5 rounded border border-[#c4b8a1]/40 dark:border-[#3c414b] bg-transparent cursor-pointer p-0 shrink-0"
-                    />
-                  </label>
-                </div>
-
-                <div className="grid grid-cols-4 gap-1.5 pt-1 border-t border-[#c4b8a1]/25 dark:border-[#2d3138]">
-                  {WINDOW_BAND_PRESETS.map((p) => {
-                    const active =
-                      p.color1.toLowerCase() === bandGrad.color1.toLowerCase() &&
-                      p.color2.toLowerCase() === bandGrad.color2.toLowerCase();
-                    return (
-                      <button
-                        key={p.label}
-                        type="button"
-                        title={p.label}
-                        onClick={() => setBandGrad({ color1: p.color1, color2: p.color2 })}
-                        className={`h-5 rounded border cursor-pointer transition-transform ${
-                          active
-                            ? 'border-[#252019] dark:border-[#cfa268] ring-1 ring-[#5d4d38] dark:ring-[#cfa268] scale-105'
-                            : 'border-[#c4b8a1]/45 dark:border-[#2d3138] hover:scale-105'
-                        }`}
-                        style={{
-                          background: `linear-gradient(135deg, ${p.color1} 0%, ${p.color2} 100%)`,
-                        }}
-                      />
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
 
           <button
             type="button"

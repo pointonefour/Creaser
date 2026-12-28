@@ -15,8 +15,13 @@ import { SaveAsModal } from './components/SaveAsModal';
 import { SettingsModal } from './components/SettingsModal';
 import { SpecSheetView } from './components/SpecSheetView';
 import { StageDrawer, WorkStage } from './components/StageDrawer';
+import { UnifiedSurfaceSilhouette } from './components/UnifiedSurfaceSilhouette';
 import { WrapDesignView } from './components/WrapDesignView';
 import { useAppSettings } from './utils/appSettings';
+import {
+  applyWindowBandGradientToDom,
+  useWindowBandGradient,
+} from './utils/windowBandGradient';
 import {
   AgentClarification,
   AgentCommandAction,
@@ -156,6 +161,7 @@ function sanitizeRestoredSelection(
 }
 
 export default function App() {
+  const shellRef = useRef<HTMLDivElement>(null);
   // Swappable agent adapter (isolated behind DielineAgentAdapter interface)
   const agentRef = useRef<DielineAgentAdapter>(createDefaultDielineAgent());
 
@@ -190,7 +196,11 @@ export default function App() {
   const [activeView, setActiveView] = useState<WorkspaceView>('home');
 
   // Global application settings (theme, graphics, undo steps, cache, file location, standard web prefs)
-  const { settings } = useAppSettings();
+  const { settings, isDark } = useAppSettings();
+  const { gradient: bandGrad } = useWindowBandGradient();
+  useEffect(() => {
+    applyWindowBandGradientToDom(bandGrad, isDark);
+  }, [bandGrad, isDark]);
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -1642,7 +1652,17 @@ export default function App() {
   };
 
   return (
-    <div className="h-dvh overflow-hidden flex flex-col bg-[#f3eee3] dark:bg-[#111214] text-[#252019] dark:text-white">
+    <div
+      ref={shellRef}
+      className="relative h-dvh overflow-hidden flex flex-col bg-[#f3eee3] dark:bg-[#111214] text-[#252019] dark:text-white"
+    >
+      <UnifiedSurfaceSilhouette
+        containerRef={shellRef}
+        layoutKey={`${activeView}-${settings.navCapsulePosition}-${show3DPreview ? '3d' : 'no3d'}-${activeStage ?? 'none'}-${isPhone ? 'm' : 'd'}`}
+        filletRadius={3}
+        concaveRadius={3}
+        useMask={!isHomeActive && !(isPhone && activeView === 'compartment')}
+      />
       <input
         ref={fileInputRef}
         type="file"
@@ -1685,7 +1705,15 @@ export default function App() {
         onOpenSettings={() => setSettingsOpen(true)}
       />
 
-      <main className="relative flex-1 min-h-0 flex flex-col overflow-hidden">
+      <main
+        className={`relative flex-1 min-h-0 flex flex-col overflow-hidden transition-[padding] duration-200 ${
+          !isHomeActive && settings.navCapsulePosition === 'left-rail'
+            ? 'pl-[5.75rem]'
+            : !isHomeActive && settings.navCapsulePosition === 'right-rail'
+              ? 'pr-[5.75rem]'
+              : ''
+        }`}
+      >
         {isHomeActive && (
           <EmptyIntentView
             projects={projects}
@@ -1714,10 +1742,13 @@ export default function App() {
         {!isHomeActive && activeView === 'dieline' && (
           <div
             ref={splitContainerRef}
-            className="relative flex-1 min-h-0 flex flex-row overflow-hidden"
+            className="relative flex-1 min-h-0 flex flex-row overflow-hidden px-4 sm:px-6 pb-3"
           >
             {/* Left Pane: Interactive 2D Dieline — width stays intact when control panel opens */}
-            <div className="relative flex-1 min-w-0 min-h-0 flex">
+            <div
+              data-silhouette-region="dieline-canvas"
+              className="relative flex-1 min-w-0 min-h-0 flex"
+            >
               <DielineViewport
                 dieline={dieline}
                 params={displayParams}
@@ -1756,6 +1787,7 @@ export default function App() {
             {/* Control Panel: middle slide-in panel on desktop/tablet, bottom sheet on mobile */}
             {!isPhone ? (
               <div
+                data-silhouette-region={isStageDrawerOpen ? 'dieline-drawer' : undefined}
                 style={{ width: targetDrawerWidth }}
                 aria-hidden={!isStageDrawerOpen}
                 className={`relative shrink-0 h-full overflow-hidden flex justify-end ${
@@ -1855,6 +1887,7 @@ export default function App() {
             {/* Right Pane: Size-Adjustable Live 3D Space (optional in 2D bench) */}
             {!isPhone && show3DPreview && (
               <div
+                data-silhouette-region={effective3DWidth >= 40 ? 'dieline-preview3d' : undefined}
                 style={{ width: effective3DWidth }}
                 aria-hidden={effective3DWidth < 40}
                 className={`relative shrink-0 min-w-0 min-h-0 flex overflow-hidden ${
@@ -1903,7 +1936,7 @@ export default function App() {
         )}
 
         {!isHomeActive && activeView === 'wrap' && (
-          <div className="flex-1 min-h-0 p-1.5 sm:p-3 pb-20 sm:pb-20 flex flex-col overflow-hidden">
+          <div className="flex-1 min-h-0 px-4 sm:px-6 pb-3 flex flex-col overflow-hidden">
             <WrapDesignView
               params={params}
               wrapDesigns={wrapDesigns}
@@ -1920,7 +1953,7 @@ export default function App() {
         )}
 
         {!isHomeActive && activeView === 'compartment' && unfoldResult && (
-          <div className="flex-1 min-h-0 p-3 pb-24 md:pb-20 flex flex-col overflow-hidden">
+          <div className="flex-1 min-h-0 px-4 sm:px-6 pb-3 flex flex-col overflow-hidden">
             {/* Formal notice for phones & small viewports (< 768px) */}
             <div className="flex md:hidden flex-1 min-h-0 items-center justify-center px-3 py-4 overflow-y-auto">
               <div className="w-full max-w-md rounded-2xl border border-[#c4b8a1] dark:border-[#2d3138] bg-[#faf7f0] dark:bg-[#181a1d] p-6 shadow-[0_18px_42px_-16px_rgba(37,32,25,0.22)] dark:shadow-[0_18px_42px_-16px_rgba(0,0,0,0.65)] space-y-5">
@@ -2022,7 +2055,7 @@ export default function App() {
         )}
 
         {!isHomeActive && activeView === 'assembly3d' && (
-          <div className="flex-1 min-h-0 p-3 pb-20 flex flex-col overflow-hidden">
+          <div className="flex-1 min-h-0 px-4 sm:px-6 pb-3 flex flex-col overflow-hidden">
             <Assembly3DView
               params={params}
               simProgress={simProgress}
@@ -2060,7 +2093,7 @@ export default function App() {
         )}
 
         {!isHomeActive && activeView === 'spec' && (
-          <div className="flex-1 min-h-0 p-3 pb-24 flex flex-col overflow-y-auto">
+          <div className="flex-1 min-h-0 px-4 sm:px-6 pb-3 flex flex-col overflow-hidden">
             <SpecSheetView
               dieline={dieline}
               params={params}
@@ -2070,7 +2103,7 @@ export default function App() {
         )}
 
         {!isHomeActive && activeView === 'presets' && (
-          <div className="flex-1 min-h-0 p-3 pb-16 flex flex-col overflow-y-auto">
+          <div className="flex-1 min-h-0 px-4 sm:px-6 pb-3 flex flex-col overflow-hidden">
             <PresetsView
               currentParams={params}
               customPresets={customPresets}
@@ -2096,6 +2129,7 @@ export default function App() {
         {!isHomeActive && (
           <BottomWorkspaceMenu
             activeView={activeView}
+            position={settings.navCapsulePosition}
             onSelectView={(view) => {
               setActiveStage(null);
               setActiveView(view);
@@ -2217,7 +2251,21 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 inline-flex items-center gap-3 px-4 py-2 rounded-xl bg-[#252019] dark:bg-[#22262c] border border-transparent dark:border-[#3c414b] text-white text-xs shadow-xl animate-fade-up"
+          className={`fixed z-50 inline-flex items-center gap-3 px-4 py-2 rounded-xl bg-[#252019] dark:bg-[#22262c] border border-transparent dark:border-[#3c414b] text-white text-xs shadow-xl animate-fade-up ${
+            settings.navCapsulePosition === 'left-rail' || settings.navCapsulePosition === 'right-rail'
+              ? 'bottom-5'
+              : 'bottom-24'
+          } ${
+            settings.handedness === 'left' || settings.navCapsulePosition === 'bottom-right'
+              ? settings.navCapsulePosition === 'left-rail'
+                ? 'left-[6.25rem]'
+                : 'left-4'
+              : settings.handedness === 'right' || settings.navCapsulePosition === 'bottom-left'
+                ? settings.navCapsulePosition === 'right-rail'
+                  ? 'right-[6.25rem]'
+                  : 'right-4'
+                : 'left-1/2 -translate-x-1/2'
+          }`}
         >
           <span>{undoBanner}</span>
           <button
@@ -2235,7 +2283,19 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 right-4 z-50 inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#252019] dark:bg-[#22262c] border border-transparent dark:border-[#3c414b] text-white text-xs font-medium shadow-lg"
+          className={`fixed z-50 inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#252019] dark:bg-[#22262c] border border-transparent dark:border-[#3c414b] text-white text-xs font-medium shadow-lg ${
+            settings.navCapsulePosition === 'left-rail' || settings.navCapsulePosition === 'right-rail'
+              ? 'bottom-5'
+              : 'bottom-24'
+          } ${
+            settings.handedness === 'left' || settings.navCapsulePosition === 'bottom-right'
+              ? settings.navCapsulePosition === 'left-rail'
+                ? 'left-[6.25rem]'
+                : 'left-4'
+              : settings.navCapsulePosition === 'right-rail'
+                ? 'right-[6.25rem]'
+                : 'right-4'
+          }`}
         >
           <Check className="w-3.5 h-3.5 text-[#86efac]" aria-hidden="true" />
           <span>{toastMessage}</span>

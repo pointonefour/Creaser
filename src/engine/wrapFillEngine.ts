@@ -400,6 +400,89 @@ export function getProgressiveFillDataUrl(
   return url;
 }
 
+export function getFillPrimaryColor(
+  fill: WrapFillSpec | undefined,
+  fallbackColor: string
+): string {
+  if (!fill) return normalizeHex(fallbackColor, '#0F172A');
+  if (fill.mode === 'gradient' && fill.gradientStops && fill.gradientStops.length > 0) {
+    return normalizeHex(fill.gradientStops[0].color, fallbackColor);
+  }
+  if (fill.mode === 'progressive' && fill.progressivePoints && fill.progressivePoints.length > 0) {
+    return normalizeHex(fill.progressivePoints[0].color, fallbackColor);
+  }
+  return normalizeHex(fill.solidColor ?? fallbackColor, fallbackColor);
+}
+
+/**
+ * Creates a Canvas 2D paint style (hex string, CanvasGradient, or transformed CanvasPattern
+ * for progressive Bezier spline gradients) spanning the supplied bounding box `(x, y, w, h)`.
+ * Safe for shapes, strokes, text glyphs, and lines alike.
+ */
+export function createCanvasPaintFromSpec(
+  ctx: CanvasRenderingContext2D,
+  fill: WrapFillSpec | undefined,
+  fallbackColor: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number
+): string | CanvasGradient | CanvasPattern | null {
+  if (!fill && fallbackColor === 'transparent') return null;
+  const resolved = resolveFillSpec(fill, fallbackColor);
+
+  if (resolved.mode === 'solid') {
+    if (fallbackColor === 'transparent' && !fill) return null;
+    return resolved.solidColor;
+  }
+
+  const safeW = Math.max(0.01, w);
+  const safeH = Math.max(0.01, h);
+
+  if (resolved.mode === 'gradient') {
+    const stops = [...(resolved.gradientStops ?? [])].sort((a, b) => a.offset - b.offset);
+    let grad: CanvasGradient;
+    if (resolved.gradientKind === 'radial') {
+      const cx = x + safeW * 0.5;
+      const cy = y + safeH * 0.5;
+      const r = Math.max(0.5, Math.hypot(safeW, safeH) * 0.5);
+      grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    } else {
+      const rad = (((resolved.gradientAngle ?? 135) - 90) * Math.PI) / 180;
+      const cx = x + safeW * 0.5;
+      const cy = y + safeH * 0.5;
+      const halfSpan = Math.max(
+        0.5,
+        (Math.abs(safeW * Math.cos(rad)) + Math.abs(safeH * Math.sin(rad))) * 0.5
+      );
+      const dx = Math.cos(rad) * halfSpan;
+      const dy = Math.sin(rad) * halfSpan;
+      grad = ctx.createLinearGradient(cx - dx, cy - dy, cx + dx, cy + dy);
+    }
+    for (const s of stops) {
+      grad.addColorStop(Math.max(0, Math.min(1, s.offset)), normalizeHex(s.color));
+    }
+    return grad;
+  }
+
+  // Progressive Bezier Spline Gradient via transformed CanvasPattern
+  const aspect = Math.max(0.25, Math.min(4, safeW / safeH));
+  const texW = aspect >= 1 ? 144 : Math.max(48, Math.round(144 * aspect));
+  const texH = aspect >= 1 ? Math.max(48, Math.round(144 / aspect)) : 144;
+  const meshCanvas = getProgressiveFillCanvas(resolved, texW, texH);
+  if (!meshCanvas) return resolved.solidColor;
+
+  const pattern = ctx.createPattern(meshCanvas, 'no-repeat');
+  if (pattern && typeof pattern.setTransform === 'function' && typeof DOMMatrix !== 'undefined') {
+    const matrix = new DOMMatrix()
+      .translate(x, y)
+      .scale(safeW / meshCanvas.width, safeH / meshCanvas.height);
+    pattern.setTransform(matrix);
+    return pattern;
+  }
+  return resolved.solidColor;
+}
+
 /**
  * Applies solid, linear/radial normal gradient, or progressive Bezier spline gradient
  * inside the ALREADY-DEFINED current path (after ctx.beginPath()) on the target Canvas 2D context.
@@ -416,39 +499,15 @@ export function fillCurrentPathWithSpec(
   if (!fill && fallbackColor === 'transparent') return;
   const resolved = resolveFillSpec(fill, fallbackColor);
 
-  if (resolved.mode === 'solid') {
-    if (fallbackColor === 'transparent' && !fill) return;
-    ctx.fillStyle = resolved.solidColor;
+  if (resolved.mode !== 'progressive') {
+    const paint = createCanvasPaintFromSpec(ctx, fill, fallbackColor, x, y, w, h);
+    if (!paint) return;
+    ctx.fillStyle = paint;
     ctx.fill();
     return;
   }
 
-  if (resolved.mode === 'gradient') {
-    const stops = [...(resolved.gradientStops ?? [])].sort((a, b) => a.offset - b.offset);
-    let grad: CanvasGradient;
-    if (resolved.gradientKind === 'radial') {
-      const cx = x + w * 0.5;
-      const cy = y + h * 0.5;
-      const r = Math.max(1, Math.hypot(w, h) * 0.5);
-      grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-    } else {
-      const rad = (((resolved.gradientAngle ?? 135) - 90) * Math.PI) / 180;
-      const cx = x + w * 0.5;
-      const cy = y + h * 0.5;
-      const halfSpan = Math.max(1, (Math.abs(w * Math.cos(rad)) + Math.abs(h * Math.sin(rad))) * 0.5);
-      const dx = Math.cos(rad) * halfSpan;
-      const dy = Math.sin(rad) * halfSpan;
-      grad = ctx.createLinearGradient(cx - dx, cy - dy, cx + dx, cy + dy);
-    }
-    for (const s of stops) {
-      grad.addColorStop(Math.max(0, Math.min(1, s.offset)), normalizeHex(s.color));
-    }
-    ctx.fillStyle = grad;
-    ctx.fill();
-    return;
-  }
-
-  // Progressive Bezier Spline Gradient
+  // Progressive Bezier Spline Gradient — direct clipped drawImage gives razor-smooth bilinear scaling
   const aspect = Math.max(0.25, Math.min(4, w / Math.max(1, h)));
   const texW = aspect >= 1 ? 144 : Math.max(48, Math.round(144 * aspect));
   const texH = aspect >= 1 ? Math.max(48, Math.round(144 / aspect)) : 144;
@@ -464,4 +523,131 @@ export function fillCurrentPathWithSpec(
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(meshCanvas, x, y, w, h);
   ctx.restore();
+}
+
+/**
+ * Strokes the ALREADY-DEFINED current path with solid, linear/radial gradient,
+ * or progressive Bezier spline gradient across `(x, y, w, h)`.
+ */
+export function strokeCurrentPathWithSpec(
+  ctx: CanvasRenderingContext2D,
+  fill: WrapFillSpec | undefined,
+  fallbackColor: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number
+): void {
+  const paint = createCanvasPaintFromSpec(ctx, fill, fallbackColor, x, y, w, h);
+  if (!paint) return;
+  ctx.strokeStyle = paint;
+  ctx.stroke();
+}
+
+function escapeXmlAttr(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+export interface SvgUserSpaceBounds {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * Builds an SVG paint attribute (`#hex` or `url(#id)`) and optional `<linearGradient>`,
+ * `<radialGradient>`, or `<pattern>` XML definition for embedding in SVG data URLs / exports.
+ * Pass `userSpaceBounds` for zero-height lines or thick strokes where `objectBoundingBox` collapses.
+ */
+export function buildSvgPaintDefXml(
+  defId: string,
+  fill: WrapFillSpec | undefined,
+  fallbackColor: string,
+  userSpaceBounds?: SvgUserSpaceBounds
+): { paintAttr: string; defXml: string | null } {
+  if (!fill && fallbackColor === 'transparent') {
+    return { paintAttr: 'none', defXml: null };
+  }
+  const resolved = resolveFillSpec(fill, fallbackColor);
+  if (resolved.mode === 'solid') {
+    return { paintAttr: escapeXmlAttr(resolved.solidColor), defXml: null };
+  }
+
+  if (resolved.mode === 'gradient') {
+    const sortedStops = [...(resolved.gradientStops ?? [])].sort((a, b) => a.offset - b.offset);
+    const stopsXml = sortedStops
+      .map(
+        (s) =>
+          `<stop offset="${Math.round(Math.max(0, Math.min(1, s.offset)) * 100)}%" stop-color="${escapeXmlAttr(
+            normalizeHex(s.color)
+          )}" />`
+      )
+      .join('');
+
+    if (resolved.gradientKind === 'radial') {
+      if (userSpaceBounds) {
+        const cx = userSpaceBounds.x + userSpaceBounds.w * 0.5;
+        const cy = userSpaceBounds.y + userSpaceBounds.h * 0.5;
+        const r = Math.max(0.5, Math.hypot(userSpaceBounds.w, userSpaceBounds.h) * 0.5);
+        return {
+          paintAttr: `url(#${defId})`,
+          defXml: `<radialGradient id="${escapeXmlAttr(defId)}" gradientUnits="userSpaceOnUse" cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${r.toFixed(2)}">${stopsXml}</radialGradient>`,
+        };
+      }
+      return {
+        paintAttr: `url(#${defId})`,
+        defXml: `<radialGradient id="${escapeXmlAttr(defId)}" gradientUnits="objectBoundingBox" cx="50%" cy="50%" r="70%">${stopsXml}</radialGradient>`,
+      };
+    }
+
+    const rad = (((resolved.gradientAngle ?? 135) - 90) * Math.PI) / 180;
+    if (userSpaceBounds) {
+      const cx = userSpaceBounds.x + userSpaceBounds.w * 0.5;
+      const cy = userSpaceBounds.y + userSpaceBounds.h * 0.5;
+      const halfSpan = Math.max(
+        0.5,
+        (Math.abs(userSpaceBounds.w * Math.cos(rad)) + Math.abs(userSpaceBounds.h * Math.sin(rad))) *
+          0.5
+      );
+      const dx = Math.cos(rad) * halfSpan;
+      const dy = Math.sin(rad) * halfSpan;
+      return {
+        paintAttr: `url(#${defId})`,
+        defXml: `<linearGradient id="${escapeXmlAttr(defId)}" gradientUnits="userSpaceOnUse" x1="${(cx - dx).toFixed(2)}" y1="${(cy - dy).toFixed(2)}" x2="${(cx + dx).toFixed(2)}" y2="${(cy + dy).toFixed(2)}">${stopsXml}</linearGradient>`,
+      };
+    }
+
+    const x1 = 50 - Math.cos(rad) * 50;
+    const y1 = 50 - Math.sin(rad) * 50;
+    const x2 = 50 + Math.cos(rad) * 50;
+    const y2 = 50 + Math.sin(rad) * 50;
+    return {
+      paintAttr: `url(#${defId})`,
+      defXml: `<linearGradient id="${escapeXmlAttr(defId)}" gradientUnits="objectBoundingBox" x1="${x1.toFixed(1)}%" y1="${y1.toFixed(1)}%" x2="${x2.toFixed(1)}%" y2="${y2.toFixed(1)}%">${stopsXml}</linearGradient>`,
+    };
+  }
+
+  const href = getProgressiveFillDataUrl(resolved, 160, 120);
+  if (!href) {
+    return { paintAttr: escapeXmlAttr(resolved.solidColor), defXml: null };
+  }
+
+  if (userSpaceBounds) {
+    const bw = Math.max(0.5, userSpaceBounds.w);
+    const bh = Math.max(0.5, userSpaceBounds.h);
+    return {
+      paintAttr: `url(#${defId})`,
+      defXml: `<pattern id="${escapeXmlAttr(defId)}" patternUnits="userSpaceOnUse" x="${userSpaceBounds.x.toFixed(2)}" y="${userSpaceBounds.y.toFixed(2)}" width="${bw.toFixed(2)}" height="${bh.toFixed(2)}"><image href="${escapeXmlAttr(href)}" width="${bw.toFixed(2)}" height="${bh.toFixed(2)}" preserveAspectRatio="none" /></pattern>`,
+    };
+  }
+
+  return {
+    paintAttr: `url(#${defId})`,
+    defXml: `<pattern id="${escapeXmlAttr(defId)}" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><image href="${escapeXmlAttr(href)}" width="1" height="1" preserveAspectRatio="none" /></pattern>`,
+  };
 }

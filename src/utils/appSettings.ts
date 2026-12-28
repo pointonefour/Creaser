@@ -4,6 +4,15 @@ import type { AaMode } from './threeAaComposer';
 import { applyWindowBandGradientToDom, loadWindowBandGradient } from './windowBandGradient';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
+export type NavCapsulePosition =
+  | 'bottom-center'
+  | 'bottom-left'
+  | 'bottom-right'
+  | 'left-rail'
+  | 'right-rail';
+export type HandednessMode = 'default' | 'left' | 'right';
+export type FontScaleOption = 'default' | 'large' | 'xl';
+export type VisibilityThemeOption = 'default' | 'high-contrast' | 'amber-focus' | 'blue-focus';
 export type VSyncMode = 'vsync' | '60fps' | '30fps' | 'uncapped';
 export type PixelRatioCap = 1 | 1.5 | 2;
 export type UndoStepsOption = 20 | 50 | 80 | 150 | 300;
@@ -16,6 +25,13 @@ export interface AppSettings {
   reducedMotion: boolean;
   highContrastMode: boolean;
   compactInterface: boolean;
+
+  // Accessibility & Reachability
+  navCapsulePosition: NavCapsulePosition;
+  handedness: HandednessMode;
+  fontScale: FontScaleOption;
+  visibilityTheme: VisibilityThemeOption;
+  enhancedFoldSlider: boolean;
 
   // Graphics & 3D Viewport
   antiAliasing: AaMode;
@@ -51,6 +67,11 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   reducedMotion: false,
   highContrastMode: false,
   compactInterface: false,
+  navCapsulePosition: 'bottom-center',
+  handedness: 'default',
+  fontScale: 'default',
+  visibilityTheme: 'default',
+  enhancedFoldSlider: false,
   antiAliasing: 'msaa-4x',
   vsyncMode: 'vsync',
   pixelRatioCap: 2,
@@ -72,12 +93,35 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
 function sanitizeSettings(raw: Partial<AppSettings> | null | undefined): AppSettings {
   if (!raw || typeof raw !== 'object') return { ...DEFAULT_APP_SETTINGS };
   const validThemes: ThemePreference[] = ['light', 'dark', 'system'];
+  const validCapsulePositions: NavCapsulePosition[] = [
+    'bottom-center',
+    'bottom-left',
+    'bottom-right',
+    'left-rail',
+    'right-rail',
+  ];
+  const validHandedness: HandednessMode[] = ['default', 'left', 'right'];
+  const validFontScale: FontScaleOption[] = ['default', 'large', 'xl'];
+  const validVisibilityTheme: VisibilityThemeOption[] = [
+    'default',
+    'high-contrast',
+    'amber-focus',
+    'blue-focus',
+  ];
   const validAa: AaMode[] = ['off', 'fxaa', 'msaa-2x', 'msaa-4x', 'msaa-8x'];
   const validVsync: VSyncMode[] = ['vsync', '60fps', '30fps', 'uncapped'];
   const validDpr: PixelRatioCap[] = [1, 1.5, 2];
   const validUndo: UndoStepsOption[] = [20, 50, 80, 150, 300];
   const validCache: CacheLimitMbOption[] = [64, 128, 256, 512];
   const validAutoSave: AutoSaveIntervalOption[] = [0, 15, 30, 60];
+
+  const visibilityTheme: VisibilityThemeOption = validVisibilityTheme.includes(
+    raw.visibilityTheme as VisibilityThemeOption
+  )
+    ? (raw.visibilityTheme as VisibilityThemeOption)
+    : raw.highContrastMode
+      ? 'high-contrast'
+      : DEFAULT_APP_SETTINGS.visibilityTheme;
 
   return {
     theme: validThemes.includes(raw.theme as ThemePreference)
@@ -88,11 +132,25 @@ function sanitizeSettings(raw: Partial<AppSettings> | null | undefined): AppSett
     highContrastMode:
       typeof raw.highContrastMode === 'boolean'
         ? raw.highContrastMode
-        : DEFAULT_APP_SETTINGS.highContrastMode,
+        : visibilityTheme === 'high-contrast',
     compactInterface:
       typeof raw.compactInterface === 'boolean'
         ? raw.compactInterface
         : DEFAULT_APP_SETTINGS.compactInterface,
+    navCapsulePosition: validCapsulePositions.includes(raw.navCapsulePosition as NavCapsulePosition)
+      ? (raw.navCapsulePosition as NavCapsulePosition)
+      : DEFAULT_APP_SETTINGS.navCapsulePosition,
+    handedness: validHandedness.includes(raw.handedness as HandednessMode)
+      ? (raw.handedness as HandednessMode)
+      : DEFAULT_APP_SETTINGS.handedness,
+    fontScale: validFontScale.includes(raw.fontScale as FontScaleOption)
+      ? (raw.fontScale as FontScaleOption)
+      : DEFAULT_APP_SETTINGS.fontScale,
+    visibilityTheme,
+    enhancedFoldSlider:
+      typeof raw.enhancedFoldSlider === 'boolean'
+        ? raw.enhancedFoldSlider
+        : DEFAULT_APP_SETTINGS.enhancedFoldSlider,
     antiAliasing: validAa.includes(raw.antiAliasing as AaMode)
       ? (raw.antiAliasing as AaMode)
       : DEFAULT_APP_SETTINGS.antiAliasing,
@@ -178,8 +236,18 @@ export function applyAppSettingsToDom(settings: AppSettings): 'light' | 'dark' {
     const isDark = effective === 'dark';
     root.classList.toggle('dark', isDark);
     root.classList.toggle('fc-reduce-motion', settings.reducedMotion);
-    root.classList.toggle('fc-high-contrast', settings.highContrastMode);
+    root.classList.toggle(
+      'fc-high-contrast',
+      settings.highContrastMode || settings.visibilityTheme === 'high-contrast'
+    );
     root.classList.toggle('fc-compact', settings.compactInterface);
+    root.classList.toggle('fc-font-large', settings.fontScale === 'large');
+    root.classList.toggle('fc-font-xl', settings.fontScale === 'xl');
+    root.classList.toggle('fc-vis-amber', settings.visibilityTheme === 'amber-focus');
+    root.classList.toggle('fc-vis-blue', settings.visibilityTheme === 'blue-focus');
+    root.classList.toggle('fc-enhanced-fold-slider', settings.enhancedFoldSlider);
+    root.dataset.fcNavPos = settings.navCapsulePosition;
+    root.dataset.fcHandedness = settings.handedness;
     root.style.colorScheme = isDark ? 'dark' : 'light';
     applyWindowBandGradientToDom(loadWindowBandGradient(), isDark);
   }

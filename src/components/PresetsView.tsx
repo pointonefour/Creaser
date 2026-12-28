@@ -44,7 +44,10 @@ export function PresetsView({
   };
 
   return (
-    <div className="flex-1 pdf-panel border border-[#c4b8a1] dark:border-[#2d3138] rounded-[6px] min-h-0 lg:h-full overflow-y-auto p-6 lg:p-8">
+    <div
+      data-silhouette-region="sheet"
+      className="flex-1 bg-transparent min-h-0 lg:h-full overflow-y-auto p-6 lg:p-8 pb-24 lg:pb-24"
+    >
       <div className="max-w-5xl mx-auto space-y-6">
         <div className="pb-4 border-b border-[#c4b8a1]/38 dark:border-[#2d3138]">
           <h1 className="font-display text-2xl font-bold text-[#252019] dark:text-white tracking-tight">

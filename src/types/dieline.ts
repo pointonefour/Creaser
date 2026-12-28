@@ -305,6 +305,8 @@ export interface WrapCodeMeta {
   format?: WrapBarcodeFormat;
   fgColor: string;
   bgColor: string;
+  fgFill?: WrapFillSpec;
+  bgFill?: WrapFillSpec;
 }
 
 export interface WrapIngredientRow {
@@ -321,6 +323,7 @@ export interface WrapContentBlock {
   bodyText?: string;
   rows?: WrapIngredientRow[];
   textColor: string;
+  textFill?: WrapFillSpec;
   fontSize?: number; // base body font size in mm
   fontFamily?: string;
 }
@@ -340,7 +343,7 @@ export interface WrapElement {
   rotation: number;
   opacity: number;
   color: string;
-  /** Optional advanced fill for shapes (gradient or progressive Bezier spline) */
+  /** Optional advanced fill (gradient or progressive Bezier spline) for shapes, text, and lines */
   fill?: WrapFillSpec;
   /** Optional metadata for live editable QR codes and barcodes */
   codeMeta?: WrapCodeMeta;
@@ -359,9 +362,11 @@ export interface WrapElement {
   isSvg?: boolean;
   svgOriginalUrl?: string;
   svgTint?: string;
+  svgTintFill?: WrapFillSpec;
   imageAdjustments?: WrapImageAdjustments;
   borderRadius?: number; // mm
   strokeColor?: string;
+  strokeFill?: WrapFillSpec;
   strokeWidth?: number; // mm
   strokeOpacity?: number;
   linkDimensions?: boolean;

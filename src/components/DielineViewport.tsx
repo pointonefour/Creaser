@@ -19,10 +19,12 @@ import {
   GeneratedDieline,
   LayerName,
   WrapDesignMap,
+  WrapFillSpec,
 } from '../types/dieline';
 import { formatDim } from '../engine/presets';
 import { createDefaultWrapDesigns, hasCustomWrapDesign } from '../engine/wrapUvEngine';
 import { computeContentBlockGeometry } from '../engine/wrapBlockGeometry';
+import { getProgressiveFillDataUrl, resolveFillSpec } from '../engine/wrapFillEngine';
 import { DielineIssue, DielineValidationResult } from '../engine/dielineValidator';
 import { WorkStage } from './StageDrawer';
 
@@ -832,6 +834,146 @@ export function DielineViewport({
   // Memoize embedded wrap artwork so hover/snap/measure updates never re-map images or text
   const wrapArtworkLayer = useMemo(() => {
     if (!wrapDesigns) return null;
+
+    const renderFillDef = (
+      defId: string,
+      fillSpec: WrapFillSpec | undefined,
+      fallbackColor: string,
+      userSpaceBounds?: { x: number; y: number; w: number; h: number }
+    ): { defNode: React.ReactNode; paintAttr: string } => {
+      if (!fillSpec && fallbackColor === 'transparent') {
+        return { defNode: null, paintAttr: 'none' };
+      }
+      const resolved = resolveFillSpec(fillSpec, fallbackColor);
+      if (resolved.mode === 'solid') {
+        return { defNode: null, paintAttr: resolved.solidColor };
+      }
+      if (resolved.mode === 'gradient') {
+        const sortedStops = [...(resolved.gradientStops ?? [])].sort(
+          (a, b) => a.offset - b.offset
+        );
+        if (resolved.gradientKind === 'radial') {
+          if (userSpaceBounds) {
+            const cx = userSpaceBounds.x + userSpaceBounds.w * 0.5;
+            const cy = userSpaceBounds.y + userSpaceBounds.h * 0.5;
+            const r = Math.max(0.5, Math.hypot(userSpaceBounds.w, userSpaceBounds.h) * 0.5);
+            return {
+              paintAttr: `url(#${defId})`,
+              defNode: (
+                <radialGradient key={defId} id={defId} gradientUnits="userSpaceOnUse" cx={cx} cy={cy} r={r}>
+                  {sortedStops.map((s) => (
+                    <stop key={s.id} offset={`${Math.round(s.offset * 100)}%`} stopColor={s.color} />
+                  ))}
+                </radialGradient>
+              ),
+            };
+          }
+          return {
+            paintAttr: `url(#${defId})`,
+            defNode: (
+              <radialGradient key={defId} id={defId} gradientUnits="objectBoundingBox" cx="50%" cy="50%" r="70%">
+                {sortedStops.map((s) => (
+                  <stop key={s.id} offset={`${Math.round(s.offset * 100)}%`} stopColor={s.color} />
+                ))}
+              </radialGradient>
+            ),
+          };
+        }
+        const rad = (((resolved.gradientAngle ?? 135) - 90) * Math.PI) / 180;
+        if (userSpaceBounds) {
+          const cx = userSpaceBounds.x + userSpaceBounds.w * 0.5;
+          const cy = userSpaceBounds.y + userSpaceBounds.h * 0.5;
+          const halfSpan = Math.max(
+            0.5,
+            (Math.abs(userSpaceBounds.w * Math.cos(rad)) +
+              Math.abs(userSpaceBounds.h * Math.sin(rad))) *
+              0.5
+          );
+          const dx = Math.cos(rad) * halfSpan;
+          const dy = Math.sin(rad) * halfSpan;
+          return {
+            paintAttr: `url(#${defId})`,
+            defNode: (
+              <linearGradient
+                key={defId}
+                id={defId}
+                gradientUnits="userSpaceOnUse"
+                x1={cx - dx}
+                y1={cy - dy}
+                x2={cx + dx}
+                y2={cy + dy}
+              >
+                {sortedStops.map((s) => (
+                  <stop key={s.id} offset={`${Math.round(s.offset * 100)}%`} stopColor={s.color} />
+                ))}
+              </linearGradient>
+            ),
+          };
+        }
+        const x1 = 50 - Math.cos(rad) * 50;
+        const y1 = 50 - Math.sin(rad) * 50;
+        const x2 = 50 + Math.cos(rad) * 50;
+        const y2 = 50 + Math.sin(rad) * 50;
+        return {
+          paintAttr: `url(#${defId})`,
+          defNode: (
+            <linearGradient
+              key={defId}
+              id={defId}
+              gradientUnits="objectBoundingBox"
+              x1={`${x1}%`}
+              y1={`${y1}%`}
+              x2={`${x2}%`}
+              y2={`${y2}%`}
+            >
+              {sortedStops.map((s) => (
+                <stop key={s.id} offset={`${Math.round(s.offset * 100)}%`} stopColor={s.color} />
+              ))}
+            </linearGradient>
+          ),
+        };
+      }
+      const progUrl = getProgressiveFillDataUrl(resolved, 160, 120);
+      if (progUrl) {
+        if (userSpaceBounds) {
+          const bw = Math.max(0.5, userSpaceBounds.w);
+          const bh = Math.max(0.5, userSpaceBounds.h);
+          return {
+            paintAttr: `url(#${defId})`,
+            defNode: (
+              <pattern
+                key={defId}
+                id={defId}
+                patternUnits="userSpaceOnUse"
+                x={userSpaceBounds.x}
+                y={userSpaceBounds.y}
+                width={bw}
+                height={bh}
+              >
+                <image href={progUrl} width={bw} height={bh} preserveAspectRatio="none" />
+              </pattern>
+            ),
+          };
+        }
+        return {
+          paintAttr: `url(#${defId})`,
+          defNode: (
+            <pattern
+              key={defId}
+              id={defId}
+              patternUnits="objectBoundingBox"
+              patternContentUnits="objectBoundingBox"
+              width="1"
+              height="1"
+            >
+              <image href={progUrl} width="1" height="1" preserveAspectRatio="none" />
+            </pattern>
+          ),
+        };
+      }
+      return { defNode: null, paintAttr: resolved.solidColor };
+    };
+
     return dieline.wrapPlacements.map((p, idx) => {
       const showArtwork =
         p.targetId === 'carton'
@@ -841,158 +983,241 @@ export function DielineViewport({
       const design = wrapDesigns[p.targetId];
       const defaultColor = defaultWrapDesigns[p.targetId]?.paperColor ?? '#f8fafc';
       if (!design || !hasCustomWrapDesign(design, defaultColor)) return null;
+
+      const localDefs: React.ReactNode[] = [];
+      const stockDef = renderFillDef(
+        `cad-wrap-stock-${idx}`,
+        design.paperFill,
+        design.paperColor || '#f8fafc'
+      );
+      if (stockDef.defNode) localDefs.push(stockDef.defNode);
+
+      const renderedEls = design.elements.map((el) => {
+        if (el.hidden) return null;
+        const tf = `translate(${p.centerX + el.x} ${p.centerY + el.y}) rotate(${el.rotation || 0})`;
+        if (el.kind === 'rect') {
+          const fillRes = renderFillDef(`cad-wrap-el-${idx}-${el.id}`, el.fill, el.color);
+          if (fillRes.defNode) localDefs.push(fillRes.defNode);
+          let strokeAttr: string | undefined;
+          if (el.strokeWidth && el.strokeWidth > 0 && (el.strokeFill || el.strokeColor)) {
+            const pad = el.strokeWidth * 0.5;
+            const stRes = renderFillDef(
+              `cad-wrap-st-${idx}-${el.id}`,
+              el.strokeFill,
+              el.strokeColor || '#252019',
+              {
+                x: -el.width / 2 - pad,
+                y: -el.height / 2 - pad,
+                w: el.width + el.strokeWidth,
+                h: el.height + el.strokeWidth,
+              }
+            );
+            if (stRes.defNode) localDefs.push(stRes.defNode);
+            strokeAttr = stRes.paintAttr;
+          }
+          const blockGeo = el.contentBlock ? computeContentBlockGeometry(el) : null;
+          let blockPaintAttr = blockGeo?.textColor;
+          if (blockGeo && el.contentBlock?.textFill) {
+            const blkRes = renderFillDef(
+              `cad-wrap-blk-${idx}-${el.id}`,
+              el.contentBlock.textFill,
+              blockGeo.textColor,
+              {
+                x: -el.width / 2,
+                y: -el.height / 2,
+                w: el.width,
+                h: el.height,
+              }
+            );
+            if (blkRes.defNode) localDefs.push(blkRes.defNode);
+            blockPaintAttr = blkRes.paintAttr;
+          }
+          return (
+            <g key={el.id} transform={tf}>
+              <rect
+                x={-el.width / 2}
+                y={-el.height / 2}
+                width={el.width}
+                height={el.height}
+                rx={el.borderRadius ?? 0}
+                fill={fillRes.paintAttr}
+                stroke={strokeAttr}
+                strokeWidth={el.strokeWidth && el.strokeWidth > 0 ? el.strokeWidth : undefined}
+                strokeOpacity={el.strokeWidth && el.strokeWidth > 0 ? (el.strokeOpacity ?? 1) : undefined}
+                fillOpacity={el.opacity ?? 1}
+              />
+              {blockGeo && (
+                <g pointerEvents="none">
+                  {blockGeo.lines.map((ln, li) => (
+                    <line
+                      key={`blk-ln-${li}`}
+                      x1={ln.x1}
+                      y1={ln.y1}
+                      x2={ln.x2}
+                      y2={ln.y2}
+                      stroke={blockPaintAttr}
+                      strokeOpacity={ln.opacity}
+                      strokeWidth={ln.strokeWidth}
+                    />
+                  ))}
+                  {blockGeo.texts.map((t, ti) => (
+                    <text
+                      key={`blk-tx-${ti}`}
+                      x={t.x}
+                      y={t.y}
+                      fill={blockPaintAttr}
+                      fillOpacity={t.opacity ?? 1}
+                      fontSize={t.fontSize}
+                      fontWeight={t.fontWeight}
+                      fontFamily={t.fontFamily}
+                      letterSpacing={t.letterSpacing ?? 0}
+                      textAnchor={t.align === 'right' ? 'end' : 'start'}
+                      dominantBaseline="central"
+                    >
+                      {t.text}
+                    </text>
+                  ))}
+                </g>
+              )}
+            </g>
+          );
+        }
+        if (el.kind === 'ellipse') {
+          const fillRes = renderFillDef(`cad-wrap-el-${idx}-${el.id}`, el.fill, el.color);
+          if (fillRes.defNode) localDefs.push(fillRes.defNode);
+          let strokeAttr: string | undefined;
+          if (el.strokeWidth && el.strokeWidth > 0 && (el.strokeFill || el.strokeColor)) {
+            const pad = el.strokeWidth * 0.5;
+            const stRes = renderFillDef(
+              `cad-wrap-st-${idx}-${el.id}`,
+              el.strokeFill,
+              el.strokeColor || '#252019',
+              {
+                x: -el.width / 2 - pad,
+                y: -el.height / 2 - pad,
+                w: el.width + el.strokeWidth,
+                h: el.height + el.strokeWidth,
+              }
+            );
+            if (stRes.defNode) localDefs.push(stRes.defNode);
+            strokeAttr = stRes.paintAttr;
+          }
+          return (
+            <ellipse
+              key={el.id}
+              cx={0}
+              cy={0}
+              rx={Math.max(0.5, el.width / 2)}
+              ry={Math.max(0.5, el.height / 2)}
+              fill={fillRes.paintAttr}
+              stroke={strokeAttr}
+              strokeWidth={el.strokeWidth && el.strokeWidth > 0 ? el.strokeWidth : undefined}
+              strokeOpacity={el.strokeWidth && el.strokeWidth > 0 ? (el.strokeOpacity ?? 1) : undefined}
+              fillOpacity={el.opacity ?? 1}
+              transform={tf}
+            />
+          );
+        }
+        if (el.kind === 'line') {
+          const lw = Math.max(0.25, el.height || el.strokeWidth || 0.6);
+          const lnRes = renderFillDef(
+            `cad-wrap-ln-${idx}-${el.id}`,
+            el.fill,
+            el.color || '#0F172A',
+            { x: -el.width / 2, y: -lw / 2, w: el.width, h: lw }
+          );
+          if (lnRes.defNode) localDefs.push(lnRes.defNode);
+          return (
+            <line
+              key={el.id}
+              x1={-el.width / 2}
+              y1={0}
+              x2={el.width / 2}
+              y2={0}
+              stroke={lnRes.paintAttr}
+              strokeWidth={lw}
+              strokeLinecap="round"
+              opacity={el.opacity ?? 1}
+              transform={tf}
+            />
+          );
+        }
+        if (el.kind === 'image' && el.imageDataUrl) {
+          return (
+            <image
+              key={el.id}
+              href={el.imageDataUrl}
+              x={-el.width / 2}
+              y={-el.height / 2}
+              width={el.width}
+              height={el.height}
+              opacity={el.opacity ?? 1}
+              preserveAspectRatio="none"
+              transform={tf}
+            />
+          );
+        }
+        if (el.kind === 'text' && el.text) {
+          const raw =
+            el.textTransform === 'uppercase'
+              ? el.text.toUpperCase()
+              : el.textTransform === 'lowercase'
+                ? el.text.toLowerCase()
+                : el.textTransform === 'capitalize'
+                  ? el.text.replace(/\b\w/g, (ch) => ch.toUpperCase())
+                  : el.text;
+          const lines = raw.split('\n');
+          const fs = el.fontSize ?? 10;
+          const lh = fs * (el.lineHeight ?? 1.2);
+          const boxH = Math.max(fs * 1.15, (lines.length - 1) * lh + fs);
+          const boxW = Math.max(fs, el.width);
+          const txRes = renderFillDef(
+            `cad-wrap-tx-${idx}-${el.id}`,
+            el.fill,
+            el.color || '#0F172A',
+            { x: -boxW / 2, y: -boxH / 2, w: boxW, h: boxH }
+          );
+          if (txRes.defNode) localDefs.push(txRes.defNode);
+          const align = el.textAlign ?? 'center';
+          const anchor = align === 'left' ? 'start' : align === 'right' ? 'end' : 'middle';
+          const ax = align === 'left' ? -el.width / 2 : align === 'right' ? el.width / 2 : 0;
+          return (
+            <text
+              key={el.id}
+              x={ax}
+              y={-((lines.length - 1) * lh) / 2}
+              fill={txRes.paintAttr}
+              fillOpacity={el.opacity ?? 1}
+              fontSize={fs}
+              fontFamily={el.fontFamily ?? 'IBM Plex Sans, sans-serif'}
+              fontWeight={el.fontWeight ?? '700'}
+              letterSpacing={el.letterSpacing ?? 0}
+              textAnchor={anchor}
+              dominantBaseline="central"
+              transform={tf}
+            >
+              {lines.map((lineStr, li) => (
+                <tspan key={li} x={ax} dy={li === 0 ? 0 : lh}>
+                  {lineStr || ' '}
+                </tspan>
+              ))}
+            </text>
+          );
+        }
+        return null;
+      });
+
       return (
         <g key={`wrap-art-${p.targetId}-${idx}`} clipPath={`url(#cad-wrap-clip-${idx})`} pointerEvents="none">
+          {localDefs.length > 0 && <defs>{localDefs}</defs>}
           <rect
             x={p.centerX - p.width / 2 - 2}
             y={p.centerY - p.height / 2 - 2}
             width={p.width + 4}
             height={p.height + 4}
-            fill={design.paperColor || '#f8fafc'}
+            fill={stockDef.paintAttr}
           />
-          {design.elements.map((el) => {
-            if (el.hidden) return null;
-            const tf = `translate(${p.centerX + el.x} ${p.centerY + el.y}) rotate(${el.rotation || 0})`;
-            if (el.kind === 'rect') {
-              const blockGeo = el.contentBlock ? computeContentBlockGeometry(el) : null;
-              return (
-                <g key={el.id} transform={tf}>
-                  <rect
-                    x={-el.width / 2}
-                    y={-el.height / 2}
-                    width={el.width}
-                    height={el.height}
-                    rx={el.borderRadius ?? 0}
-                    fill={el.color === 'transparent' ? 'none' : el.color}
-                    stroke={el.strokeWidth && el.strokeWidth > 0 ? el.strokeColor : undefined}
-                    strokeWidth={el.strokeWidth && el.strokeWidth > 0 ? el.strokeWidth : undefined}
-                    strokeOpacity={el.strokeWidth && el.strokeWidth > 0 ? (el.strokeOpacity ?? 1) : undefined}
-                    fillOpacity={el.opacity ?? 1}
-                  />
-                  {blockGeo && (
-                    <g pointerEvents="none">
-                      {blockGeo.lines.map((ln, li) => (
-                        <line
-                          key={`blk-ln-${li}`}
-                          x1={ln.x1}
-                          y1={ln.y1}
-                          x2={ln.x2}
-                          y2={ln.y2}
-                          stroke={blockGeo.textColor}
-                          strokeOpacity={ln.opacity}
-                          strokeWidth={ln.strokeWidth}
-                        />
-                      ))}
-                      {blockGeo.texts.map((t, ti) => (
-                        <text
-                          key={`blk-tx-${ti}`}
-                          x={t.x}
-                          y={t.y}
-                          fill={blockGeo.textColor}
-                          fillOpacity={t.opacity ?? 1}
-                          fontSize={t.fontSize}
-                          fontWeight={t.fontWeight}
-                          fontFamily={t.fontFamily}
-                          letterSpacing={t.letterSpacing ?? 0}
-                          textAnchor={t.align === 'right' ? 'end' : 'start'}
-                          dominantBaseline="central"
-                        >
-                          {t.text}
-                        </text>
-                      ))}
-                    </g>
-                  )}
-                </g>
-              );
-            }
-            if (el.kind === 'ellipse') {
-              return (
-                <ellipse
-                  key={el.id}
-                  cx={0}
-                  cy={0}
-                  rx={Math.max(0.5, el.width / 2)}
-                  ry={Math.max(0.5, el.height / 2)}
-                  fill={el.color === 'transparent' ? 'none' : el.color}
-                  stroke={el.strokeWidth && el.strokeWidth > 0 ? el.strokeColor : undefined}
-                  strokeWidth={el.strokeWidth && el.strokeWidth > 0 ? el.strokeWidth : undefined}
-                  strokeOpacity={el.strokeWidth && el.strokeWidth > 0 ? (el.strokeOpacity ?? 1) : undefined}
-                  fillOpacity={el.opacity ?? 1}
-                  transform={tf}
-                />
-              );
-            }
-            if (el.kind === 'line') {
-              return (
-                <line
-                  key={el.id}
-                  x1={-el.width / 2}
-                  y1={0}
-                  x2={el.width / 2}
-                  y2={0}
-                  stroke={el.color || '#0F172A'}
-                  strokeWidth={Math.max(0.25, el.height || el.strokeWidth || 0.6)}
-                  strokeLinecap="round"
-                  opacity={el.opacity ?? 1}
-                  transform={tf}
-                />
-              );
-            }
-            if (el.kind === 'image' && el.imageDataUrl) {
-              return (
-                <image
-                  key={el.id}
-                  href={el.imageDataUrl}
-                  x={-el.width / 2}
-                  y={-el.height / 2}
-                  width={el.width}
-                  height={el.height}
-                  opacity={el.opacity ?? 1}
-                  preserveAspectRatio="none"
-                  transform={tf}
-                />
-              );
-            }
-            if (el.kind === 'text' && el.text) {
-              const raw =
-                el.textTransform === 'uppercase'
-                  ? el.text.toUpperCase()
-                  : el.textTransform === 'lowercase'
-                    ? el.text.toLowerCase()
-                    : el.textTransform === 'capitalize'
-                      ? el.text.replace(/\b\w/g, (ch) => ch.toUpperCase())
-                      : el.text;
-              const lines = raw.split('\n');
-              const fs = el.fontSize ?? 10;
-              const lh = fs * (el.lineHeight ?? 1.2);
-              const align = el.textAlign ?? 'center';
-              const anchor = align === 'left' ? 'start' : align === 'right' ? 'end' : 'middle';
-              const ax = align === 'left' ? -el.width / 2 : align === 'right' ? el.width / 2 : 0;
-              return (
-                <text
-                  key={el.id}
-                  x={ax}
-                  y={-((lines.length - 1) * lh) / 2}
-                  fill={el.color}
-                  fillOpacity={el.opacity ?? 1}
-                  fontSize={fs}
-                  fontFamily={el.fontFamily ?? 'IBM Plex Sans, sans-serif'}
-                  fontWeight={el.fontWeight ?? '700'}
-                  letterSpacing={el.letterSpacing ?? 0}
-                  textAnchor={anchor}
-                  dominantBaseline="central"
-                  transform={tf}
-                >
-                  {lines.map((lineStr, li) => (
-                    <tspan key={li} x={ax} dy={li === 0 ? 0 : lh}>
-                      {lineStr || ' '}
-                    </tspan>
-                  ))}
-                </text>
-              );
-            }
-            return null;
-          })}
+          {renderedEls}
         </g>
       );
     });

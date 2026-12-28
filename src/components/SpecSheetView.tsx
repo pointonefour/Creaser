@@ -12,13 +12,35 @@ interface SpecSheetViewProps {
 }
 
 const MILL_SHEETS = [
-  { name: 'Standard Greyboard Sheet (787 × 1092 mm)', w: 787, h: 1092 },
-  { name: 'Large Format Board (889 × 1194 mm)', w: 889, h: 1194 },
-  { name: 'Euro Mill Sheet (1000 × 1400 mm)', w: 1000, h: 1400 },
+  { name: 'Standard Greyboard', size: '787 × 1092', w: 787, h: 1092 },
+  { name: 'Large Format Board', size: '889 × 1194', w: 889, h: 1194 },
+  { name: 'Euro Mill Sheet', size: '1000 × 1400', w: 1000, h: 1400 },
 ];
+
+/**
+ * Trim verbose engineering note sentences into terse scannable fragments
+ * while preserving the original full note on hover via `title`.
+ */
+function condenseEngineeringNote(note: string): string {
+  const cleaned = note.trim();
+  if (!cleaned) return '—';
+  return cleaned
+    .replace(/\bDouble-crease gap\s*/gi, 'Gap ')
+    .replace(/\bV-groove kerf\s*/gi, 'Kerf ')
+    .replace(/\bwith\s+/gi, '· ')
+    .replace(/\band\s+/gi, '· ')
+    .replace(/;\s*/g, ' · ')
+    .replace(/,\s*/g, ' · ')
+    .replace(/mm\b/g, '')
+    .replace(/\s*·\s*·\s*/g, ' · ')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/\.$/, '')
+    .trim();
+}
 
 export function SpecSheetView({ dieline, params, onDeleteProject }: SpecSheetViewProps) {
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [showFormulas, setShowFormulas] = useState(false);
   const unit = params.unit;
   const comp = dieline.compensationSummary;
 
@@ -32,47 +54,187 @@ export function SpecSheetView({ dieline, params, onDeleteProject }: SpecSheetVie
     const yieldPct = ((best * blankW * blankH) / (sheetW * sheetH)) * 100;
     return {
       ups: best,
-      orientation: fitRotated > fitNormal ? 'Rotated 90°' : 'Grain Standard',
+      orientation: fitRotated > fitNormal ? 'Rotated 90°' : 'Standard grain',
       yieldPct: Math.min(99.9, yieldPct),
     };
   };
 
+  const isSheetOrCarton =
+    params.style === 'rte' ||
+    params.style === 'ste' ||
+    params.style === 'crashlock' ||
+    params.style === 'rsc' ||
+    params.style === 'bag' ||
+    params.style === 'reft' ||
+    params.style === 'gable';
+
+  const styleLabel =
+    params.style === 'rte'
+      ? params.rteBottomSeal === 'glued'
+        ? 'Top Tuck + Glued Bottom Carton'
+        : 'Reverse Tuck End (RTE)'
+      : params.style === 'reft'
+        ? (params.reftLockType ?? 'tabs') === 'cherry'
+          ? 'Roll-End Front Tuck · Cherry Locks'
+          : 'Roll-End Front Tuck (FEFCO 0427)'
+        : params.style === 'gable'
+          ? 'Folding Gable Carry Box'
+          : params.style === 'bag'
+            ? 'Gusseted Paper Bag'
+            : `${params.style.toUpperCase()} Rigid Box`;
+
+  const cardPitchLabel =
+    params.style === 'rte' ||
+    params.style === 'bag' ||
+    params.style === 'reft' ||
+    params.style === 'gable'
+      ? 'Crease Pitch'
+      : comp.method === 'v-groove'
+        ? 'V-Groove Kerf'
+        : 'Crease Gap';
+
+  const cardPitchValue = isSheetOrCarton
+    ? comp.boardThickness
+    : comp.method === 'v-groove'
+      ? comp.vGrooveKerf
+      : comp.doubleCreaseGap;
+
+  const cardPitchFormula =
+    params.style === 'bag'
+      ? 'Panel = Inner + 1T · 45° gusset'
+      : params.style === 'rsc'
+        ? 'FEFCO 0201 · Panel = Inner + 1T'
+        : params.style === 'ste'
+          ? 'Both covers on back panel'
+          : params.style === 'crashlock'
+            ? '45° diagonal auto-lock creases'
+            : params.style === 'reft'
+              ? `Bridge = ${formatDim(comp.boardThickness * 3 + 0.4, unit, 2)}${unit} (3T + 0.4)`
+              : params.style === 'gable'
+                ? 'Panel = Inner + 1T · 45° base'
+                : params.style === 'rte'
+                  ? 'Panel = Inner + 1T · Body = H + 2T'
+                  : comp.method === 'v-groove'
+                    ? '2·(T − web)·tan(θ/2)'
+                    : 'Δ = 1.0 × T';
+
+  const cardBendLabel =
+    !isSheetOrCarton && comp.method === 'v-groove' ? 'Cut Depth' : 'Bend Allowance';
+
+  const cardBendValue =
+    !isSheetOrCarton && comp.method === 'v-groove' ? comp.vGrooveDepth : comp.bendAllowance;
+
+  const cardBendFormula =
+    !isSheetOrCarton && comp.method === 'v-groove'
+      ? `Web ${formatDim(params.vGrooveWeb, unit, 2)}${unit} retained`
+      : `(π/2) × K(${params.kFactor}) × T`;
+
+  const cardOffsetLabel =
+    params.style === 'bag'
+      ? 'Top Cuff'
+      : params.style === 'rsc'
+        ? 'Flap Height'
+        : params.style === 'crashlock'
+          ? 'Hang Flap'
+          : params.style === 'gable'
+            ? 'Peak Rise'
+            : params.style === 'reft'
+              ? 'Lock Slots'
+              : params.style === 'rte' || params.style === 'ste'
+                ? 'Tongue Relief'
+                : 'Fit Offset';
+
+  const cardOffsetValue =
+    params.style === 'bag'
+      ? params.wrapTurnIn
+      : params.style === 'rsc'
+        ? (params.width + comp.boardThickness) / 2
+        : params.style === 'crashlock'
+          ? params.crashlockHangTab !== false
+            ? (params.crashlockHangTabHeight ?? 28)
+            : 0
+          : params.style === 'gable'
+            ? (params.gablePeakHeight ?? Math.round(Math.max(24, Math.min(params.width * 0.52, 65))))
+            : params.style === 'reft'
+              ? Math.max(2.0, comp.boardThickness * 3 + 0.4)
+              : params.style === 'rte' || params.style === 'ste'
+                ? Math.max(1.0, comp.boardThickness * 2.5)
+                : params.style === 'magnetic'
+                  ? comp.hingeGutter
+                  : comp.lidInnerOffset;
+
+  const cardOffsetFormula =
+    params.style === 'bag'
+      ? `Ø${formatDim((params.bagHandleHoleRadius ?? 4) * 2, unit, 1)}${unit} × 8 holes`
+      : params.style === 'rsc'
+        ? 'Equal major / minor flaps (W/2)'
+        : params.style === 'crashlock'
+          ? params.crashlockHangTab !== false
+            ? `${params.crashlockHangSlotShape === 'euro' ? 'Euro slot' : 'Round hole'} · auto-lock`
+            : 'Hang tab off · tuck top'
+          : params.style === 'gable'
+            ? 'Carry ears + lock slits'
+            : params.style === 'reft'
+              ? (params.reftLockType ?? 'tabs') === 'cherry'
+                ? '4 base · 2 cherry slots'
+                : '4 base · 2 front slots'
+              : params.style === 'rte' || params.style === 'ste'
+                ? '2.5T tongue inset + slits'
+                : params.style === 'magnetic'
+                  ? 'Gutter = 2T + 0.6mm'
+                  : 'T + Wrap + Clear';
+
+  const sectionTitleClass =
+    'text-lg font-bold tracking-tight text-[#252019] dark:text-white truncate';
+  const colHeaderClass =
+    'py-2.5 px-3 text-[10px] uppercase tracking-[0.14em] text-[#6b6152] dark:text-[#b7b1a6] font-medium whitespace-nowrap';
+
   return (
-    <div className="flex-1 pdf-panel border border-[#c4b8a1] dark:border-[#2d3138] rounded-[6px] min-h-0 lg:h-full overflow-y-auto p-6 lg:p-8 pb-24 lg:pb-24">
-      <div className="max-w-5xl mx-auto space-y-6">
+    <div
+      data-silhouette-region="sheet"
+      className="flex-1 bg-transparent min-h-0 lg:h-full overflow-y-auto p-6 lg:p-8 pb-24 lg:pb-24"
+    >
+      <div className="max-w-5xl mx-auto space-y-8">
         {/* Header block with orthographic line-drawing preview */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 pb-5 border-b border-[#c4b8a1]/38 dark:border-[#2d3138]">
-          <div className="flex-1 min-w-0 space-y-3">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-[#c4b8a1]/45 dark:border-[#2d3138]">
+          <div className="flex-1 min-w-0 space-y-4">
             <div>
-              <div className="text-xs font-mono text-[#6b6152] dark:text-[#d8d4cc]">
-                {params.partNumber} ·{' '}
-                {params.style === 'rte'
-                  ? params.rteBottomSeal === 'glued'
-                    ? 'TOP TUCK + GLUED BOTTOM FOLDING CARTON'
-                    : 'REVERSE TUCK END (RTE) FOLDING CARTON'
-                  : params.style === 'reft'
-                    ? (params.reftLockType ?? 'tabs') === 'cherry'
-                      ? 'ROLL-END FRONT TUCK + CHERRY LOCKS (FEFCO 0427)'
-                      : 'ROLL-END FRONT TUCK (FEFCO 0427) MAILER'
-                    : params.style === 'gable'
-                      ? 'FOLDING GABLE CARRY BOX · CRASH-LOCK BASE'
-                      : params.style === 'bag'
-                        ? 'GUSSETED PAPER BAG CONSTRUCTION'
-                        : `${params.style.toUpperCase()} RIGID CONSTRUCTION`}
+              <div className="text-[10px] uppercase tracking-[0.14em] text-[#6b6152] dark:text-[#b7b1a6] font-medium">
+                <span className="font-mono">{params.partNumber}</span>
+                <span aria-hidden="true" className="mx-1.5">·</span>
+                <span>{styleLabel}</span>
               </div>
-              <h1 className="font-display text-2xl font-bold text-[#252019] dark:text-white mt-1 tracking-tight">
+              <h1 className="font-display text-2xl font-bold text-[#252019] dark:text-white mt-1.5 tracking-tight">
                 {params.partName}
               </h1>
-              <p className="text-sm text-[#4d453a] dark:text-[#ece9e2] mt-1">{params.materialLabel}</p>
+              <p className="text-xs text-[#6b6152] dark:text-[#b7b1a6] mt-1">{params.materialLabel}</p>
             </div>
-            <div className="font-mono text-xs text-[#4d453a] dark:text-[#ece9e2] tabular-nums space-y-1">
+
+            <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2">
               <div>
-                INTERNAL CAVITY: {formatDim(params.length, unit, 1)} × {formatDim(params.width, unit, 1)} ×{' '}
-                {formatDim(params.height, unit, 1)} {unit}
+                <div className="text-[10px] uppercase tracking-[0.14em] text-[#6b6152] dark:text-[#b7b1a6] font-medium">
+                  Cavity ({unit})
+                </div>
+                <div className="font-mono font-bold text-base tabular-nums text-[#252019] dark:text-white mt-0.5">
+                  {formatDim(params.length, unit, 1)} × {formatDim(params.width, unit, 1)} ×{' '}
+                  {formatDim(params.height, unit, 1)}
+                </div>
               </div>
               <div>
-                CALIPER T: {formatDim(params.boardThickness, unit, 2)} {unit} · WRAP:{' '}
-                {formatDim(params.wrapThickness, unit, 2)} {unit}
+                <div className="text-[10px] uppercase tracking-[0.14em] text-[#6b6152] dark:text-[#b7b1a6] font-medium">
+                  Caliper ({unit})
+                </div>
+                <div className="font-mono font-bold text-base tabular-nums text-[#252019] dark:text-white mt-0.5">
+                  {formatDim(params.boardThickness, unit, 2)}
+                </div>
+              </div>
+              <div>
+                <div className="text-[10px] uppercase tracking-[0.14em] text-[#6b6152] dark:text-[#b7b1a6] font-medium">
+                  Wrap ({unit})
+                </div>
+                <div className="font-mono font-normal text-base tabular-nums text-amber-700 dark:text-amber-400 mt-0.5">
+                  {formatDim(params.wrapThickness, unit, 2)}
+                </div>
               </div>
             </div>
           </div>
@@ -80,266 +242,209 @@ export function SpecSheetView({ dieline, params, onDeleteProject }: SpecSheetVie
           <BoxLineDrawingPreview params={params} />
         </div>
 
-        {/* 01. Material Thickness & Crease Compensation Formulas */}
+        {/* 01. Material Thickness & Crease Compensation */}
         <CollapsiblePanel
           panelId="spec.formulas"
-          title="01. Material Thickness & Crease Compensation Formulas"
+          title="01. Material & Crease Compensation"
+          titleClassName={sectionTitleClass}
           priority="high"
           variant="card"
-          summary={`T=${formatDim(comp.boardThickness, unit, 2)}${unit} · ${comp.method}`}
+          summary={`T ${formatDim(comp.boardThickness, unit, 2)} · ${comp.method}`}
+          headerActions={
+            <button
+              type="button"
+              onClick={() => setShowFormulas((v) => !v)}
+              aria-pressed={showFormulas}
+              className={`px-2 py-1 text-[10px] uppercase tracking-[0.12em] font-medium rounded border transition-colors cursor-pointer ${
+                showFormulas
+                  ? 'bg-[#5d4d38] border-[#453929] text-[#faf6ed] dark:bg-[#b5894f] dark:border-[#cfa268]/60 dark:text-[#111214]'
+                  : 'bg-[#efe9dc] dark:bg-[#23272e] border-[#c4b8a1]/45 dark:border-[#383d46] text-[#544c40] dark:text-[#d8d4cc] hover:text-[#252019] dark:hover:text-white'
+              }`}
+            >
+              {showFormulas ? 'Hide formulas' : 'Formulas'}
+            </button>
+          }
         >
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-px bg-[#c4b8a1]/25 dark:bg-[#2d3138] border border-[#c4b8a1]/38 dark:border-[#2d3138] rounded-lg overflow-hidden">
-            <div className="bg-[#f4efe4]/92 dark:bg-[#1f2226] p-4">
-              <div className="text-xs text-[#6b6152] dark:text-[#d8d4cc]">Board Caliper (T)</div>
-              <div className="text-xl font-mono font-semibold text-[#252019] dark:text-white tabular-nums mt-1">
-                {formatDim(comp.boardThickness, unit, 2)}{' '}
-                <span className="text-xs font-normal text-[#6b6152] dark:text-[#d8d4cc]">{unit}</span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[#c4b8a1]/25 dark:bg-[#2d3138] border border-[#c4b8a1]/35 dark:border-[#2d3138] rounded-lg overflow-hidden">
+            {[
+              {
+                label: 'Board Caliper',
+                value: formatDim(comp.boardThickness, unit, 2),
+                formula: 'Outer = Inner + 2T',
+                accent: false,
+              },
+              {
+                label: cardPitchLabel,
+                value: formatDim(cardPitchValue, unit, 2),
+                formula: cardPitchFormula,
+                accent: true,
+              },
+              {
+                label: cardBendLabel,
+                value: formatDim(cardBendValue, unit, 2),
+                formula: cardBendFormula,
+                accent: false,
+              },
+              {
+                label: cardOffsetLabel,
+                value: formatDim(cardOffsetValue, unit, 2),
+                formula: cardOffsetFormula,
+                accent: false,
+              },
+            ].map((item) => (
+              <div
+                key={item.label}
+                title={item.formula}
+                className="bg-[#faf7f0] dark:bg-[#1a1d21] p-4"
+              >
+                <div className="text-[10px] uppercase tracking-[0.14em] text-[#6b6152] dark:text-[#b7b1a6] font-medium">
+                  {item.label} ({unit})
+                </div>
+                <div
+                  className={`font-mono font-bold text-xl tabular-nums mt-1.5 ${
+                    item.accent
+                      ? 'text-amber-700 dark:text-amber-400'
+                      : 'text-[#252019] dark:text-white'
+                  }`}
+                >
+                  {item.value}
+                </div>
+                {showFormulas && (
+                  <div className="text-xs font-mono text-[#6b6152] dark:text-[#b7b1a6] leading-snug mt-1.5">
+                    {item.formula}
+                  </div>
+                )}
               </div>
-              <div className="text-[11px] text-[#6b6152] dark:text-[#d8d4cc] mt-1">
-                Outer dim = Inner + 2T
-              </div>
-            </div>
-            <div className="bg-[#f4efe4]/92 dark:bg-[#1f2226] p-4">
-              <div className="text-xs text-[#6b6152] dark:text-[#d8d4cc]">
-                {params.style === 'rte' ||
-                params.style === 'bag' ||
-                params.style === 'reft' ||
-                params.style === 'gable'
-                  ? 'Crease-to-Crease Pitch'
-                  : comp.method === 'v-groove'
-                    ? 'V-Groove Kerf Width'
-                    : 'Double-Crease Gap'}
-              </div>
-              <div className="text-xl font-mono font-semibold text-[#4e402e] dark:text-[#cfa268] tabular-nums mt-1">
-                {formatDim(
-                  params.style === 'rte' ||
-                    params.style === 'ste' ||
-                    params.style === 'crashlock' ||
-                    params.style === 'rsc' ||
-                    params.style === 'bag' ||
-                    params.style === 'reft' ||
-                    params.style === 'gable'
-                    ? comp.boardThickness
-                    : comp.method === 'v-groove'
-                      ? comp.vGrooveKerf
-                      : comp.doubleCreaseGap,
-                  unit,
-                  2
-                )}{' '}
-                <span className="text-xs font-normal text-[#6b6152] dark:text-[#d8d4cc]">{unit}</span>
-              </div>
-              <div className="text-[11px] text-[#6b6152] dark:text-[#d8d4cc] mt-1 font-mono">
-                {params.style === 'bag'
-                  ? 'Panel = Inner + 1T · Flat-Pack & 45° Gusset'
-                  : params.style === 'rsc'
-                    ? 'FEFCO 0201 · Panel = Inner + 1T · Flap = W/2'
-                    : params.style === 'ste'
-                      ? 'Straight Tuck · Both Covers on Back Panel'
-                      : params.style === 'crashlock'
-                        ? 'Auto-Lock Base · 45° Diagonal Glue Creases'
-                        : params.style === 'reft'
-                          ? `Roll Bridge = ${formatDim(comp.boardThickness * 3 + 0.4, unit, 2)}${unit} · 3T + 0.4mm Cavity`
-                          : params.style === 'gable'
-                            ? 'Panel = Inner + 1T · 45° Crash-Lock Base'
-                            : params.style === 'rte'
-                              ? 'Panel = Inner + 1T · Body = H + 2T'
-                              : comp.method === 'v-groove'
-                                ? '2·(T−web)·tan(θ/2)'
-                                : 'Δ = 1.0 × T'}
-              </div>
-            </div>
-            <div className="bg-[#f4efe4]/92 dark:bg-[#1f2226] p-4">
-              <div className="text-xs text-[#6b6152] dark:text-[#d8d4cc]">
-                {params.style === 'rte' ||
-                params.style === 'ste' ||
-                params.style === 'crashlock' ||
-                params.style === 'rsc' ||
-                params.style === 'bag' ||
-                params.style === 'reft' ||
-                params.style === 'gable'
-                  ? '90° Fold Bend Allowance'
-                  : comp.method === 'v-groove'
-                    ? 'Milled Cut Depth'
-                    : '90° Bend Allowance'}
-              </div>
-              <div className="text-xl font-mono font-semibold text-[#252019] dark:text-white tabular-nums mt-1">
-                {formatDim(
-                  params.style !== 'rte' &&
-                    params.style !== 'ste' &&
-                    params.style !== 'crashlock' &&
-                    params.style !== 'rsc' &&
-                    params.style !== 'bag' &&
-                    params.style !== 'reft' &&
-                    params.style !== 'gable' &&
-                    comp.method === 'v-groove'
-                    ? comp.vGrooveDepth
-                    : comp.bendAllowance,
-                  unit,
-                  2
-                )}{' '}
-                <span className="text-xs font-normal text-[#6b6152] dark:text-[#d8d4cc]">{unit}</span>
-              </div>
-              <div className="text-[11px] text-[#6b6152] dark:text-[#d8d4cc] mt-1 font-mono">
-                {params.style !== 'rte' &&
-                params.style !== 'ste' &&
-                params.style !== 'crashlock' &&
-                params.style !== 'rsc' &&
-                params.style !== 'bag' &&
-                params.style !== 'reft' &&
-                params.style !== 'gable' &&
-                comp.method === 'v-groove'
-                  ? `Web ${formatDim(params.vGrooveWeb, unit, 2)}${unit} retained`
-                  : `(π/2) × K(${params.kFactor}) × T`}
-              </div>
-            </div>
-            <div className="bg-[#f4efe4]/92 dark:bg-[#1f2226] p-4">
-              <div className="text-xs text-[#6b6152] dark:text-[#d8d4cc]">
-                {params.style === 'bag'
-                  ? 'Top Cuff & Handle Holes'
-                  : params.style === 'rsc'
-                    ? 'Slot Width / Flap Height'
-                    : params.style === 'crashlock'
-                      ? 'Hanging Slot Flap Height'
-                      : params.style === 'gable'
-                        ? 'Gable Peak Rise'
-                        : params.style === 'reft'
-                          ? (params.reftLockType ?? 'tabs') === 'cherry'
-                            ? 'Base & Cherry Lock Slots'
-                            : 'Base & Front Lock Slots'
-                          : params.style === 'rte' || params.style === 'ste'
-                            ? 'Tongue Side Relief'
-                            : 'Telescoping / Hinge Offset'}
-              </div>
-              <div className="text-xl font-mono font-semibold text-[#252019] dark:text-white tabular-nums mt-1">
-                {formatDim(
-                  params.style === 'bag'
-                    ? params.wrapTurnIn
-                    : params.style === 'rsc'
-                      ? (params.width + comp.boardThickness) / 2
-                      : params.style === 'crashlock'
-                        ? params.crashlockHangTab !== false
-                          ? (params.crashlockHangTabHeight ?? 28)
-                          : 0
-                        : params.style === 'gable'
-                          ? params.gablePeakHeight ?? Math.round(Math.max(24, Math.min(params.width * 0.52, 65)))
-                          : params.style === 'reft'
-                            ? Math.max(2.0, comp.boardThickness * 3 + 0.4)
-                            : params.style === 'rte' || params.style === 'ste'
-                              ? Math.max(1.0, comp.boardThickness * 2.5)
-                              : params.style === 'magnetic'
-                                ? comp.hingeGutter
-                                : comp.lidInnerOffset,
-                  unit,
-                  2
-                )}{' '}
-                <span className="text-xs font-normal text-[#6b6152] dark:text-[#d8d4cc]">{unit}</span>
-              </div>
-              <div className="text-[11px] text-[#6b6152] dark:text-[#d8d4cc] mt-1 font-mono">
-                {params.style === 'bag'
-                  ? `Ø${formatDim((params.bagHandleHoleRadius ?? 4) * 2, unit, 1)}${unit} × 8 punched holes`
-                  : params.style === 'rsc'
-                    ? 'Equal top & bottom major/minor flaps'
-                    : params.style === 'crashlock'
-                      ? params.crashlockHangTab !== false
-                        ? `${params.crashlockHangSlotShape === 'euro' ? 'Euro peg slot' : 'Round peg hole'} · pre-glued auto-lock`
-                        : 'Hanging tab disabled · tuck top'
-                      : params.style === 'gable'
-                        ? 'Notched carry ears + end-wall lock slits'
-                        : params.style === 'reft'
-                          ? (params.reftLockType ?? 'tabs') === 'cherry'
-                            ? '4 base slots · 2 side cherry-lock slots'
-                            : '4 base slots · 2 front lock slots'
-                          : params.style === 'rte' || params.style === 'ste'
-                            ? '2.5T tongue inset + lock slits'
-                            : params.style === 'magnetic'
-                              ? 'Gutter = 2T + 0.6mm'
-                              : params.style === 'telescoping'
-                                ? 'T + Wrap + Clear (+2T flap axis)'
-                                : 'T + Wrap + Clear (+2T flaps)'}
-              </div>
-            </div>
+            ))}
           </div>
         </CollapsiblePanel>
 
-        {/* 02. Component BOM & Blank Dimensions Table */}
+        {/* 02. Component Cut Sheet */}
         <CollapsiblePanel
           panelId="spec.bom"
-          title="02. Component Cut Sheet & Blank Schedule"
+          title="02. Component Cut Sheet"
+          titleClassName={sectionTitleClass}
           priority="high"
           variant="card"
-          summary={`${dieline.components.length} components`}
+          summary={`${dieline.components.length} parts · ${unit}`}
         >
-          <div className="bg-[#f4efe4]/92 dark:bg-[#1f2226] border border-[#c4b8a1]/38 dark:border-[#2d3138] rounded-lg overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+          <div className="bg-[#faf7f0] dark:bg-[#1a1d21] border border-[#c4b8a1]/35 dark:border-[#2d3138] rounded-lg overflow-x-auto">
+            <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#c4b8a1]/25 dark:border-[#2d3138] bg-[#dfd5c2] dark:bg-[#25292f] text-[#4d453a] dark:text-[#ece9e2]">
-                  <th className="py-2.5 px-3 font-semibold">Part Code</th>
-                  <th className="py-2.5 px-3 font-semibold">Component</th>
-                  <th className="py-2.5 px-3 font-semibold text-right">Assembled Outer ({unit})</th>
-                  <th className="py-2.5 px-3 font-semibold text-right">Flat Board Blank ({unit})</th>
-                  <th className="py-2.5 px-3 font-semibold text-right">Wrap Sheet ({unit})</th>
-                  <th className="py-2.5 px-3 font-semibold text-right">Cut / Crease ({unit})</th>
-                  <th className="py-2.5 px-3 font-semibold">Engineering Notes</th>
+                <tr className="border-b border-[#c4b8a1]/30 dark:border-[#2d3138] bg-[#ebe4d5]/70 dark:bg-[#23272e]">
+                  <th className={colHeaderClass} title="Part code identifier">
+                    Part
+                  </th>
+                  <th className={colHeaderClass} title="Component name">
+                    Name
+                  </th>
+                  <th
+                    className={`${colHeaderClass} text-right`}
+                    title={`Assembled outer dimensions L × W × H (${unit})`}
+                  >
+                    Outer
+                  </th>
+                  <th
+                    className={`${colHeaderClass} text-right`}
+                    title={`Flat board blank width × height (${unit})`}
+                  >
+                    Flat Blank
+                  </th>
+                  <th
+                    className={`${colHeaderClass} text-right`}
+                    title={`Overwrap sheet dimensions (${unit})`}
+                  >
+                    Wrap
+                  </th>
+                  <th
+                    className={`${colHeaderClass} text-right`}
+                    title={`Total die-cut / crease rule length (${unit})`}
+                  >
+                    Cut / Crease
+                  </th>
+                  <th className={colHeaderClass} title="Key tolerances and fold specifications">
+                    Notes
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#c4b8a1]/22 dark:divide-[#2d3138]">
                 {dieline.components.map((c) => (
-                  <tr key={c.id} className="hover:bg-[#dcebd5] dark:hover:bg-[#25292f]/80">
-                    <td className="py-3 px-3 font-mono font-semibold text-[#252019] dark:text-white whitespace-nowrap">
+                  <tr
+                    key={c.id}
+                    className="hover:bg-[#ebe4d5]/45 dark:hover:bg-[#25292f]/75 transition-colors"
+                  >
+                    <td className="py-3.5 px-3 font-mono font-bold text-base tabular-nums text-[#252019] dark:text-white whitespace-nowrap">
                       {c.code}
                     </td>
-                    <td className="py-3 px-3 text-[#383127] dark:text-[#dcd6cb] whitespace-nowrap">{c.name}</td>
-                    <td className="py-3 px-3 font-mono tabular-nums text-right text-[#383127] dark:text-[#dcd6cb] whitespace-nowrap">
+                    <td className="py-3.5 px-3 text-xs font-medium text-[#544c40] dark:text-[#dcd6cb] whitespace-nowrap">
+                      {c.name}
+                    </td>
+                    <td className="py-3.5 px-3 font-mono font-bold text-base tabular-nums text-right text-[#252019] dark:text-white whitespace-nowrap">
                       {formatDim(c.outerDimensions.l, unit, 1)} × {formatDim(c.outerDimensions.w, unit, 1)} ×{' '}
                       {formatDim(c.outerDimensions.h, unit, 1)}
                     </td>
-                    <td className="py-3 px-3 font-mono tabular-nums text-right font-semibold text-[#252019] dark:text-white whitespace-nowrap">
+                    <td className="py-3.5 px-3 font-mono font-bold text-base tabular-nums text-right text-[#252019] dark:text-white whitespace-nowrap">
                       {formatDim(c.flatBlankWidth, unit, 1)} × {formatDim(c.flatBlankHeight, unit, 1)}
                     </td>
-                    <td className="py-3 px-3 font-mono tabular-nums text-right text-[#7b5812] dark:text-[#cfa268] whitespace-nowrap">
+                    <td className="py-3.5 px-3 font-mono font-normal text-sm tabular-nums text-right text-amber-700 dark:text-amber-400 whitespace-nowrap">
                       {c.wrapSheetWidth && c.wrapSheetHeight
                         ? `${formatDim(c.wrapSheetWidth, unit, 1)} × ${formatDim(c.wrapSheetHeight, unit, 1)}`
                         : '—'}
                     </td>
-                    <td className="py-3 px-3 font-mono tabular-nums text-right text-[#4d453a] dark:text-[#ece9e2] whitespace-nowrap">
+                    <td className="py-3.5 px-3 font-mono font-normal text-sm tabular-nums text-right text-sky-700 dark:text-sky-400 whitespace-nowrap">
                       {formatDim(c.cutLengthMm, unit, 0)} / {formatDim(c.creaseLengthMm, unit, 0)}
                     </td>
-                    <td className="py-3 px-3 text-[#4d453a] dark:text-[#ece9e2]">{c.notes}</td>
+                    <td
+                      title={c.notes}
+                      className="py-3.5 px-3 text-xs font-normal text-[#6b6152] dark:text-[#b7b1a6] leading-snug max-w-[28ch]"
+                    >
+                      {condenseEngineeringNote(c.notes)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          <p className="text-xs text-[#6b6152] dark:text-[#b7b1a6] mt-2.5 leading-snug">
+            All dimensions in {unit}. Hover any note for full wording.
+          </p>
         </CollapsiblePanel>
 
-        {/* 03. Mill Sheet Nesting & Yield Estimate (Low Priority Collapsible) */}
+        {/* 03. Sheet Yield Estimate */}
         <CollapsiblePanel
           panelId="spec.yield"
           title={`03. ${
             params.style === 'bag'
-              ? 'Paper Bag Sheet'
+              ? 'Paper Bag'
               : params.style === 'rte' || params.style === 'ste' || params.style === 'crashlock'
-                ? 'Carton Sheet'
+                ? 'Carton'
                 : params.style === 'gable'
-                  ? 'Gable Box Carton Sheet'
+                  ? 'Gable Carton'
                   : params.style === 'reft' || params.style === 'rsc'
-                    ? 'Corrugated Board Sheet'
-                    : 'Greyboard Mill Sheet'
-          } Yield Estimate`}
+                    ? 'Corrugated'
+                    : 'Mill Sheet'
+          } Yield`}
+          titleClassName={sectionTitleClass}
           priority="low"
           variant="card"
-          summary={`${MILL_SHEETS.length} sheet stocks`}
+          summary={`${MILL_SHEETS.length} stocks · 8 mm gutter`}
         >
           {dieline.components[0] && (
-            <div className="bg-[#f4efe4]/92 dark:bg-[#1f2226] border border-[#c4b8a1]/38 dark:border-[#2d3138] rounded-lg overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
+            <div className="bg-[#faf7f0] dark:bg-[#1a1d21] border border-[#c4b8a1]/35 dark:border-[#2d3138] rounded-lg overflow-x-auto">
+              <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[#c4b8a1]/25 dark:border-[#2d3138] bg-[#dfd5c2] dark:bg-[#25292f] text-[#4d453a] dark:text-[#ece9e2]">
-                    <th className="py-2.5 px-3 font-semibold">Mill Sheet Stock</th>
-                    <th className="py-2.5 px-3 font-semibold text-right">Sheet Size (mm)</th>
-                    <th className="py-2.5 px-3 font-semibold text-right">Blanks / Sheet</th>
-                    <th className="py-2.5 px-3 font-semibold">Optimal Grain</th>
-                    <th className="py-2.5 px-3 font-semibold text-right">Material Yield</th>
+                  <tr className="border-b border-[#c4b8a1]/30 dark:border-[#2d3138] bg-[#ebe4d5]/70 dark:bg-[#23272e]">
+                    <th className={colHeaderClass}>Stock</th>
+                    <th className={`${colHeaderClass} text-right`} title="Sheet size in millimetres">
+                      Sheet (mm)
+                    </th>
+                    <th className={`${colHeaderClass} text-right`} title="Nested blanks per mill sheet">
+                      Blanks
+                    </th>
+                    <th className={colHeaderClass}>Grain</th>
+                    <th className={`${colHeaderClass} text-right`} title="Material surface yield percentage">
+                      Yield
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#c4b8a1]/22 dark:divide-[#2d3138]">
@@ -351,16 +456,23 @@ export function SpecSheetView({ dieline, params, onDeleteProject }: SpecSheetVie
                       dieline.components[0].flatBlankHeight
                     );
                     return (
-                      <tr key={ms.name} className="hover:bg-[#dcebd5] dark:hover:bg-[#25292f]/80">
-                        <td className="py-2.5 px-3 font-medium text-[#252019] dark:text-white">{ms.name}</td>
-                        <td className="py-2.5 px-3 font-mono tabular-nums text-right text-[#4d453a] dark:text-[#ece9e2]">
-                          {ms.w} × {ms.h}
+                      <tr
+                        key={ms.name}
+                        className="hover:bg-[#ebe4d5]/45 dark:hover:bg-[#25292f]/75 transition-colors"
+                      >
+                        <td className="py-3 px-3 text-xs font-medium text-[#252019] dark:text-white whitespace-nowrap">
+                          {ms.name}
                         </td>
-                        <td className="py-2.5 px-3 font-mono tabular-nums text-right font-semibold text-[#4e402e] dark:text-[#cfa268]">
+                        <td className="py-3 px-3 font-mono font-normal text-sm tabular-nums text-right text-[#544c40] dark:text-[#dcd6cb] whitespace-nowrap">
+                          {ms.size}
+                        </td>
+                        <td className="py-3 px-3 font-mono font-bold text-base tabular-nums text-right text-amber-700 dark:text-amber-400 whitespace-nowrap">
                           {res.ups} up
                         </td>
-                        <td className="py-2.5 px-3 text-[#4d453a] dark:text-[#ece9e2]">{res.orientation}</td>
-                        <td className="py-2.5 px-3 font-mono tabular-nums text-right text-[#252019] dark:text-white">
+                        <td className="py-3 px-3 text-xs text-[#6b6152] dark:text-[#b7b1a6] whitespace-nowrap">
+                          {res.orientation}
+                        </td>
+                        <td className="py-3 px-3 font-mono font-bold text-base tabular-nums text-right text-[#252019] dark:text-white whitespace-nowrap">
                           {res.yieldPct.toFixed(1)}%
                         </td>
                       </tr>
@@ -374,11 +486,11 @@ export function SpecSheetView({ dieline, params, onDeleteProject }: SpecSheetVie
 
         {/* Bottom Project Management: Delete Project */}
         {onDeleteProject && (
-          <div className="pt-4 border-t border-[#c4b8a1]/45 dark:border-[#2d3138] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="pt-5 border-t border-[#c4b8a1]/45 dark:border-[#2d3138] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-xs font-semibold text-[#252019] dark:text-white">Remove project</div>
-              <p className="text-[11px] text-[#6b6152] dark:text-[#d8d4cc] mt-0.5 truncate">
-                Permanently delete “{params.partName || 'Untitled Box'}” from this workspace.
+              <div className="text-sm font-semibold text-[#252019] dark:text-white">Remove project</div>
+              <p className="text-xs text-[#6b6152] dark:text-[#b7b1a6] mt-0.5 truncate">
+                Delete “{params.partName || 'Untitled Box'}” from this workspace.
               </p>
             </div>
             {confirmDelete ? (

@@ -7318,10 +7318,13 @@ export function CompartmentDesignView({
   );
 
   return (
-    <div className="flex-1 flex flex-col gap-2.5 min-w-0 min-h-0 lg:h-full">
+    <div className="flex-1 flex flex-col gap-2.5 lg:gap-0 min-w-0 min-h-0 lg:h-full">
       {/* Multi-Drawer Special Case Selector Bar */}
       {params.style === 'drawer' && drawerCount > 1 && onSelectDrawerIndex && (
-        <div className="pdf-panel border border-[#c4b8a1] dark:border-[#3d4450] rounded-[6px] px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div
+          data-silhouette-region="insert-drawers"
+          className="bg-transparent border-b border-[#d6ccb8]/70 dark:border-[#2d3138] px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0"
+        >
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-[11px] font-semibold tracking-wide text-[#6b6152] dark:text-[#d8d4cc] mr-1">
               Drawer Insert:
@@ -7370,7 +7373,10 @@ export function CompartmentDesignView({
       )}
 
       {/* Top Engineering Tool Ribbon */}
-      <div className="pdf-mint-pill rounded-[14px] px-3.5 py-1.5 flex flex-wrap items-center justify-between gap-2.5 shrink-0 relative z-30 mx-auto max-w-full">
+      <div
+        data-silhouette-region="insert-ribbon"
+        className="bg-transparent border-b border-[#d6ccb8]/70 dark:border-[#2d3138] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2.5 shrink-0 relative z-30 w-full"
+      >
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Paper vs Foam Mode Toggle */}
           <div className="inline-flex p-0.5 bg-[#dfd5c2] dark:bg-[#313742] border border-[#c4b8a1]/38 dark:border-[#343a44] rounded-lg">
@@ -7694,10 +7700,13 @@ export function CompartmentDesignView({
       </div>
 
       {/* Main Workspace Grid: Left Tool Palette (Paper) + 3D Canvas + Right Inspector & Live Dieline */}
-      <div className="flex-1 flex flex-col lg:flex-row gap-3 min-h-0">
+      <div className="flex-1 flex flex-col lg:flex-row gap-3 lg:gap-0 min-h-0">
         {/* Paper Tool Palette */}
         {mode === 'paper' && (
-          <aside className="w-full lg:w-52 pdf-panel border border-[#c4b8a1] dark:border-[#3d4450] rounded-[6px] flex lg:flex-col overflow-x-auto lg:overflow-y-auto shrink-0">
+          <aside
+            data-silhouette-region="insert-sidebar"
+            className="w-full lg:w-52 bg-transparent border-b lg:border-b-0 lg:border-r border-[#d6ccb8]/70 dark:border-[#2d3138] flex lg:flex-col overflow-x-auto lg:overflow-y-auto shrink-0"
+          >
             <CollapsiblePanel
               panelId="compartment.tools"
               title="3D Mesh Tools"
@@ -7865,7 +7874,10 @@ export function CompartmentDesignView({
         )}
 
         {/* Center 3D CAD Column: Canvas Viewport + Bottom Viewport Controls Panel */}
-        <div className="flex-1 flex flex-col min-h-[380px] min-w-0">
+        <div
+          data-silhouette-region="insert-canvas"
+          className="flex-1 flex flex-col min-h-[380px] min-w-0"
+        >
           <div
             ref={viewportStageRef}
             className="relative flex-1 min-h-[340px] overflow-hidden"
@@ -8648,7 +8660,10 @@ export function CompartmentDesignView({
         </div>
 
         {/* Right Column: Inspector */}
-        <aside className="w-full lg:w-[388px] pdf-panel border border-[#c4b8a1] dark:border-[#3d4450] rounded-[6px] flex flex-col min-h-0 shrink-0 overflow-hidden">
+        <aside
+          data-silhouette-region="insert-inspector"
+          className="w-full lg:w-[388px] bg-transparent border-t lg:border-t-0 lg:border-l border-[#d6ccb8]/70 dark:border-[#2d3138] flex flex-col min-h-0 shrink-0 overflow-hidden"
+        >
           <div className="overflow-y-auto flex-1 min-h-0 divide-y divide-[#c4b8a1]/24">
             {/* Shared Scene & Lighting Controls (Synced with Assembly 3D) */}
             <CollapsiblePanel

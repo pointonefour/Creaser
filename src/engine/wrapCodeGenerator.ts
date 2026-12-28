@@ -1,6 +1,7 @@
 import QRCode from 'qrcode';
 import JsBarcode from 'jsbarcode';
 import { WrapCodeMeta } from '../types/dieline';
+import { buildSvgPaintDefXml } from './wrapFillEngine';
 
 export interface GeneratedCodeSvgResult {
   dataUrl: string;
@@ -35,14 +36,32 @@ function buildQrSvg(meta: WrapCodeMeta): GeneratedCodeSvgResult {
     }
   }
 
-  const bgRect =
-    bg && bg !== 'transparent'
-      ? `<rect x="0" y="0" width="${total}" height="${total}" fill="${escapeXml(bg)}" />`
-      : '';
+  const fgBuilt = buildSvgPaintDefXml('qr-fg-fill', meta.fgFill, fg, {
+    x: 0,
+    y: 0,
+    w: total,
+    h: total,
+  });
+  const bgTransparent = !bg || bg === 'transparent';
+  const bgBuilt = !bgTransparent
+    ? buildSvgPaintDefXml('qr-bg-fill', meta.bgFill, bg, {
+        x: 0,
+        y: 0,
+        w: total,
+        h: total,
+      })
+    : null;
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="240" height="240" shape-rendering="crispEdges">${bgRect}<path d="${pathD}" fill="${escapeXml(
-    fg
-  )}" /></svg>`;
+  const defsList: string[] = [];
+  if (fgBuilt.defXml) defsList.push(fgBuilt.defXml);
+  if (bgBuilt?.defXml) defsList.push(bgBuilt.defXml);
+  const defsBlock = defsList.length > 0 ? `<defs>${defsList.join('')}</defs>` : '';
+
+  const bgRect = bgBuilt
+    ? `<rect x="0" y="0" width="${total}" height="${total}" fill="${bgBuilt.paintAttr}" />`
+    : '';
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="240" height="240" shape-rendering="crispEdges">${defsBlock}${bgRect}<path d="${pathD}" fill="${fgBuilt.paintAttr}" /></svg>`;
 
   return {
     dataUrl: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
@@ -133,6 +152,57 @@ function buildBarcodeSvg(meta: WrapCodeMeta): GeneratedCodeSvgResult {
 
   if (!svgEl.getAttribute('viewBox')) {
     svgEl.setAttribute('viewBox', `0 0 ${wAttr} ${hAttr}`);
+  }
+
+  const fgIsRich = meta.fgFill && meta.fgFill.mode !== 'solid';
+  const bgIsRich = bg !== 'transparent' && meta.bgFill && meta.bgFill.mode !== 'solid';
+  if (fgIsRich || bgIsRich) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const parser = new DOMParser();
+    const defsEl = document.createElementNS(ns, 'defs');
+    const bounds = { x: 0, y: 0, w: wAttr, h: hAttr };
+    const fgBuilt = fgIsRich
+      ? buildSvgPaintDefXml('bc-fg-fill', meta.fgFill, fg, bounds)
+      : null;
+    const bgBuilt = bgIsRich
+      ? buildSvgPaintDefXml('bc-bg-fill', meta.bgFill, bg, bounds)
+      : null;
+
+    if (fgBuilt?.defXml) {
+      const node = parser.parseFromString(`<svg xmlns="${ns}">${fgBuilt.defXml}</svg>`, 'image/svg+xml')
+        .documentElement.firstChild;
+      if (node) defsEl.appendChild(document.importNode(node, true));
+    }
+    if (bgBuilt?.defXml) {
+      const node = parser.parseFromString(`<svg xmlns="${ns}">${bgBuilt.defXml}</svg>`, 'image/svg+xml')
+        .documentElement.firstChild;
+      if (node) defsEl.appendChild(document.importNode(node, true));
+    }
+    svgEl.insertBefore(defsEl, svgEl.firstChild);
+
+    if (bgBuilt) {
+      const firstRect = svgEl.querySelector('rect');
+      if (firstRect) firstRect.setAttribute('fill', bgBuilt.paintAttr);
+    }
+    if (fgBuilt) {
+      const groups = svgEl.querySelectorAll('g');
+      groups.forEach((g) => {
+        if (g.getAttribute('style')?.includes('fill:') || g.hasAttribute('fill')) {
+          g.setAttribute('fill', fgBuilt.paintAttr);
+          const st = g.getAttribute('style');
+          if (st) {
+            g.setAttribute('style', st.replace(/fill\s*:\s*[^;]+/gi, `fill:${fgBuilt.paintAttr}`));
+          }
+        }
+      });
+      svgEl.querySelectorAll('rect').forEach((r, idx) => {
+        if (idx === 0 && bgIsRich) return;
+        const rf = (r.getAttribute('fill') || '').toLowerCase();
+        if (rf !== bg.toLowerCase() && rf !== 'none' && !rf.includes('bc-bg-fill')) {
+          r.setAttribute('fill', fgBuilt.paintAttr);
+        }
+      });
+    }
   }
 
   const serialized = new XMLSerializer().serializeToString(svgEl);

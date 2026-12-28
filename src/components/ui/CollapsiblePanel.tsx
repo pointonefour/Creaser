@@ -85,6 +85,7 @@ export interface CollapsiblePanelProps {
   variant?: 'section' | 'card' | 'hud';
   className?: string;
   bodyClassName?: string;
+  titleClassName?: string;
   children: React.ReactNode;
 }
 
@@ -99,6 +100,7 @@ export function CollapsiblePanel({
   variant = 'section',
   className = '',
   bodyClassName = '',
+  titleClassName,
   children,
 }: CollapsiblePanelProps) {
   const resolvedDefault = defaultOpen ?? priority === 'high';
@@ -129,7 +131,7 @@ export function CollapsiblePanel({
       : `w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left transition-colors ${
           isOpen
             ? 'border-b border-[#c4b8a1]/28 dark:border-[#2d3138] bg-[#dfd5c2]/65 dark:bg-[#22262c]'
-            : 'hover:bg-[#dcd2be]/65 dark:hover:bg-[#22262c]/70'
+            : 'hover:bg-[#dcd2be]/65 dark:hover:bg-[#2c313a]/70'
         }`;
 
   return (
@@ -147,8 +149,13 @@ export function CollapsiblePanel({
         aria-expanded={isOpen}
         className={`${headerClasses} cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5d4d38]/60 dark:focus-visible:ring-[#cfa268]/60`}
       >
-        <div className="min-w-0 flex-1 flex items-center gap-2">
-          <span className="text-xs font-semibold tracking-tight text-[#252019] dark:text-white truncate">
+        <div className="min-w-0 flex-1 flex items-baseline gap-2.5">
+          <span
+            className={
+              titleClassName ??
+              'text-xs font-semibold tracking-tight text-[#252019] dark:text-white truncate'
+            }
+          >
             {title}
           </span>
           {summary && (

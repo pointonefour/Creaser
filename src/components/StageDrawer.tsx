@@ -309,7 +309,7 @@ export function StageDrawer({
       }
       className={
         embedded
-          ? `w-[336px] shrink-0 h-full bg-[#faf7f0] dark:bg-[#181a1d] border-l border-[#d6ccb8] dark:border-[#323842] flex flex-col overflow-hidden fc-slide-drawer ${
+          ? `w-[336px] shrink-0 h-full bg-transparent border-l border-[#d6ccb8]/80 dark:border-[#323842] flex flex-col overflow-hidden fc-slide-drawer ${
               isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
             }`
           : `fixed inset-x-0 bottom-0 w-full max-h-[74dvh] pb-[env(safe-area-inset-bottom)] z-50 studio-panel rounded-t-2xl border-b-0 flex flex-col overflow-hidden fc-slide-drawer ${

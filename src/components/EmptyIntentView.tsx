@@ -1,4 +1,4 @@
-import { FormEvent, memo, useMemo, useRef, useState } from 'react';
+import { FormEvent, useMemo, useRef, useState } from 'react';
 import { AlertCircle, ArrowRight, ArrowUp, ChevronDown, Compass, FolderOpen, X } from 'lucide-react';
 import { AgentClarification, DielineAgentResponse, EXAMPLE_INTENTS } from '../agent/dielineAgent';
 import {
@@ -8,8 +8,9 @@ import {
   getBoxStyleDisplayLabel,
 } from '../engine/projectFile';
 import { BUILTIN_PRESETS, formatDim } from '../engine/presets';
-import { BoxParams, SavedPreset } from '../types/dieline';
-import { FlatDielineSilhouette, TemplateLineArt } from './TemplateLineArt';
+import { BoxParams } from '../types/dieline';
+import { TemplateLineArt } from './TemplateLineArt';
+import { HomeAmbientBackdrop } from './HomeAmbientBackdrop';
 
 interface EmptyIntentViewProps {
   projects: ProjectDocument[];
@@ -31,55 +32,6 @@ interface EmptyIntentViewProps {
   lastResponse?: DielineAgentResponse | null;
 }
 
-interface MarqueeBandConfig {
-  id: string;
-  direction: 'left' | 'right';
-  durationSec: number;
-  opacity: number;
-  presets: SavedPreset[];
-  itemHeight: number;
-  itemWidth: number;
-}
-
-const MARQUEE_BANDS: MarqueeBandConfig[] = [
-  {
-    id: 'band-1',
-    direction: 'right',
-    durationSec: 68,
-    opacity: 0.18,
-    presets: [BUILTIN_PRESETS[0], BUILTIN_PRESETS[2], BUILTIN_PRESETS[4], BUILTIN_PRESETS[6]],
-    itemHeight: 150,
-    itemWidth: 230,
-  },
-  {
-    id: 'band-2',
-    direction: 'left',
-    durationSec: 82,
-    opacity: 0.145,
-    presets: [BUILTIN_PRESETS[1], BUILTIN_PRESETS[5], BUILTIN_PRESETS[3], BUILTIN_PRESETS[7]],
-    itemHeight: 168,
-    itemWidth: 252,
-  },
-  {
-    id: 'band-3',
-    direction: 'right',
-    durationSec: 74,
-    opacity: 0.16,
-    presets: [BUILTIN_PRESETS[6], BUILTIN_PRESETS[0], BUILTIN_PRESETS[7], BUILTIN_PRESETS[2]],
-    itemHeight: 156,
-    itemWidth: 236,
-  },
-  {
-    id: 'band-4',
-    direction: 'left',
-    durationSec: 90,
-    opacity: 0.135,
-    presets: [BUILTIN_PRESETS[4], BUILTIN_PRESETS[3], BUILTIN_PRESETS[1], BUILTIN_PRESETS[5]],
-    itemHeight: 146,
-    itemWidth: 224,
-  },
-];
-
 const SHORT_TEMPLATE_NAMES: Record<string, string> = {
   'preset-fragrance-tele': 'Lid & Base',
   'preset-watch-shoulder': 'Neck & Shoulder',
@@ -93,72 +45,6 @@ const SHORT_TEMPLATE_NAMES: Record<string, string> = {
   'preset-retail-ste': 'Straight Tuck',
   'preset-retail-crashlock': 'Crash-Lock',
 };
-
-/**
- * Memoized ambient background layer so template hover animations never re-render the SVG silhouettes.
- */
-const AmbientDielineBackdrop = memo(function AmbientDielineBackdrop() {
-  const bandItems = useMemo(
-    () =>
-      MARQUEE_BANDS.map((band) => ({
-        ...band,
-        sequence: [...band.presets, ...band.presets, ...band.presets, ...band.presets],
-      })),
-    []
-  );
-
-  return (
-    <div
-      aria-hidden="true"
-      className="absolute inset-0 overflow-hidden pointer-events-none select-none flex flex-col justify-between py-4"
-    >
-      {bandItems.map((band) => (
-        <div
-          key={band.id}
-          className="relative w-full overflow-hidden shrink-0"
-          style={{ height: band.itemHeight, opacity: band.opacity }}
-        >
-          <div
-            className={`flex items-center gap-16 w-max ${
-              band.direction === 'left' ? 'fc-marquee-track-left' : 'fc-marquee-track-right'
-            }`}
-            style={
-              {
-                '--fc-marquee-duration': `${band.durationSec}s`,
-              } as React.CSSProperties
-            }
-          >
-            {band.sequence.map((preset, idx) => (
-              <div
-                key={`${band.id}-${preset.id}-${idx}`}
-                className="shrink-0 flex items-center justify-center"
-                style={{ width: band.itemWidth, height: band.itemHeight }}
-              >
-                <FlatDielineSilhouette params={preset.params} className="w-full h-full" />
-              </div>
-            ))}
-          </div>
-        </div>
-      ))}
-
-      {/* Soft paper vignette keeps center typography calm and high-contrast */}
-      <div
-        className="absolute inset-0 dark:hidden"
-        style={{
-          background:
-            'radial-gradient(ellipse 68% 62% at 50% 42%, rgba(243,238,227,0.34) 0%, rgba(243,238,227,0.08) 60%, rgba(243,238,227,0.52) 100%)',
-        }}
-      />
-      <div
-        className="absolute inset-0 hidden dark:block"
-        style={{
-          background:
-            'radial-gradient(ellipse 68% 62% at 50% 42%, rgba(17,18,20,0.42) 0%, rgba(17,18,20,0.12) 60%, rgba(17,18,20,0.68) 100%)',
-        }}
-      />
-    </div>
-  );
-});
 
 export function EmptyIntentView({
   projects,
@@ -206,8 +92,8 @@ export function EmptyIntentView({
       className="relative flex-1 min-h-0 bg-[#f3eee3] dark:bg-[#141619] overflow-y-auto overflow-x-hidden"
       aria-label="Welcome to FormaCAD"
     >
-      {/* Layered horizontal looping template silhouettes */}
-      <AmbientDielineBackdrop />
+      {/* Layered artistic blueprint, isometric fold study & drafting-motif backdrop */}
+      <HomeAmbientBackdrop />
 
       <div className="relative z-10 min-h-full flex flex-col items-center justify-center px-5 sm:px-8 py-10 sm:py-12">
         <div className="w-full max-w-5xl space-y-6">
@@ -220,7 +106,7 @@ export function EmptyIntentView({
               <button
                 type="button"
                 onClick={onResumeProject}
-                className="group inline-flex items-center gap-3 pl-4 pr-3 py-2 rounded-lg bg-[#faf7f0]/92 dark:bg-[#181a1d]/94 hover:bg-[#fdfbf7] dark:hover:bg-[#282d35] border border-[#d6ccb8] dark:border-[#323842] hover:border-[#5d4d38]/60 dark:hover:border-[#c99a5b]/80 text-xs text-[#252019] dark:text-white shadow-[0_6px_20px_-14px_rgba(37,32,25,0.22)] transition-all duration-200 cursor-pointer max-w-full"
+                className="group inline-flex items-center gap-3 pl-4 pr-3 py-2 rounded-md bg-[#faf7f0]/92 dark:bg-[#181a1d]/94 hover:bg-[#fdfbf7] dark:hover:bg-[#282d35] border-[0.75px] border-[#d6ccb8] dark:border-[#323842] hover:border-[#5d4d38]/60 dark:hover:border-[#c99a5b]/80 text-xs text-[#252019] dark:text-white shadow-[0_6px_20px_-14px_rgba(37,32,25,0.22)] transition-all duration-200 cursor-pointer max-w-full"
               >
                 <span className="text-[#736858] dark:text-[#d4d0c8] whitespace-nowrap shrink-0">Paused project</span>
                 <span className="text-[#c4b8a1] dark:text-[#7e8592]" aria-hidden="true">·</span>
@@ -278,7 +164,7 @@ export function EmptyIntentView({
             style={{ animationDelay: '210ms' }}
           >
             <form onSubmit={handleSubmit} className="relative">
-              <div className="relative flex items-center bg-[#fdfbf7]/95 dark:bg-[#1c1f24]/95 border border-[#bdb097] dark:border-[#464d59] focus-within:border-[#5d4d38] dark:focus-within:border-[#c99a5b] focus-within:ring-4 focus-within:ring-[#5d4d38]/10 rounded-xl shadow-[0_10px_28px_-18px_rgba(37,32,25,0.26)] transition-all overflow-hidden">
+              <div className="relative flex items-center bg-[#fdfbf7]/95 dark:bg-[#1c1f24]/95 border-[0.75px] border-[#bdb097] dark:border-[#464d59] focus-within:border-[#5d4d38] dark:focus-within:border-[#c99a5b] focus-within:ring-4 focus-within:ring-[#5d4d38]/10 rounded-lg shadow-[0_10px_28px_-18px_rgba(37,32,25,0.26)] transition-all overflow-hidden">
                 {isInterpreting && (
                   <div
                     aria-hidden="true"
@@ -346,7 +232,7 @@ export function EmptyIntentView({
               <div
                 role="region"
                 aria-label="Clarifying question"
-                className="bg-[#fdfbf7] dark:bg-[#1c1f24] border border-[#cbc0ab] dark:border-[#3f4550] rounded-xl p-5 space-y-4 shadow-[0_8px_28px_-16px_rgba(37,32,25,0.16)] animate-fade-up"
+                className="bg-[#fdfbf7] dark:bg-[#1c1f24] border-[0.75px] border-[#cbc0ab] dark:border-[#3f4550] rounded-lg p-5 space-y-4 shadow-[0_8px_28px_-16px_rgba(37,32,25,0.16)] animate-fade-up"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="space-y-1">
@@ -442,7 +328,7 @@ export function EmptyIntentView({
                 onClick={() => setDiscoverOpen((v) => !v)}
                 aria-expanded={discoverOpen}
                 aria-controls="discover-projects-panel"
-                className={`inline-flex items-center gap-2.5 h-10 px-4 rounded-xl border text-xs font-semibold transition-all duration-300 cursor-pointer shrink-0 ${
+                className={`inline-flex items-center gap-2.5 h-10 px-4 rounded-lg border-[0.75px] text-xs font-semibold transition-all duration-300 cursor-pointer shrink-0 ${
                   discoverOpen
                     ? 'bg-[#faf7f0] dark:bg-[#181a1d] border-[#5d4d38]/55 dark:border-[#c99a5b]/75 text-[#252019] dark:text-white shadow-sm'
                     : 'bg-[#faf7f0]/92 dark:bg-[#181a1d]/94 hover:bg-[#fdfbf7] dark:hover:bg-[#282d35] border-[#d6ccb8] dark:border-[#323842] hover:border-[#5d4d38]/60 dark:hover:border-[#c99a5b]/80 text-[#252019] dark:text-white shadow-[0_6px_20px_-14px_rgba(37,32,25,0.22)]'
@@ -495,7 +381,7 @@ export function EmptyIntentView({
             >
               <div className="overflow-hidden min-h-0">
                 <div
-                  className={`bg-[#faf7f0]/92 dark:bg-[#181a1d]/94 backdrop-blur-xs border border-[#d6ccb8] dark:border-[#323842] rounded-2xl p-4 sm:p-6 space-y-6 shadow-[0_14px_38px_-22px_rgba(37,32,25,0.22)] transition-[opacity,transform] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  className={`bg-[#faf7f0]/92 dark:bg-[#181a1d]/94 backdrop-blur-xs border-[0.75px] border-[#d6ccb8] dark:border-[#323842] rounded-xl p-4 sm:p-6 space-y-6 shadow-[0_14px_38px_-22px_rgba(37,32,25,0.22)] transition-[opacity,transform] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     discoverOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
                   }`}
                 >
@@ -526,7 +412,7 @@ export function EmptyIntentView({
                               onClick={() =>
                                 isPaused ? onResumeProject() : onOpenProject(project.id)
                               }
-                              className={`group w-full px-3.5 py-3 rounded-xl border text-left transition-colors cursor-pointer flex items-center justify-between gap-3 ${
+                              className={`group w-full px-3.5 py-3 rounded-lg border-[0.75px] text-left transition-colors cursor-pointer flex items-center justify-between gap-3 ${
                                 isPaused
                                   ? 'bg-[#f4efe4] dark:bg-[#1f2329] border-[#5d4d38]/55 dark:border-[#c99a5b]/75 hover:bg-[#efe8db] dark:hover:bg-[#2f3540]'
                                   : 'bg-[#fdfbf7] dark:bg-[#1c1f24] border-[#d6ccb8] dark:border-[#323842] hover:border-[#5d4d38]/50 dark:hover:border-[#c99a5b]/70 hover:bg-[#f4efe4] dark:hover:bg-[#282d35]'
@@ -617,14 +503,14 @@ export function EmptyIntentView({
                               transitionDuration: '240ms',
                               transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
                             }}
-                            className={`group relative aspect-square rounded-xl border p-3 flex flex-col justify-between text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#5d4d38] focus-visible:outline-offset-2 ${
+                            className={`group relative aspect-square rounded-lg border-[0.75px] p-3 flex flex-col justify-between text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#5d4d38] focus-visible:outline-offset-2 ${
                               isHovered
                                 ? 'z-20 bg-[#fffdf8] dark:bg-[#252930] border-[#5d4d38] dark:border-[#c99a5b] shadow-[0_20px_38px_-16px_rgba(37,32,25,0.28)]'
                                 : 'z-0 bg-[#fdfbf7] dark:bg-[#1c1f24] border-[#d6ccb8] dark:border-[#323842] shadow-[0_2px_10px_-6px_rgba(37,32,25,0.12)]'
                             }`}
                           >
                             {/* Pure orthographic CAD line-art canvas */}
-                            <div className="flex-1 min-h-0 w-full flex items-center justify-center rounded-lg bg-[#f8f4ec] border border-[#ebe4d5] overflow-hidden p-2 pointer-events-none">
+                            <div className="flex-1 min-h-0 w-full flex items-center justify-center rounded-md bg-[#f8f4ec] border-[0.75px] border-[#ebe4d5] overflow-hidden p-2 pointer-events-none">
                               <TemplateLineArt
                                 params={p}
                                 playing={isHovered}

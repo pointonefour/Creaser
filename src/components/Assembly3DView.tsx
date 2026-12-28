@@ -3736,7 +3736,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
 
         {/* Slim floating bottom fold scrub bar */}
         <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 w-[min(320px,calc(100%-24px))]">
-          <div className="studio-dock rounded-xl px-2 py-1.5 flex items-center gap-2">
+          <div className="studio-dock fc-fold-dock rounded-xl px-2.5 py-2 flex items-center gap-2.5">
             <button
               type="button"
               onClick={togglePlay}
@@ -3761,9 +3761,10 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                 onChangeSimProgress(Number(e.target.value));
               }}
               aria-label="Folding simulation progress"
-              className="flex-1 min-w-0 accent-[#5d4d38] dark:accent-[#cfa268] cursor-pointer"
+              style={{ '--fc-slider-pct': `${Math.max(0, Math.min(100, simProgress))}%` } as React.CSSProperties}
+              className="fc-fold-slider flex-1 min-w-0"
             />
-            <span className="font-mono text-[11px] font-medium text-[#252019] dark:text-white tabular-nums w-9 text-right shrink-0">
+            <span className="font-mono text-xs font-semibold text-[#252019] dark:text-white tabular-nums w-10 text-right shrink-0">
               {Math.round(simProgress)}%
             </span>
           </div>
@@ -3773,13 +3774,16 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
   }
 
   return (
-    <div className="flex-1 flex flex-col gap-3 min-w-0 min-h-0 lg:h-full">
+    <div className="flex-1 flex flex-col gap-3 xl:gap-0 min-w-0 min-h-0 lg:h-full">
       {/* Upper Row: Center 3D Stage (with Floating Toolbar) + Right Sliding Inspector Panel */}
-      <div className="flex-1 flex flex-col xl:flex-row gap-3 min-w-0 min-h-0 overflow-hidden">
+      <div className="flex-1 flex flex-col xl:flex-row gap-3 xl:gap-0 min-w-0 min-h-0 overflow-hidden">
         {/* Center Stage */}
-        <div className="flex-1 flex flex-col gap-2.5 min-w-0 min-h-[420px] lg:min-h-0">
+        <div
+          data-silhouette-region="assembly3d-stage"
+          className="flex-1 flex flex-col gap-2.5 xl:gap-0 min-w-0 min-h-[420px] lg:min-h-0"
+        >
           {/* Top-center Floating Pill Toolbar */}
-          <div className="flex items-center justify-center shrink-0 z-20">
+          <div className="flex items-center justify-center shrink-0 z-20 xl:py-1.5 xl:px-3 xl:border-b xl:border-[#d6ccb8]/70 xl:dark:border-[#2d3138]">
             <div className="pdf-mint-pill rounded-[14px] px-2.5 py-1.5 flex flex-wrap items-center justify-center gap-1.5 max-w-full">
               <button
                 type="button"
@@ -3950,7 +3954,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
 
           {/* Interactive Three.js Viewport */}
           <div
-            className="flex-1 relative select-none rounded-[6px] border border-[#c4b8a1]/80 dark:border-[#31353d] shadow-[0_6px_20px_-8px_rgba(37,32,25,0.32)] overflow-hidden"
+            className="flex-1 relative select-none overflow-hidden"
             style={{
               background: `linear-gradient(180deg, ${studio.bgColor} 0%, ${studio.bgColor2} 100%)`,
             }}
@@ -3989,11 +3993,11 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
 
         {/* Right Sliding Inspector Panel (all scene & advanced controls in main 3D workbench) */}
         <div
+          data-silhouette-region={inspectorOpen ? 'assembly3d-inspector' : undefined}
           aria-label="3D scene and advanced controls"
           aria-hidden={!inspectorOpen}
           style={{
             width: inspectorOpen ? 276 : 0,
-            marginLeft: inspectorOpen ? 0 : -12,
             opacity: inspectorOpen ? 1 : 0,
             transform: inspectorOpen ? 'translateX(0)' : 'translateX(28px)',
           }}
@@ -4001,7 +4005,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
             inspectorOpen ? 'pointer-events-auto' : 'pointer-events-none'
           }`}
         >
-          <aside className="w-[276px] shrink-0 pdf-panel border rounded-[6px] flex flex-col min-h-0 h-full overflow-x-hidden overflow-y-auto">
+          <aside className="w-[276px] shrink-0 bg-transparent border-l border-[#d6ccb8]/70 dark:border-[#2d3138] flex flex-col min-h-0 h-full overflow-x-hidden overflow-y-auto">
           <CollapsiblePanel
             panelId="assembly3d.kinematics"
             title="Fold Kinematics"
@@ -4227,7 +4231,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
       </div>
 
       {/* Slim Floating Bottom Playback Bar */}
-      <div className="pdf-bottom-bar rounded-[5px] px-3.5 py-1.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
+      <div className="pdf-bottom-bar fc-fold-dock rounded-lg px-3.5 py-2 flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-2.5 flex-1 min-w-[260px]">
           <button
             type="button"
@@ -4298,24 +4302,29 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
             ))}
           </div>
 
-          <input
-            type="range"
-            min={0}
-            max={100}
-            step={0.5}
-            value={simProgress}
-            onChange={(e) => {
-              animTargetRef.current = null;
-              setIsPlaying(false);
-              onChangeSimProgress(Number(e.target.value));
-            }}
-            aria-label="Folding simulation progress"
-            className="flex-1 accent-[#5d4d38] dark:accent-[#cfa268] cursor-pointer"
-          />
-
-          <span className="font-mono text-xs font-semibold text-[#252019] dark:text-white tabular-nums w-10 text-right">
-            {Math.round(simProgress)}%
-          </span>
+          <div className="flex items-center gap-2.5 flex-1 min-w-[160px]">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#544c40] dark:text-[#e5e2dc] shrink-0 hidden sm:inline">
+              Fold
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={0.5}
+              value={simProgress}
+              onChange={(e) => {
+                animTargetRef.current = null;
+                setIsPlaying(false);
+                onChangeSimProgress(Number(e.target.value));
+              }}
+              aria-label="Folding simulation progress"
+              style={{ '--fc-slider-pct': `${Math.max(0, Math.min(100, simProgress))}%` } as React.CSSProperties}
+              className="fc-fold-slider flex-1 min-w-[100px]"
+            />
+            <span className="font-mono text-xs font-bold text-[#252019] dark:text-white tabular-nums w-11 text-right shrink-0">
+              {Math.round(simProgress)}%
+            </span>
+          </div>
         </div>
 
         {/* Phase Jump Presets */}

@@ -7,7 +7,7 @@ import {
 } from '../types/dieline';
 import { ExportOptions } from './dxfExporter';
 import { computeContentBlockGeometry } from './wrapBlockGeometry';
-import { getProgressiveFillDataUrl, resolveFillSpec } from './wrapFillEngine';
+import { buildSvgPaintDefXml, SvgUserSpaceBounds } from './wrapFillEngine';
 
 export interface SvgExportOptions extends ExportOptions {
   includeWrapArtwork?: boolean;
@@ -199,63 +199,28 @@ export function exportToSvg(
       const pushSvgFillDef = (
         defId: string,
         fillSpec: WrapFillSpec | undefined,
-        fallbackColor: string
-      ): { fillAttr: string; patternImageHref?: string } => {
-        if (!fillSpec && fallbackColor === 'transparent') return { fillAttr: 'none' };
-        const resolved = resolveFillSpec(fillSpec, fallbackColor);
-        if (resolved.mode === 'solid') {
-          return { fillAttr: escapeXml(resolved.solidColor) };
+        fallbackColor: string,
+        userSpaceBounds?: SvgUserSpaceBounds
+      ): string => {
+        const built = buildSvgPaintDefXml(defId, fillSpec, fallbackColor, userSpaceBounds);
+        if (built.defXml) {
+          clipDefs.push(`    ${built.defXml}`);
         }
-        if (resolved.mode === 'gradient') {
-          const stops = [...(resolved.gradientStops ?? [])]
-            .sort((a, b) => a.offset - b.offset)
-            .map(
-              (s) =>
-                `<stop offset="${Math.round(s.offset * 100)}%" stop-color="${escapeXml(s.color)}" />`
-            )
-            .join('');
-          if (resolved.gradientKind === 'radial') {
-            clipDefs.push(`    <radialGradient id="${defId}" gradientUnits="objectBoundingBox" cx="50%" cy="50%" r="70%">${stops}</radialGradient>`);
-          } else {
-            const rad = (((resolved.gradientAngle ?? 135) - 90) * Math.PI) / 180;
-            const x1 = 50 - Math.cos(rad) * 50;
-            const y1 = 50 - Math.sin(rad) * 50;
-            const x2 = 50 + Math.cos(rad) * 50;
-            const y2 = 50 + Math.sin(rad) * 50;
-            clipDefs.push(
-              `    <linearGradient id="${defId}" gradientUnits="objectBoundingBox" x1="${fmt(x1)}%" y1="${fmt(y1)}%" x2="${fmt(
-                x2
-              )}%" y2="${fmt(y2)}%">${stops}</linearGradient>`
-            );
-          }
-          return { fillAttr: `url(#${defId})` };
-        }
-        const href = getProgressiveFillDataUrl(resolved, 160, 120);
-        if (href) {
-          return { fillAttr: `url(#${defId})`, patternImageHref: href };
-        }
-        return { fillAttr: escapeXml(resolved.solidColor) };
+        return built.paintAttr;
       };
 
-      const stockFill = pushSvgFillDef(
+      const stockFillAttr = pushSvgFillDef(
         `wrap-stock-fill-${idx}`,
         design.paperFill,
         design.paperColor || '#F8FAFC'
       );
-      if (stockFill.patternImageHref) {
-        clipDefs.push(
-          `    <pattern id="wrap-stock-fill-${idx}" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><image href="${escapeXml(
-            stockFill.patternImageHref
-          )}" width="1" height="1" preserveAspectRatio="none" /></pattern>`
-        );
-      }
 
       const inner: string[] = [
         `    <rect x="${fmt(placement.centerX - placement.width / 2 - 2)}" y="${fmt(
           placement.centerY - placement.height / 2 - 2
         )}" width="${fmt(placement.width + 4)}" height="${fmt(
           placement.height + 4
-        )}" fill="${stockFill.fillAttr}" />`,
+        )}" fill="${stockFillAttr}" />`,
       ];
 
       design.elements.forEach((el, elIdx) => {
@@ -266,67 +231,96 @@ export function exportToSvg(
         const op = el.opacity ?? 1;
 
         if (el.kind === 'rect') {
-          const elFill = pushSvgFillDef(`wrap-el-fill-${idx}-${elIdx}`, el.fill, el.color);
-          if (elFill.patternImageHref) {
-            clipDefs.push(
-              `    <pattern id="wrap-el-fill-${idx}-${elIdx}" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><image href="${escapeXml(
-                elFill.patternImageHref
-              )}" width="1" height="1" preserveAspectRatio="none" /></pattern>`
+          const elFillAttr = pushSvgFillDef(`wrap-el-fill-${idx}-${elIdx}`, el.fill, el.color);
+          let strokeAttrs = '';
+          if (el.strokeWidth && el.strokeWidth > 0 && (el.strokeFill || el.strokeColor)) {
+            const pad = el.strokeWidth * 0.5;
+            const strokeAttr = pushSvgFillDef(
+              `wrap-el-st-${idx}-${elIdx}`,
+              el.strokeFill,
+              el.strokeColor || '#252019',
+              {
+                x: -el.width / 2 - pad,
+                y: -el.height / 2 - pad,
+                w: el.width + el.strokeWidth,
+                h: el.height + el.strokeWidth,
+              }
             );
+            strokeAttrs = ` stroke="${strokeAttr}" stroke-width="${fmt(el.strokeWidth)}" stroke-opacity="${fmt(el.strokeOpacity ?? 1)}"`;
           }
-          const strokeAttrs =
-            el.strokeWidth && el.strokeWidth > 0
-              ? ` stroke="${escapeXml(el.strokeColor || '#252019')}" stroke-width="${fmt(el.strokeWidth)}" stroke-opacity="${fmt(el.strokeOpacity ?? 1)}"`
-              : '';
           inner.push(
             `    <rect x="${fmt(-el.width / 2)}" y="${fmt(-el.height / 2)}" width="${fmt(
               el.width
-            )}" height="${fmt(el.height)}" rx="${fmt(el.borderRadius ?? 0)}" fill="${
-              elFill.fillAttr
-            }" fill-opacity="${fmt(op)}"${strokeAttrs} transform="${tf}" />`
+            )}" height="${fmt(el.height)}" rx="${fmt(el.borderRadius ?? 0)}" fill="${elFillAttr}" fill-opacity="${fmt(op)}"${strokeAttrs} transform="${tf}" />`
           );
           if (el.contentBlock) {
             const blockGeo = computeContentBlockGeometry(el);
             if (blockGeo) {
+              const blockPaintAttr = pushSvgFillDef(
+                `wrap-el-blk-${idx}-${elIdx}`,
+                el.contentBlock.textFill,
+                blockGeo.textColor,
+                {
+                  x: -el.width / 2,
+                  y: -el.height / 2,
+                  w: el.width,
+                  h: el.height,
+                }
+              );
               const blockInner: string[] = [];
               for (const ln of blockGeo.lines) {
                 blockInner.push(
-                  `      <line x1="${fmt(ln.x1)}" y1="${fmt(ln.y1)}" x2="${fmt(ln.x2)}" y2="${fmt(ln.y2)}" stroke="${escapeXml(blockGeo.textColor)}" stroke-opacity="${fmt(ln.opacity)}" stroke-width="${fmt(ln.strokeWidth)}" />`
+                  `      <line x1="${fmt(ln.x1)}" y1="${fmt(ln.y1)}" x2="${fmt(ln.x2)}" y2="${fmt(ln.y2)}" stroke="${blockPaintAttr}" stroke-opacity="${fmt(ln.opacity)}" stroke-width="${fmt(ln.strokeWidth)}" />`
                 );
               }
               for (const t of blockGeo.texts) {
                 const anchor = t.align === 'right' ? 'end' : 'start';
                 const ls = t.letterSpacing ? ` letter-spacing="${fmt(t.letterSpacing)}"` : '';
                 blockInner.push(
-                  `      <text x="${fmt(t.x)}" y="${fmt(t.y)}" font-family="${escapeXml(t.fontFamily)}" font-size="${fmt(t.fontSize)}" font-weight="${t.fontWeight}"${ls} fill="${escapeXml(blockGeo.textColor)}" fill-opacity="${fmt(t.opacity ?? 1)}" text-anchor="${anchor}" dominant-baseline="central">${escapeXml(t.text)}</text>`
+                  `      <text x="${fmt(t.x)}" y="${fmt(t.y)}" font-family="${escapeXml(t.fontFamily)}" font-size="${fmt(t.fontSize)}" font-weight="${t.fontWeight}"${ls} fill="${blockPaintAttr}" fill-opacity="${fmt(t.opacity ?? 1)}" text-anchor="${anchor}" dominant-baseline="central">${escapeXml(t.text)}</text>`
                 );
               }
               inner.push(`    <g transform="${tf}">\n${blockInner.join('\n')}\n    </g>`);
             }
           }
         } else if (el.kind === 'ellipse') {
-          const elFill = pushSvgFillDef(`wrap-el-fill-${idx}-${elIdx}`, el.fill, el.color);
-          if (elFill.patternImageHref) {
-            clipDefs.push(
-              `    <pattern id="wrap-el-fill-${idx}-${elIdx}" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><image href="${escapeXml(
-                elFill.patternImageHref
-              )}" width="1" height="1" preserveAspectRatio="none" /></pattern>`
+          const elFillAttr = pushSvgFillDef(`wrap-el-fill-${idx}-${elIdx}`, el.fill, el.color);
+          let strokeAttrs = '';
+          if (el.strokeWidth && el.strokeWidth > 0 && (el.strokeFill || el.strokeColor)) {
+            const pad = el.strokeWidth * 0.5;
+            const strokeAttr = pushSvgFillDef(
+              `wrap-el-st-${idx}-${elIdx}`,
+              el.strokeFill,
+              el.strokeColor || '#252019',
+              {
+                x: -el.width / 2 - pad,
+                y: -el.height / 2 - pad,
+                w: el.width + el.strokeWidth,
+                h: el.height + el.strokeWidth,
+              }
             );
+            strokeAttrs = ` stroke="${strokeAttr}" stroke-width="${fmt(el.strokeWidth)}" stroke-opacity="${fmt(el.strokeOpacity ?? 1)}"`;
           }
-          const strokeAttrs =
-            el.strokeWidth && el.strokeWidth > 0
-              ? ` stroke="${escapeXml(el.strokeColor || '#252019')}" stroke-width="${fmt(el.strokeWidth)}" stroke-opacity="${fmt(el.strokeOpacity ?? 1)}"`
-              : '';
           inner.push(
             `    <ellipse cx="0" cy="0" rx="${fmt(Math.max(0.5, el.width / 2))}" ry="${fmt(
               Math.max(0.5, el.height / 2)
-            )}" fill="${elFill.fillAttr}" fill-opacity="${fmt(op)}"${strokeAttrs} transform="${tf}" />`
+            )}" fill="${elFillAttr}" fill-opacity="${fmt(op)}"${strokeAttrs} transform="${tf}" />`
           );
         } else if (el.kind === 'line') {
+          const lw = Math.max(0.25, el.height || el.strokeWidth || 0.6);
+          const lineStrokeAttr = pushSvgFillDef(
+            `wrap-el-ln-${idx}-${elIdx}`,
+            el.fill,
+            el.color || '#0F172A',
+            {
+              x: -el.width / 2,
+              y: -lw / 2,
+              w: el.width,
+              h: lw,
+            }
+          );
           inner.push(
-            `    <line x1="${fmt(-el.width / 2)}" y1="0" x2="${fmt(el.width / 2)}" y2="0" stroke="${escapeXml(
-              el.color || '#0F172A'
-            )}" stroke-width="${fmt(Math.max(0.25, el.height || el.strokeWidth || 0.6))}" stroke-linecap="round" opacity="${fmt(op)}" transform="${tf}" />`
+            `    <line x1="${fmt(-el.width / 2)}" y1="0" x2="${fmt(el.width / 2)}" y2="0" stroke="${lineStrokeAttr}" stroke-width="${fmt(lw)}" stroke-linecap="round" opacity="${fmt(op)}" transform="${tf}" />`
           );
         } else if (el.kind === 'image' && el.imageDataUrl) {
           inner.push(
@@ -337,14 +331,28 @@ export function exportToSvg(
             )}" opacity="${fmt(op)}" preserveAspectRatio="none" transform="${tf}" />`
           );
         } else if (el.kind === 'text' && el.text) {
+          const lineCount = Math.max(1, el.text.split('\n').length);
+          const fs = el.fontSize ?? 10;
+          const lh = fs * (el.lineHeight ?? 1.2);
+          const boxH = Math.max(fs * 1.15, (lineCount - 1) * lh + fs);
+          const boxW = Math.max(fs, el.width);
+          const textFillAttr = pushSvgFillDef(
+            `wrap-el-tx-${idx}-${elIdx}`,
+            el.fill,
+            el.color || '#0F172A',
+            {
+              x: -boxW / 2,
+              y: -boxH / 2,
+              w: boxW,
+              h: boxH,
+            }
+          );
           inner.push(
             `    <text x="0" y="0" font-family="${escapeXml(
               el.fontFamily ?? 'Plus Jakarta Sans, sans-serif'
-            )}" font-size="${fmt(el.fontSize ?? 10)}" font-weight="${
+            )}" font-size="${fmt(fs)}" font-weight="${
               el.fontWeight ?? '700'
-            }" letter-spacing="${fmt(el.letterSpacing ?? 0)}" fill="${escapeXml(
-              el.color
-            )}" fill-opacity="${fmt(op)}" text-anchor="middle" dominant-baseline="central" transform="${tf}">${escapeXml(
+            }" letter-spacing="${fmt(el.letterSpacing ?? 0)}" fill="${textFillAttr}" fill-opacity="${fmt(op)}" text-anchor="middle" dominant-baseline="central" transform="${tf}">${escapeXml(
               el.text
             )}</text>`
           );
