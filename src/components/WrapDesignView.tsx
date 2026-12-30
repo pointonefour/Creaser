@@ -1478,17 +1478,23 @@ export function WrapDesignView({
                   </button>
                   <button
                     type="button"
+                    disabled={Boolean(el.locked)}
                     onClick={(e) => {
                       e.stopPropagation();
+                      if (el.locked) return;
                       updateDesign((prev) => ({
                         ...prev,
                         elements: prev.elements.filter((it) => it.id !== el.id),
                       }), true);
                       if (selectedId === el.id) setSelectedId(null);
                     }}
-                    title="Delete layer"
-                    aria-label="Delete layer"
-                    className="p-0.5 text-[#596982] dark:text-[#98a8c7] hover:text-[#dc2626] dark:hover:text-[#f87171] cursor-pointer"
+                    title={el.locked ? 'Unlock layer to delete' : 'Delete layer'}
+                    aria-label={el.locked ? 'Unlock layer to delete' : 'Delete layer'}
+                    className={`p-0.5 ${
+                      el.locked
+                        ? 'text-[#596982]/40 dark:text-[#98a8c7]/35 cursor-not-allowed'
+                        : 'text-[#596982] dark:text-[#98a8c7] hover:text-[#dc2626] dark:hover:text-[#f87171] cursor-pointer'
+                    }`}
                   >
                     <Trash2 className="w-3 h-3" />
                   </button>
@@ -1887,7 +1893,7 @@ export function WrapDesignView({
                     updateDesign((prev) => ({
                       ...prev,
                       elements: [...prev.elements, dup],
-                    }));
+                    }), true);
                     setSelectedId(dup.id);
                   }}
                   title="Duplicate"
@@ -1897,15 +1903,22 @@ export function WrapDesignView({
                 </button>
                 <button
                   type="button"
+                  disabled={Boolean(selectedEl.locked)}
                   onClick={() => {
+                    if (selectedEl.locked) return;
                     updateDesign((prev) => ({
                       ...prev,
                       elements: prev.elements.filter((e) => e.id !== selectedEl.id),
-                    }));
+                    }), true);
                     setSelectedId(null);
                   }}
-                  title="Delete element"
-                  className="p-1 text-red-500 hover:text-red-700 rounded hover:bg-[#f6dfdf] dark:hover:bg-[#4a1e1e] cursor-pointer"
+                  title={selectedEl.locked ? 'Unlock element to delete' : 'Delete element'}
+                  aria-label={selectedEl.locked ? 'Unlock element to delete' : 'Delete element'}
+                  className={`p-1 rounded ${
+                    selectedEl.locked
+                      ? 'text-red-500/35 cursor-not-allowed'
+                      : 'text-red-500 hover:text-red-700 hover:bg-[#f6dfdf] dark:hover:bg-[#4a1e1e] cursor-pointer'
+                  }`}
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -2881,7 +2894,7 @@ export function WrapDesignView({
               <button
                 type="button"
                 onClick={() => {
-                  updateDesign((prev) => ({ ...prev, elements: [] }));
+                  updateDesign((prev) => ({ ...prev, elements: [] }), true);
                   setSelectedId(null);
                 }}
                 className="text-[11px] text-[#596982] dark:text-[#98a8c7] hover:text-[#dc2626] cursor-pointer"
@@ -2896,27 +2909,54 @@ export function WrapDesignView({
             <span className="text-[11px] text-[#596982] dark:text-[#98a8c7] tabular-nums">{layout.panels.length}</span>
           </div>
           <div className="py-1">
-            {layout.panels.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => {
-                  if (selectedEl) {
-                    updateElement(selectedEl.id, {
-                      x: Number((p.x + p.w / 2).toFixed(2)),
-                      y: Number((p.y + p.h / 2).toFixed(2)),
-                    });
+            {layout.panels.map((p) => {
+              const canMove = Boolean(selectedEl && !selectedEl.locked);
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  disabled={Boolean(selectedEl?.locked)}
+                  onClick={() => {
+                    if (!selectedEl || selectedEl.locked) return;
+                    updateDesign(
+                      (prev) => ({
+                        ...prev,
+                        elements: prev.elements.map((el) =>
+                          el.id === selectedEl.id
+                            ? {
+                                ...el,
+                                x: Number((p.x + p.w / 2).toFixed(2)),
+                                y: Number((p.y + p.h / 2).toFixed(2)),
+                              }
+                            : el
+                        ),
+                      }),
+                      true
+                    );
+                  }}
+                  title={
+                    !selectedEl
+                      ? `${p.label} (${formatDim(p.w, params.unit, 0)}×${formatDim(p.h, params.unit, 0)} ${params.unit})`
+                      : selectedEl.locked
+                        ? `Unlock "${selectedEl.label || selectedEl.kind}" to move`
+                        : `Center "${selectedEl.label || selectedEl.kind}" on ${p.label}`
                   }
-                }}
-                className={`wrap-layer-row w-full text-left ${selectedEl ? 'cursor-pointer' : 'cursor-default opacity-80'}`}
-              >
-                <Frame className="w-3.5 h-3.5 shrink-0 text-[#304bb6] dark:text-[#91a5ff] opacity-80" aria-hidden="true" />
-                <span className="truncate flex-1">{p.label}</span>
-                <span className="text-[10px] font-mono tabular-nums text-[#596982] dark:text-[#8ea0c7] shrink-0">
-                  {formatDim(p.w, params.unit, 0)}×{formatDim(p.h, params.unit, 0)}
-                </span>
-              </button>
-            ))}
+                  className={`wrap-layer-row w-full text-left ${
+                    canMove
+                      ? 'cursor-pointer'
+                      : selectedEl?.locked
+                        ? 'cursor-not-allowed opacity-55'
+                        : 'cursor-default opacity-80'
+                  }`}
+                >
+                  <Frame className="w-3.5 h-3.5 shrink-0 text-[#304bb6] dark:text-[#91a5ff] opacity-80" aria-hidden="true" />
+                  <span className="truncate flex-1">{p.label}</span>
+                  <span className="text-[10px] font-mono tabular-nums text-[#596982] dark:text-[#8ea0c7] shrink-0">
+                    {formatDim(p.w, params.unit, 0)}×{formatDim(p.h, params.unit, 0)}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
         </div>
@@ -4170,7 +4210,9 @@ export function WrapDesignView({
               </button>
               <button
                 type="button"
+                disabled={Boolean(selectedEl.locked)}
                 onClick={() => {
+                  if (selectedEl.locked) return;
                   updateDesign(
                     (prev) => ({
                       ...prev,
@@ -4180,8 +4222,13 @@ export function WrapDesignView({
                   );
                   setSelectedId(null);
                 }}
-                aria-label="Delete selected element"
-                className="p-1.5 text-[#dc2626] dark:text-[#f87171] hover:bg-[#fee2e2] dark:hover:bg-[#4a1c1c] cursor-pointer"
+                aria-label={selectedEl.locked ? 'Unlock element to delete' : 'Delete selected element'}
+                title={selectedEl.locked ? 'Unlock element to delete' : 'Delete element'}
+                className={`p-1.5 ${
+                  selectedEl.locked
+                    ? 'text-[#dc2626]/35 dark:text-[#f87171]/35 cursor-not-allowed'
+                    : 'text-[#dc2626] dark:text-[#f87171] hover:bg-[#fee2e2] dark:hover:bg-[#4a1c1c] cursor-pointer'
+                }`}
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
@@ -4258,7 +4305,7 @@ export function WrapDesignView({
             <button
               type="button"
               onClick={() => {
-                updateDesign((prev) => ({ ...prev, elements: [] }));
+                updateDesign((prev) => ({ ...prev, elements: [] }), true);
                 setSelectedId(null);
               }}
               className="text-[11px] text-[#596982] dark:text-[#98a8c7] hover:text-[#dc2626] dark:hover:text-[#f87171] cursor-pointer"
@@ -4291,28 +4338,54 @@ export function WrapDesignView({
           </div>
           {panelsExpanded && (
             <div className="py-1">
-              {layout.panels.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => {
-                    if (selectedEl) {
-                      updateElement(selectedEl.id, {
-                        x: Number((p.x + p.w / 2).toFixed(2)),
-                        y: Number((p.y + p.h / 2).toFixed(2)),
-                      });
+              {layout.panels.map((p) => {
+                const canMove = Boolean(selectedEl && !selectedEl.locked);
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    disabled={Boolean(selectedEl?.locked)}
+                    onClick={() => {
+                      if (!selectedEl || selectedEl.locked) return;
+                      updateDesign(
+                        (prev) => ({
+                          ...prev,
+                          elements: prev.elements.map((el) =>
+                            el.id === selectedEl.id
+                              ? {
+                                  ...el,
+                                  x: Number((p.x + p.w / 2).toFixed(2)),
+                                  y: Number((p.y + p.h / 2).toFixed(2)),
+                                }
+                              : el
+                          ),
+                        }),
+                        true
+                      );
+                    }}
+                    title={
+                      !selectedEl
+                        ? `${p.label} (${formatDim(p.w, params.unit, 0)}×${formatDim(p.h, params.unit, 0)} ${params.unit})`
+                        : selectedEl.locked
+                          ? `Unlock "${selectedEl.label || selectedEl.kind}" to move`
+                          : `Center "${selectedEl.label || selectedEl.kind}" on ${p.label}`
                     }
-                  }}
-                  title={selectedEl ? `Center "${selectedEl.label || selectedEl.kind}" on ${p.label}` : `${p.label} (${formatDim(p.w, params.unit, 0)}×${formatDim(p.h, params.unit, 0)} ${params.unit})`}
-                  className={`wrap-layer-row w-full text-left ${selectedEl ? 'cursor-pointer' : 'cursor-default opacity-80'}`}
-                >
-                  <Frame className="w-3.5 h-3.5 shrink-0 text-[#304bb6] dark:text-[#91a5ff] opacity-80" aria-hidden="true" />
-                  <span className="truncate flex-1">{p.label}</span>
-                  <span className="text-[10px] font-mono tabular-nums text-[#596982] dark:text-[#8ea0c7] shrink-0">
-                    {formatDim(p.w, params.unit, 0)}×{formatDim(p.h, params.unit, 0)}
-                  </span>
-                </button>
-              ))}
+                    className={`wrap-layer-row w-full text-left ${
+                      canMove
+                        ? 'cursor-pointer'
+                        : selectedEl?.locked
+                          ? 'cursor-not-allowed opacity-55'
+                          : 'cursor-default opacity-80'
+                    }`}
+                  >
+                    <Frame className="w-3.5 h-3.5 shrink-0 text-[#304bb6] dark:text-[#91a5ff] opacity-80" aria-hidden="true" />
+                    <span className="truncate flex-1">{p.label}</span>
+                    <span className="text-[10px] font-mono tabular-nums text-[#596982] dark:text-[#8ea0c7] shrink-0">
+                      {formatDim(p.w, params.unit, 0)}×{formatDim(p.h, params.unit, 0)}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>

@@ -1258,52 +1258,141 @@ export function DielineViewport({
     });
   }, [wrapDesigns, dieline.wrapPlacements, visibleLayers, defaultWrapDesigns]);
 
-  // Subtle red/blue/green drafting zone fills on the white 2D sheet
+  // Subtle red/blue/green drafting zone fills on the white 2D sheet (exact closed outlines)
   const dielineZonesLayer = useMemo(() => {
-    const computeLayerBox = (layer: LayerName) => {
-      if (!visibleLayers.has(layer)) return null;
-      let minX = Infinity;
-      let minY = Infinity;
-      let maxX = -Infinity;
-      let maxY = -Infinity;
-      let count = 0;
+    const buildLayerClosedPath = (layer: LayerName): string => {
+      if (!visibleLayers.has(layer)) return '';
+      type Seg = {
+        x1: number;
+        y1: number;
+        x2: number;
+        y2: number;
+        r?: number;
+        largeArc?: number;
+        sweep?: number;
+      };
+      const segs: Seg[] = [];
+      const circles: Array<{ cx: number; cy: number; r: number }> = [];
+
       for (const e of dieline.entities) {
         if (e.layer !== layer) continue;
         if (e.kind === 'line') {
-          minX = Math.min(minX, e.x1, e.x2);
-          minY = Math.min(minY, e.y1, e.y2);
-          maxX = Math.max(maxX, e.x1, e.x2);
-          maxY = Math.max(maxY, e.y1, e.y2);
-          count++;
+          if (Math.hypot(e.x2 - e.x1, e.y2 - e.y1) > 1e-4) {
+            segs.push({ x1: e.x1, y1: e.y1, x2: e.x2, y2: e.y2 });
+          }
+        } else if (e.kind === 'arc') {
+          const x1 = e.cx + e.r * Math.cos(e.startAngle);
+          const y1 = e.cy + e.r * Math.sin(e.startAngle);
+          const x2 = e.cx + e.r * Math.cos(e.endAngle);
+          const y2 = e.cy + e.r * Math.sin(e.endAngle);
+          if (Math.hypot(x2 - x1, y2 - y1) > 1e-4) {
+            segs.push({
+              x1,
+              y1,
+              x2,
+              y2,
+              r: e.r,
+              largeArc: Math.abs(e.endAngle - e.startAngle) > Math.PI ? 1 : 0,
+              sweep: e.endAngle > e.startAngle ? 1 : 0,
+            });
+          }
+        } else if (e.kind === 'circle' && e.r > 1e-4) {
+          circles.push({ cx: e.cx, cy: e.cy, r: e.r });
         }
       }
-      if (count < 3 || !Number.isFinite(minX) || maxX <= minX || maxY <= minY) return null;
-      return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+
+      const used = new Array<boolean>(segs.length).fill(false);
+      const tol = 0.25;
+      const parts: string[] = [];
+
+      for (let i = 0; i < segs.length; i++) {
+        if (used[i]) continue;
+        used[i] = true;
+        const first = segs[i];
+        const startX = first.x1;
+        const startY = first.y1;
+        let curX = first.x2;
+        let curY = first.y2;
+        let d = `M ${startX} ${startY}`;
+        d += first.r != null
+          ? ` A ${first.r} ${first.r} 0 ${first.largeArc} ${first.sweep} ${first.x2} ${first.y2}`
+          : ` L ${first.x2} ${first.y2}`;
+
+        let closed = Math.hypot(curX - startX, curY - startY) <= tol;
+        while (!closed) {
+          let bestIdx = -1;
+          let bestRev = false;
+          let bestDist = tol;
+          for (let j = 0; j < segs.length; j++) {
+            if (used[j]) continue;
+            const s = segs[j];
+            const dStart = Math.hypot(s.x1 - curX, s.y1 - curY);
+            if (dStart < bestDist) {
+              bestDist = dStart;
+              bestIdx = j;
+              bestRev = false;
+            }
+            const dEnd = Math.hypot(s.x2 - curX, s.y2 - curY);
+            if (dEnd < bestDist) {
+              bestDist = dEnd;
+              bestIdx = j;
+              bestRev = true;
+            }
+          }
+          if (bestIdx === -1) break;
+          used[bestIdx] = true;
+          const next = segs[bestIdx];
+          if (!bestRev) {
+            d += next.r != null
+              ? ` A ${next.r} ${next.r} 0 ${next.largeArc} ${next.sweep} ${next.x2} ${next.y2}`
+              : ` L ${next.x2} ${next.y2}`;
+            curX = next.x2;
+            curY = next.y2;
+          } else {
+            d += next.r != null
+              ? ` A ${next.r} ${next.r} 0 ${next.largeArc} ${next.sweep ? 0 : 1} ${next.x1} ${next.y1}`
+              : ` L ${next.x1} ${next.y1}`;
+            curX = next.x1;
+            curY = next.y1;
+          }
+          if (Math.hypot(curX - startX, curY - startY) <= tol) {
+            closed = true;
+          }
+        }
+        // Only fill genuinely closed contours so open/nonrectangular partial lines never shade outside
+        if (closed) {
+          parts.push(`${d} Z`);
+        }
+      }
+
+      for (const c of circles) {
+        parts.push(
+          `M ${c.cx - c.r} ${c.cy} A ${c.r} ${c.r} 0 1 0 ${c.cx + c.r} ${c.cy} A ${c.r} ${c.r} 0 1 0 ${c.cx - c.r} ${c.cy} Z`
+        );
+      }
+
+      return parts.join(' ');
     };
 
-    const bleedBox = computeLayerBox('BLEED');
-    const safeBox = computeLayerBox('ADVERT_ZONE');
+    const bleedPath = buildLayerClosedPath('BLEED');
+    const safePath = buildLayerClosedPath('ADVERT_ZONE');
     const showCutTint = visibleLayers.has('CUT') || visibleLayers.has('WRAP_CUT');
     const showPanelTint = visibleLayers.has('CREASE') || visibleLayers.has('FOLD');
 
     return (
       <g pointerEvents="none">
-        {bleedBox && (
-          <rect
-            x={bleedBox.x}
-            y={bleedBox.y}
-            width={bleedBox.w}
-            height={bleedBox.h}
+        {bleedPath && (
+          <path
+            d={bleedPath}
+            fillRule="evenodd"
             fill={darkCanvas ? '#22c55e' : '#16a34a'}
             fillOpacity={darkCanvas ? 0.08 : 0.045}
           />
         )}
-        {safeBox && (
-          <rect
-            x={safeBox.x}
-            y={safeBox.y}
-            width={safeBox.w}
-            height={safeBox.h}
+        {safePath && (
+          <path
+            d={safePath}
+            fillRule="evenodd"
             fill={darkCanvas ? '#4ade80' : '#16a34a'}
             fillOpacity={darkCanvas ? 0.11 : 0.065}
           />
@@ -1321,7 +1410,7 @@ export function DielineViewport({
                     ? darkCanvas ? '#3b82f6' : '#1d4ed8'
                     : 'none'
               }
-              fillOpacity={showCutTint && p.targetId !== 'carton' ? (darkCanvas ? 0.06 : 0.03) : (darkCanvas ? 0.06 : 0.03)}
+              fillOpacity={darkCanvas ? 0.06 : 0.03}
             />
           );
         })}
