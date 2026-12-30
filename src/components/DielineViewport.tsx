@@ -1039,7 +1039,7 @@ export function DielineViewport({
             const stRes = renderFillDef(
               `cad-wrap-st-${idx}-${el.id}`,
               el.strokeFill,
-              el.strokeColor || '#252019',
+              el.strokeColor || '#182139',
               {
                 x: -el.width / 2 - pad,
                 y: -el.height / 2 - pad,
@@ -1126,7 +1126,7 @@ export function DielineViewport({
             const stRes = renderFillDef(
               `cad-wrap-st-${idx}-${el.id}`,
               el.strokeFill,
-              el.strokeColor || '#252019',
+              el.strokeColor || '#182139',
               {
                 x: -el.width / 2 - pad,
                 y: -el.height / 2 - pad,
@@ -1351,8 +1351,8 @@ export function DielineViewport({
     <div
       ref={containerRef}
       className={`relative flex-1 min-w-0 min-h-0 h-full overflow-hidden select-none touch-none ${
-        darkCanvas ? 'bg-[#1c1915]' : 'bg-[#f3eee3] dark:bg-[#141619]'
-      } ${isPreviewing ? 'ring-2 ring-inset ring-[#5d4d38]/60' : ''}`}
+        darkCanvas ? 'bg-[#1c1915]' : 'bg-[#e9eef7] dark:bg-[#141a2b]'
+      } ${isPreviewing ? 'ring-2 ring-inset ring-[#304bb6]/60' : ''}`}
     >
       {/* Hero Full-Viewport SVG Canvas */}
       <svg
@@ -1414,7 +1414,7 @@ export function DielineViewport({
           y={activeBounds.minY}
           width={activeBounds.width}
           height={activeBounds.height}
-          fill={darkCanvas ? '#231f1a' : '#fdfbf7'}
+          fill={darkCanvas ? '#231f1a' : '#fbfcff'}
           stroke={darkCanvas ? '#3f382f' : '#d1c6b2'}
           strokeWidth={baseStroke * 0.75}
         />
@@ -1655,16 +1655,16 @@ export function DielineViewport({
                   y={snapTarget.y - r}
                   width={r * 2}
                   height={r * 2}
-                  fill="#fdfbf7"
-                  stroke="#5d4d38"
+                  fill="#fbfcff"
+                  stroke="#304bb6"
                   strokeWidth={sw}
                 />
               )}
               {snapTarget.kind === 'midpoint' && (
                 <polygon
                   points={`${snapTarget.x},${snapTarget.y - r * 1.2} ${snapTarget.x + r * 1.2},${snapTarget.y} ${snapTarget.x},${snapTarget.y + r * 1.2} ${snapTarget.x - r * 1.2},${snapTarget.y}`}
-                  fill="#fdfbf7"
-                  stroke="#5d4d38"
+                  fill="#fbfcff"
+                  stroke="#304bb6"
                   strokeWidth={sw}
                 />
               )}
@@ -1674,8 +1674,8 @@ export function DielineViewport({
                     cx={snapTarget.x}
                     cy={snapTarget.y}
                     r={r * 1.05}
-                    fill="#fdfbf7"
-                    stroke="#5d4d38"
+                    fill="#fbfcff"
+                    stroke="#304bb6"
                     strokeWidth={sw}
                   />
                   <line
@@ -1683,7 +1683,7 @@ export function DielineViewport({
                     y1={snapTarget.y}
                     x2={snapTarget.x + r * 0.6}
                     y2={snapTarget.y}
-                    stroke="#5d4d38"
+                    stroke="#304bb6"
                     strokeWidth={sw * 0.85}
                   />
                   <line
@@ -1691,7 +1691,7 @@ export function DielineViewport({
                     y1={snapTarget.y - r * 0.6}
                     x2={snapTarget.x}
                     y2={snapTarget.y + r * 0.6}
-                    stroke="#5d4d38"
+                    stroke="#304bb6"
                     strokeWidth={sw * 0.85}
                   />
                 </>
@@ -1703,7 +1703,7 @@ export function DielineViewport({
                     y1={snapTarget.y - r * 0.9}
                     x2={snapTarget.x + r * 0.9}
                     y2={snapTarget.y + r * 0.9}
-                    stroke="#5d4d38"
+                    stroke="#304bb6"
                     strokeWidth={sw}
                   />
                   <line
@@ -1711,7 +1711,7 @@ export function DielineViewport({
                     y1={snapTarget.y - r * 0.9}
                     x2={snapTarget.x - r * 0.9}
                     y2={snapTarget.y + r * 0.9}
-                    stroke="#5d4d38"
+                    stroke="#304bb6"
                     strokeWidth={sw}
                   />
                 </>
@@ -1722,7 +1722,7 @@ export function DielineViewport({
                 width={tagW}
                 height={tagH}
                 rx={tagH * 0.28}
-                fill="#252019"
+                fill="#182139"
                 fillOpacity={0.92}
               />
               <text
@@ -1730,7 +1730,7 @@ export function DielineViewport({
                 y={tagY + tagH / 2}
                 textAnchor="middle"
                 dominantBaseline="central"
-                fill="#fdfbf7"
+                fill="#fbfcff"
                 fontFamily="IBM Plex Mono, monospace"
                 fontSize={4.8 * badgeScale * 0.5}
                 fontWeight={600}
@@ -1760,7 +1760,7 @@ export function DielineViewport({
                   const isActive = activeGizmoId === gizmoId;
                   const isHovered = hoveredGizmoId === gizmoId;
                   const hot = isActive || isHovered;
-                  const strokeCol = hot ? '#b45309' : '#5d4d38';
+                  const strokeCol = hot ? '#b45309' : '#304bb6';
                   const currentVal =
                     d.id === 'length'
                       ? params.length
@@ -1812,7 +1812,7 @@ export function DielineViewport({
                             width={pillW}
                             height={pillH}
                             rx={pillH * 0.35}
-                            fill="#252019"
+                            fill="#182139"
                             fillOpacity={0.94}
                           />
                           <text
@@ -1820,7 +1820,7 @@ export function DielineViewport({
                             y={midY}
                             textAnchor="middle"
                             dominantBaseline="central"
-                            fill="#fdfbf7"
+                            fill="#fbfcff"
                             fontFamily="IBM Plex Mono, monospace"
                             fontSize={5.2 * gScale}
                             fontWeight={600}
@@ -1860,7 +1860,7 @@ export function DielineViewport({
                           cx={d.x2}
                           cy={d.y2}
                           r={hot ? handleR * 1.18 : handleR}
-                          fill={hot ? '#b45309' : '#fdfbf7'}
+                          fill={hot ? '#b45309' : '#fbfcff'}
                           stroke={strokeCol}
                           strokeWidth={baseStroke * 1.25}
                         />
@@ -1869,7 +1869,7 @@ export function DielineViewport({
                           y={d.y2}
                           textAnchor="middle"
                           dominantBaseline="central"
-                          fill={hot ? '#fdfbf7' : '#252019'}
+                          fill={hot ? '#fbfcff' : '#182139'}
                           fontFamily="IBM Plex Sans, sans-serif"
                           fontSize={handleR * 1.05}
                           fontWeight={700}
@@ -1883,7 +1883,7 @@ export function DielineViewport({
                             y={labelY}
                             textAnchor="middle"
                             dominantBaseline="central"
-                            fill={darkCanvas ? '#d6ccb8' : '#5d4d38'}
+                            fill={darkCanvas ? '#cbd4e5' : '#304bb6'}
                             fillOpacity={0.78}
                             fontFamily="IBM Plex Mono, monospace"
                             fontSize={4.2 * gScale}
@@ -1936,7 +1936,7 @@ export function DielineViewport({
                             width={w}
                             height={h}
                             rx={h * 0.35}
-                            fill="#252019"
+                            fill="#182139"
                             fillOpacity={0.94}
                           />
                           <text
@@ -1944,7 +1944,7 @@ export function DielineViewport({
                             y={by + h / 2}
                             textAnchor="middle"
                             dominantBaseline="central"
-                            fill="#fdfbf7"
+                            fill="#fbfcff"
                             fontFamily="IBM Plex Mono, monospace"
                             fontSize={5.0 * gScale}
                             fontWeight={600}
@@ -1985,13 +1985,13 @@ export function DielineViewport({
                         cx={win.cx}
                         cy={win.cy}
                         r={handleR * (activeGizmoId === 'win-move' || hoveredGizmoId === 'win-move' ? 1.2 : 0.95)}
-                        fill={activeGizmoId === 'win-move' || hoveredGizmoId === 'win-move' ? '#b45309' : '#fdfbf7'}
+                        fill={activeGizmoId === 'win-move' || hoveredGizmoId === 'win-move' ? '#b45309' : '#fbfcff'}
                         stroke="#b45309"
                         strokeWidth={baseStroke * 1.2}
                       />
                       <path
                         d={`M ${win.cx - handleR * 0.45} ${win.cy} H ${win.cx + handleR * 0.45} M ${win.cx} ${win.cy - handleR * 0.45} V ${win.cy + handleR * 0.45}`}
-                        stroke={activeGizmoId === 'win-move' || hoveredGizmoId === 'win-move' ? '#fdfbf7' : '#b45309'}
+                        stroke={activeGizmoId === 'win-move' || hoveredGizmoId === 'win-move' ? '#fbfcff' : '#b45309'}
                         strokeWidth={baseStroke * 1.05}
                         strokeLinecap="round"
                         pointerEvents="none"
@@ -2037,7 +2037,7 @@ export function DielineViewport({
                                 cx={h.x}
                                 cy={h.y}
                                 r={handleR * (hot ? 0.95 : 0.72)}
-                                fill={hot ? '#b45309' : '#fdfbf7'}
+                                fill={hot ? '#b45309' : '#fbfcff'}
                                 stroke="#b45309"
                                 strokeWidth={baseStroke * 1.15}
                               />
@@ -2090,7 +2090,7 @@ export function DielineViewport({
                                   width={s}
                                   height={s}
                                   rx={s * 0.22}
-                                  fill={hot ? '#b45309' : '#fdfbf7'}
+                                  fill={hot ? '#b45309' : '#fbfcff'}
                                   stroke="#b45309"
                                   strokeWidth={baseStroke * 1.2}
                                 />
@@ -2099,7 +2099,7 @@ export function DielineViewport({
                                   cx={h.x}
                                   cy={h.y}
                                   r={handleR * (hot ? 0.92 : 0.7)}
-                                  fill={hot ? '#b45309' : '#fdfbf7'}
+                                  fill={hot ? '#b45309' : '#fbfcff'}
                                   stroke="#b45309"
                                   strokeWidth={baseStroke * 1.15}
                                 />
@@ -2150,7 +2150,7 @@ export function DielineViewport({
                               width={pw}
                               height={ph}
                               rx={ph * 0.35}
-                              fill="#252019"
+                              fill="#182139"
                               fillOpacity={0.94}
                             />
                             <text
@@ -2158,7 +2158,7 @@ export function DielineViewport({
                               y={by + ph / 2}
                               textAnchor="middle"
                               dominantBaseline="central"
-                              fill="#fdfbf7"
+                              fill="#fbfcff"
                               fontFamily="IBM Plex Mono, monospace"
                               fontSize={4.8 * gScale}
                               fontWeight={600}
@@ -2199,14 +2199,14 @@ export function DielineViewport({
                           cx={rh.cx}
                           cy={rh.cy}
                           r={handleR * (activeGizmoId === 'rsc-handle-move' || hoveredGizmoId === 'rsc-handle-move' ? 1.15 : 0.86)}
-                          fill={activeGizmoId === 'rsc-handle-move' || hoveredGizmoId === 'rsc-handle-move' ? '#b45309' : '#fdfbf7'}
+                          fill={activeGizmoId === 'rsc-handle-move' || hoveredGizmoId === 'rsc-handle-move' ? '#b45309' : '#fbfcff'}
                           stroke="#b45309"
                           strokeWidth={baseStroke * 1.15}
                         />
                         <path
                           d={`M ${rh.cx} ${rh.cy - handleR * 0.44} V ${rh.cy + handleR * 0.44} M ${rh.cx - handleR * 0.25} ${rh.cy - handleR * 0.22} L ${rh.cx} ${rh.cy - handleR * 0.44} L ${rh.cx + handleR * 0.25} ${rh.cy - handleR * 0.22} M ${rh.cx - handleR * 0.25} ${rh.cy + handleR * 0.22} L ${rh.cx} ${rh.cy + handleR * 0.44} L ${rh.cx + handleR * 0.25} ${rh.cy + handleR * 0.22}`}
                           fill="none"
-                          stroke={activeGizmoId === 'rsc-handle-move' || hoveredGizmoId === 'rsc-handle-move' ? '#fdfbf7' : '#b45309'}
+                          stroke={activeGizmoId === 'rsc-handle-move' || hoveredGizmoId === 'rsc-handle-move' ? '#fbfcff' : '#b45309'}
                           strokeWidth={baseStroke * 0.95}
                           strokeLinecap="round"
                           strokeLinejoin="round"
@@ -2253,7 +2253,7 @@ export function DielineViewport({
                               cx={h.x}
                               cy={h.y}
                               r={handleR * (hot ? 0.88 : 0.62)}
-                              fill={hot ? '#b45309' : '#fdfbf7'}
+                              fill={hot ? '#b45309' : '#fbfcff'}
                               stroke="#b45309"
                               strokeWidth={baseStroke * 1.1}
                             />
@@ -2302,7 +2302,7 @@ export function DielineViewport({
                               width={pw}
                               height={ph}
                               rx={ph * 0.35}
-                              fill="#252019"
+                              fill="#182139"
                               fillOpacity={0.94}
                             />
                             <text
@@ -2310,7 +2310,7 @@ export function DielineViewport({
                               y={by + ph / 2}
                               textAnchor="middle"
                               dominantBaseline="central"
-                              fill="#fdfbf7"
+                              fill="#fbfcff"
                               fontFamily="IBM Plex Mono, monospace"
                               fontSize={4.8 * gScale}
                               fontWeight={600}
@@ -2352,13 +2352,13 @@ export function DielineViewport({
                           cx={cs.cx}
                           cy={cs.cy}
                           r={handleR * (activeGizmoId === 'rsc-corner-move' || hoveredGizmoId === 'rsc-corner-move' ? 1.12 : 0.78)}
-                          fill={activeGizmoId === 'rsc-corner-move' || hoveredGizmoId === 'rsc-corner-move' ? '#b45309' : '#fdfbf7'}
+                          fill={activeGizmoId === 'rsc-corner-move' || hoveredGizmoId === 'rsc-corner-move' ? '#b45309' : '#fbfcff'}
                           stroke="#b45309"
                           strokeWidth={baseStroke * 1.1}
                         />
                         <path
                           d={`M ${cs.cx - handleR * 0.34} ${cs.cy} H ${cs.cx + handleR * 0.34} M ${cs.cx} ${cs.cy - handleR * 0.34} V ${cs.cy + handleR * 0.34}`}
-                          stroke={activeGizmoId === 'rsc-corner-move' || hoveredGizmoId === 'rsc-corner-move' ? '#fdfbf7' : '#b45309'}
+                          stroke={activeGizmoId === 'rsc-corner-move' || hoveredGizmoId === 'rsc-corner-move' ? '#fbfcff' : '#b45309'}
                           strokeWidth={baseStroke * 0.95}
                           strokeLinecap="round"
                           pointerEvents="none"
@@ -2403,7 +2403,7 @@ export function DielineViewport({
                               cx={h.x}
                               cy={h.y}
                               r={handleR * (hot ? 0.85 : 0.58)}
-                              fill={hot ? '#b45309' : '#fdfbf7'}
+                              fill={hot ? '#b45309' : '#fbfcff'}
                               stroke="#b45309"
                               strokeWidth={baseStroke * 1.1}
                             />
@@ -2432,8 +2432,8 @@ export function DielineViewport({
                   aria-pressed={showGizmos}
                   className={`h-9 px-2.5 inline-flex items-center gap-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     showGizmos
-                      ? 'bg-[#efe8db] dark:bg-[#262b33] text-[#252019] dark:text-white font-semibold'
-                      : 'text-[#544c40] dark:text-[#f0ede6] hover:bg-[#ebe4d5] dark:hover:bg-[#2e343d] hover:text-[#252019] dark:hover:text-white'
+                      ? 'bg-[#e2e9fa] dark:bg-[#262b33] text-[#182139] dark:text-white font-semibold'
+                      : 'text-[#43516a] dark:text-[#e8eef9] hover:bg-[#dce4f2] dark:hover:bg-[#2e343d] hover:text-[#182139] dark:hover:text-white'
                   }`}
                 >
                   <Move className="w-3.5 h-3.5" aria-hidden="true" />
@@ -2447,8 +2447,8 @@ export function DielineViewport({
                   aria-pressed={showPanelLabels}
                   className={`h-9 px-2.5 inline-flex items-center gap-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     showPanelLabels
-                      ? 'bg-[#efe8db] dark:bg-[#262b33] text-[#252019] dark:text-white font-semibold'
-                      : 'text-[#544c40] dark:text-[#f0ede6] hover:bg-[#ebe4d5] dark:hover:bg-[#2e343d] hover:text-[#252019] dark:hover:text-white'
+                      ? 'bg-[#e2e9fa] dark:bg-[#262b33] text-[#182139] dark:text-white font-semibold'
+                      : 'text-[#43516a] dark:text-[#e8eef9] hover:bg-[#dce4f2] dark:hover:bg-[#2e343d] hover:text-[#182139] dark:hover:text-white'
                   }`}
                 >
                   <Tag className="w-3.5 h-3.5" aria-hidden="true" />
@@ -2462,8 +2462,8 @@ export function DielineViewport({
                   aria-pressed={showCreaseAnnotations}
                   className={`h-9 px-2.5 inline-flex items-center gap-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     showCreaseAnnotations
-                      ? 'bg-[#efe8db] dark:bg-[#262b33] text-[#252019] dark:text-white font-semibold'
-                      : 'text-[#544c40] dark:text-[#f0ede6] hover:bg-[#ebe4d5] dark:hover:bg-[#2e343d] hover:text-[#252019] dark:hover:text-white'
+                      ? 'bg-[#e2e9fa] dark:bg-[#262b33] text-[#182139] dark:text-white font-semibold'
+                      : 'text-[#43516a] dark:text-[#e8eef9] hover:bg-[#dce4f2] dark:hover:bg-[#2e343d] hover:text-[#182139] dark:hover:text-white'
                   }`}
                 >
                   <span className="font-mono text-[11px] font-semibold">Δ</span>
@@ -2477,8 +2477,8 @@ export function DielineViewport({
                   aria-pressed={measureActive}
                   className={`h-9 px-2.5 inline-flex items-center gap-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     measureActive
-                      ? 'bg-[#5d4d38] dark:bg-[#8a6534] text-[#fdfbf7]'
-                      : 'text-[#544c40] dark:text-[#f0ede6] hover:bg-[#ebe4d5] dark:hover:bg-[#2e343d] hover:text-[#252019] dark:hover:text-white'
+                      ? 'bg-[#304bb6] dark:bg-[#344ec0] text-[#fbfcff]'
+                      : 'text-[#43516a] dark:text-[#e8eef9] hover:bg-[#dce4f2] dark:hover:bg-[#2e343d] hover:text-[#182139] dark:hover:text-white'
                   }`}
                 >
                   <Ruler className="w-3.5 h-3.5" aria-hidden="true" />
@@ -2492,15 +2492,15 @@ export function DielineViewport({
                   title="Toggle CAD layers"
                   className={`h-9 px-2.5 inline-flex items-center gap-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     layersMenuOpen
-                      ? 'bg-[#ebe4d5] dark:bg-[#262b33] text-[#252019] dark:text-white'
-                      : 'text-[#544c40] dark:text-[#f0ede6] hover:bg-[#ebe4d5] dark:hover:bg-[#2e343d] hover:text-[#252019] dark:hover:text-white'
+                      ? 'bg-[#dce4f2] dark:bg-[#262b33] text-[#182139] dark:text-white'
+                      : 'text-[#43516a] dark:text-[#e8eef9] hover:bg-[#dce4f2] dark:hover:bg-[#2e343d] hover:text-[#182139] dark:hover:text-white'
                   }`}
                 >
                   <Layers className="w-3.5 h-3.5" aria-hidden="true" />
                   <span className="hidden sm:inline">Layers</span>
                 </button>
 
-                <span className="w-px h-5 bg-[#d6ccb8] dark:bg-[#343a44] mx-0.5 shrink-0" aria-hidden="true" />
+                <span className="w-px h-5 bg-[#cbd4e5] dark:bg-[#343a44] mx-0.5 shrink-0" aria-hidden="true" />
               </>
             )}
 
@@ -2511,7 +2511,7 @@ export function DielineViewport({
               aria-label="Toggle grid"
               aria-pressed={showGrid}
               className={`w-9 h-9 inline-flex items-center justify-center rounded-lg shrink-0 transition-colors cursor-pointer ${
-                showGrid ? 'bg-[#ebe4d5] dark:bg-[#262b33] text-[#252019] dark:text-white' : 'text-[#736858] dark:text-[#d4d0c8] hover:bg-[#ebe4d5] dark:hover:bg-[#2e343d]'
+                showGrid ? 'bg-[#dce4f2] dark:bg-[#262b33] text-[#182139] dark:text-white' : 'text-[#596982] dark:text-[#c2cde1] hover:bg-[#dce4f2] dark:hover:bg-[#2e343d]'
               }`}
             >
               <Grid className="w-3.5 h-3.5" aria-hidden="true" />
@@ -2522,29 +2522,29 @@ export function DielineViewport({
               onClick={() => setDarkCanvas((d) => !d)}
               title={darkCanvas ? 'Light drafting sheet' : 'Dark CAD sheet'}
               aria-label="Toggle canvas appearance"
-              className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-[#544c40] dark:text-[#f0ede6] hover:bg-[#ebe4d5] dark:hover:bg-[#2e343d] hover:text-[#252019] dark:hover:text-white shrink-0 transition-colors cursor-pointer"
+              className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-[#43516a] dark:text-[#e8eef9] hover:bg-[#dce4f2] dark:hover:bg-[#2e343d] hover:text-[#182139] dark:hover:text-white shrink-0 transition-colors cursor-pointer"
             >
               {darkCanvas ? <Sun className="w-3.5 h-3.5" aria-hidden="true" /> : <Moon className="w-3.5 h-3.5" aria-hidden="true" />}
             </button>
 
-            <span className="w-px h-5 bg-[#d6ccb8] dark:bg-[#343a44] mx-0.5 shrink-0" aria-hidden="true" />
+            <span className="w-px h-5 bg-[#cbd4e5] dark:bg-[#343a44] mx-0.5 shrink-0" aria-hidden="true" />
 
             <button
               type="button"
               onClick={() => zoomBy(1.25)}
               aria-label="Zoom out"
-              className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-[#544c40] dark:text-[#f0ede6] hover:bg-[#ebe4d5] dark:hover:bg-[#2e343d] hover:text-[#252019] dark:hover:text-white shrink-0 cursor-pointer"
+              className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-[#43516a] dark:text-[#e8eef9] hover:bg-[#dce4f2] dark:hover:bg-[#2e343d] hover:text-[#182139] dark:hover:text-white shrink-0 cursor-pointer"
             >
               <Minus className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
-            <span className="px-1.5 text-xs font-mono font-medium tabular-nums text-[#252019] dark:text-white shrink-0">
+            <span className="px-1.5 text-xs font-mono font-medium tabular-nums text-[#182139] dark:text-white shrink-0">
               {zoomPercent}%
             </span>
             <button
               type="button"
               onClick={() => zoomBy(0.8)}
               aria-label="Zoom in"
-              className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-[#544c40] dark:text-[#f0ede6] hover:bg-[#ebe4d5] dark:hover:bg-[#2e343d] hover:text-[#252019] dark:hover:text-white shrink-0 cursor-pointer"
+              className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-[#43516a] dark:text-[#e8eef9] hover:bg-[#dce4f2] dark:hover:bg-[#2e343d] hover:text-[#182139] dark:hover:text-white shrink-0 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -2553,7 +2553,7 @@ export function DielineViewport({
               onClick={fitToViewport}
               title="Fit to screen (F)"
               aria-label="Fit dieline to screen"
-              className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-[#544c40] dark:text-[#f0ede6] hover:bg-[#ebe4d5] dark:hover:bg-[#2e343d] hover:text-[#252019] dark:hover:text-white shrink-0 cursor-pointer"
+              className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-[#43516a] dark:text-[#e8eef9] hover:bg-[#dce4f2] dark:hover:bg-[#2e343d] hover:text-[#182139] dark:hover:text-white shrink-0 cursor-pointer"
             >
               <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -2569,15 +2569,15 @@ export function DielineViewport({
                     key={layer.id}
                     type="button"
                     onClick={() => onToggleLayer(layer.id)}
-                    className="w-full px-2.5 py-2 rounded-md flex items-center justify-between text-xs hover:bg-[#f3eee3] dark:hover:bg-[#262b33] transition-colors cursor-pointer"
+                    className="w-full px-2.5 py-2 rounded-md flex items-center justify-between text-xs hover:bg-[#e9eef7] dark:hover:bg-[#262b33] transition-colors cursor-pointer"
                   >
                     <span className="flex items-center gap-2">
-                      <span className={`w-2 h-2 rounded-full ${active ? layer.dot : 'bg-[#cbc0ab] dark:bg-[#3a414e]'}`} />
-                      <span className={active ? 'text-[#252019] dark:text-white font-medium' : 'text-[#736858] dark:text-[#d4d0c8]'}>
+                      <span className={`w-2 h-2 rounded-full ${active ? layer.dot : 'bg-[#b5c3de] dark:bg-[#3a414e]'}`} />
+                      <span className={active ? 'text-[#182139] dark:text-white font-medium' : 'text-[#596982] dark:text-[#c2cde1]'}>
                         {layer.label}
                       </span>
                     </span>
-                    <span className="font-mono text-[10px] text-[#736858] dark:text-[#d4d0c8]">
+                    <span className="font-mono text-[10px] text-[#596982] dark:text-[#c2cde1]">
                       {active ? 'On' : 'Off'}
                     </span>
                   </button>
@@ -2617,8 +2617,8 @@ export function DielineViewport({
                     aria-pressed={active}
                     className={`h-7 px-2.5 text-xs rounded-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                       active
-                        ? 'bg-[#5d4d38] dark:bg-[#b5894f] text-white dark:text-[#111214] font-semibold shadow-2xs'
-                        : 'text-[#544c40] dark:text-[#f0ede6] hover:bg-[#ebe4d5] dark:hover:bg-[#2e343d] hover:text-[#252019] dark:hover:text-white font-medium'
+                        ? 'bg-[#304bb6] dark:bg-[#7189ed] text-white dark:text-[#0e1424] font-semibold shadow-2xs'
+                        : 'text-[#43516a] dark:text-[#e8eef9] hover:bg-[#dce4f2] dark:hover:bg-[#2e343d] hover:text-[#182139] dark:hover:text-white font-medium'
                     }`}
                   >
                     {item.label}
@@ -2641,7 +2641,7 @@ export function DielineViewport({
                 color: 'var(--fc-band-2-ink, #1e201c)',
               }}
               className={`pointer-events-auto h-9 px-3 inline-flex items-center gap-2 text-xs font-semibold rounded-xl border shadow-[0_8px_20px_-10px_rgba(37,32,25,0.32)] transition-[filter,transform] hover:brightness-95 active:scale-[0.98] cursor-pointer ${
-                show3DPreview ? 'ring-2 ring-[#252019]/25' : ''
+                show3DPreview ? 'ring-2 ring-[#182139]/25' : ''
               }`}
             >
               <Box className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -2660,22 +2660,22 @@ export function DielineViewport({
             onClick={onOpenEngineer}
             disabled={readOnlyPhone}
             className={`pointer-events-auto studio-dock rounded-lg px-3 py-1.5 text-left transition-all ${
-              readOnlyPhone ? 'cursor-default' : 'cursor-pointer hover:border-[#5d4d38] dark:hover:border-[#c99a5b]'
-            } ${thicknessJustChanged ? 'ring-2 ring-[#5d4d38]/35 border-[#5d4d38] dark:border-[#c99a5b]' : ''}`}
+              readOnlyPhone ? 'cursor-default' : 'cursor-pointer hover:border-[#304bb6] dark:hover:border-[#91a5ff]'
+            } ${thicknessJustChanged ? 'ring-2 ring-[#304bb6]/35 border-[#304bb6] dark:border-[#91a5ff]' : ''}`}
           >
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs tabular-nums">
-              <span className="font-mono font-semibold text-[#252019] dark:text-white">
+              <span className="font-mono font-semibold text-[#182139] dark:text-white">
                 {formatDim(params.boardThickness, u, 2)} {u}
               </span>
-              <span className="text-[#bdb097] dark:text-[#8c929e]" aria-hidden="true">·</span>
-              <span className="text-[#544c40] dark:text-[#f0ede6]">
+              <span className="text-[#a8b6d0] dark:text-[#8c929e]" aria-hidden="true">·</span>
+              <span className="text-[#43516a] dark:text-[#e8eef9]">
                 {comp.method === 'v-groove'
                   ? `V-groove kerf ${formatDim(comp.vGrooveKerf, u, 2)} ${u}`
                   : `Double-crease Δ ${formatDim(comp.doubleCreaseGap, u, 2)} ${u}`}
               </span>
               {validation.issues.length > 0 && (
                 <>
-                  <span className="text-[#bdb097] dark:text-[#8c929e]" aria-hidden="true">·</span>
+                  <span className="text-[#a8b6d0] dark:text-[#8c929e]" aria-hidden="true">·</span>
                   <span className="inline-flex items-center gap-1 text-[#b45309] dark:text-[#fcd34d] font-medium">
                     <AlertTriangle className="w-3 h-3" aria-hidden="true" />
                     {validation.issues.length} {validation.issues.length === 1 ? 'check' : 'checks'}
@@ -2686,14 +2686,14 @@ export function DielineViewport({
           </button>
 
           {isPreviewing && (
-            <div className="px-3 py-1 rounded-md bg-[#5d4d38] dark:bg-[#8a6534] text-[#fdfbf7] text-xs font-medium shadow-sm">
+            <div className="px-3 py-1 rounded-md bg-[#304bb6] dark:bg-[#344ec0] text-[#fbfcff] text-xs font-medium shadow-sm">
               Previewing proposed change
             </div>
           )}
         </div>
 
         {measureActive && !readOnlyPhone && (
-          <div className="pointer-events-auto flex items-center gap-2 px-3 py-1 rounded-md bg-[#efe8db] dark:bg-[#262b33] border border-[#d6c8b0] dark:border-[#383e48] text-[#493c2b] dark:text-[#f5f2ec] text-xs font-medium shadow-xs">
+          <div className="pointer-events-auto flex items-center gap-2 px-3 py-1 rounded-md bg-[#e2e9fa] dark:bg-[#262b33] border border-[#b7c3d9] dark:border-[#383e48] text-[#263b94] dark:text-[#edf2fb] text-xs font-medium shadow-xs">
             <span>
               {measurePts.length === 0
                 ? 'Click first point to measure'
@@ -2701,7 +2701,7 @@ export function DielineViewport({
                   ? 'Click second point'
                   : 'Click again to restart · Esc to exit'}
             </span>
-            <span className="w-px h-3.5 bg-[#cbc0ab] dark:bg-[#3a414e]" aria-hidden="true" />
+            <span className="w-px h-3.5 bg-[#b5c3de] dark:bg-[#3a414e]" aria-hidden="true" />
             <button
               type="button"
               onClick={() => setSnapEnabled((v) => !v)}
@@ -2709,8 +2709,8 @@ export function DielineViewport({
               title="Toggle vertex, edge, midpoint, and face center snapping"
               className={`px-1.5 py-0.5 rounded text-[11px] font-semibold transition-colors cursor-pointer ${
                 snapEnabled
-                  ? 'bg-[#5d4d38] dark:bg-[#8a6534] text-[#fdfbf7]'
-                  : 'bg-[#e5dccb] dark:bg-[#2d333d] text-[#544c40] dark:text-[#f0ede6] hover:bg-[#d6c8b0] dark:hover:bg-[#3b424f]'
+                  ? 'bg-[#304bb6] dark:bg-[#344ec0] text-[#fbfcff]'
+                  : 'bg-[#d2dcf0] dark:bg-[#2d333d] text-[#43516a] dark:text-[#e8eef9] hover:bg-[#b7c3d9] dark:hover:bg-[#3b424f]'
               }`}
             >
               Snap {snapEnabled ? 'On' : 'Off'}
@@ -2721,20 +2721,20 @@ export function DielineViewport({
 
       {/* Designed Invalid Geometry Overlay */}
       {validation.isInvalidGeometry && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center p-6 bg-[#f3eee3]/85 dark:bg-[#141619]/88 backdrop-blur-xs">
+        <div className="absolute inset-0 z-20 flex items-center justify-center p-6 bg-[#e9eef7]/85 dark:bg-[#141a2b]/88 backdrop-blur-xs">
           <div className="max-w-sm w-full studio-panel rounded-xl p-6 text-center space-y-4">
             <div className="w-10 h-10 rounded-full bg-[#fef2f2] dark:bg-[#3f1616] text-[#b91c1c] dark:text-[#ff9c9c] flex items-center justify-center mx-auto">
               <AlertTriangle className="w-5 h-5" aria-hidden="true" />
             </div>
             <div className="space-y-1.5">
-              <h2 className="text-sm font-semibold text-[#252019] dark:text-white">Invalid dieline geometry</h2>
-              <p className="text-xs text-[#544c40] dark:text-[#f0ede6] leading-relaxed">{validation.invalidReason}</p>
+              <h2 className="text-sm font-semibold text-[#182139] dark:text-white">Invalid dieline geometry</h2>
+              <p className="text-xs text-[#43516a] dark:text-[#e8eef9] leading-relaxed">{validation.invalidReason}</p>
             </div>
             {validation.invalidFixPatch && validation.invalidFixLabel && (
               <button
                 type="button"
                 onClick={() => onApplyInvalidFix(validation.invalidFixPatch!)}
-                className="px-4 py-2 text-xs font-semibold text-[#fdfbf7] bg-[#5d4d38] dark:bg-[#8a6534] hover:bg-[#493c2b] dark:hover:bg-[#9f753e] rounded-lg transition-colors cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-[#fbfcff] bg-[#304bb6] dark:bg-[#344ec0] hover:bg-[#263b94] dark:hover:bg-[#405bd0] rounded-lg transition-colors cursor-pointer"
               >
                 {validation.invalidFixLabel}
               </button>
@@ -2745,7 +2745,7 @@ export function DielineViewport({
 
       {/* Quiet Coordinate Readout (Desktop) */}
       {!readOnlyPhone && (
-        <div className="hidden lg:flex absolute bottom-4 left-4 items-center gap-2 text-[11px] font-mono tabular-nums text-[#736858] dark:text-[#d4d0c8] pointer-events-none">
+        <div className="hidden lg:flex absolute bottom-4 left-4 items-center gap-2 text-[11px] font-mono tabular-nums text-[#596982] dark:text-[#c2cde1] pointer-events-none">
           <span ref={cursorRef}>0.0, 0.0 {u}</span>
           <span aria-hidden="true">·</span>
           <span>

@@ -10,7 +10,6 @@ import { BUILTIN_PRESETS, formatDim } from '../engine/presets';
 import { BoxParams } from '../types/dieline';
 import { TemplateLineArt } from './TemplateLineArt';
 import { HomeAmbientBackdrop } from './HomeAmbientBackdrop';
-import { CreaserLogo } from './CreaserLogo';
 
 interface EmptyIntentViewProps {
   projects: ProjectDocument[];
@@ -83,90 +82,26 @@ export function EmptyIntentView({
     onSubmitIntent(prompt.trim());
   };
 
-  const hasCurrentProject = Boolean(activeProject);
-  const currentProjectName =
-    currentParams.partName || activeProject?.params.partName || 'Untitled Box';
-
   return (
-    <section
-      className="relative flex-1 min-h-0 bg-[#f3eee3] dark:bg-[#141619] overflow-y-auto overflow-x-hidden"
-      aria-label="Welcome to Creaser"
-    >
-      {/* Layered artistic blueprint, isometric fold study & drafting-motif backdrop */}
+    <section className={`home-screen ${discoverOpen || clarification || agentError ? "home-expanded" : ""}`} aria-label="Welcome to Creaser">
       <HomeAmbientBackdrop />
-
-      <div className="relative z-10 min-h-full flex flex-col items-center justify-center px-5 sm:px-8 py-10 sm:py-12">
-        <div className="w-full max-w-5xl space-y-6">
-          {/* Calm resume banner for currently paused working project */}
-          {hasCurrentProject && (
-            <div
-              className="flex justify-center animate-welcome-in"
-              style={{ animationDelay: '20ms' }}
-            >
-              <button
-                type="button"
-                onClick={onResumeProject}
-                className="group inline-flex items-center gap-3 pl-4 pr-3 py-2 rounded-md bg-[#faf7f0]/92 dark:bg-[#181a1d]/94 hover:bg-[#fdfbf7] dark:hover:bg-[#282d35] border-[0.75px] border-[#d6ccb8] dark:border-[#323842] hover:border-[#5d4d38]/60 dark:hover:border-[#c99a5b]/80 text-xs text-[#252019] dark:text-white shadow-[0_6px_20px_-14px_rgba(37,32,25,0.22)] transition-all duration-200 cursor-pointer max-w-full"
-              >
-                <span className="text-[#736858] dark:text-[#d4d0c8] whitespace-nowrap shrink-0">Paused project</span>
-                <span className="text-[#c4b8a1] dark:text-[#7e8592]" aria-hidden="true">·</span>
-                <span className="font-semibold truncate max-w-[180px] sm:max-w-[260px]">
-                  {currentProjectName}
-                </span>
-                <span className="hidden sm:inline font-mono tabular-nums text-[#736858] dark:text-[#d4d0c8] whitespace-nowrap shrink-0">
-                  {formatDim(currentParams.length, currentParams.unit, 0)}×
-                  {formatDim(currentParams.width, currentParams.unit, 0)}×
-                  {formatDim(currentParams.height, currentParams.unit, 0)} {currentParams.unit}
-                </span>
-                <span className="inline-flex items-center gap-1 pl-2 ml-0.5 border-l border-[#d6ccb8] dark:border-[#323842] font-semibold text-[#5d4d38] dark:text-[#f0c78c] group-hover:text-[#252019] dark:group-hover:text-white whitespace-nowrap shrink-0">
-                  Resume
-                  <ArrowRight
-                    className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </span>
-              </button>
-            </div>
-          )}
-
-          {/* Welcome Header */}
-          <div className="max-w-2xl mx-auto space-y-3 text-center">
-            <div
-              className="animate-logo-settle flex justify-center"
-              style={{ animationDelay: '70ms' }}
-            >
-              <CreaserLogo className="w-14 h-14 p-1 text-[#252019] dark:text-[#f5f2eb]" />
-            </div>
-
-            <div
-              className="space-y-2 animate-welcome-in"
-              style={{ animationDelay: '130ms' }}
-            >
-              <h1
-                className="text-[clamp(1.85rem,3.6vw,2.75rem)] font-semibold tracking-[-0.025em] leading-[1.12] text-[#252019] dark:text-white"
-                style={{ textWrap: 'balance' }}
-              >
-                Welcome to Creaser
-              </h1>
-              <p className="text-sm sm:text-[15px] text-[#544c40] dark:text-[#f0ede6] leading-relaxed">
-                Describe your box below, resume a paused workspace, or open Discover Projects for templates and recents.
-              </p>
-            </div>
+      <div className="home-content">
+        <div className="home-stack">
+          <div className="home-title">
+            <p>Welcome to</p>
+            <h1>Creaser</h1>
           </div>
 
           {/* Single Intent Prompt Field */}
-          <div
-            className="w-full max-w-2xl mx-auto space-y-3 animate-welcome-in"
-            style={{ animationDelay: '210ms' }}
-          >
+          <div className="home-prompt space-y-3">
             <form onSubmit={handleSubmit} className="relative">
-              <div className="relative flex items-center bg-[#fdfbf7]/95 dark:bg-[#1c1f24]/95 border-[0.75px] border-[#bdb097] dark:border-[#464d59] focus-within:border-[#5d4d38] dark:focus-within:border-[#c99a5b] focus-within:ring-4 focus-within:ring-[#5d4d38]/10 rounded-lg shadow-[0_10px_28px_-18px_rgba(37,32,25,0.26)] transition-all overflow-hidden">
+              <div className="home-input">
                 {isInterpreting && (
                   <div
                     aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-[2px] bg-[#efe8db] dark:bg-[#262b33] overflow-hidden"
+                    className="absolute inset-x-0 bottom-0 h-[2px] bg-[#e2e9fa] dark:bg-[#262b33] overflow-hidden"
                   >
-                    <div className="h-full w-1/2 bg-[#5d4d38] dark:bg-[#8a6534] animate-shimmer" />
+                    <div className="h-full w-1/2 bg-[#304bb6] dark:bg-[#344ec0] animate-shimmer" />
                   </div>
                 )}
                 <label htmlFor="empty-intent-input" className="sr-only">
@@ -182,21 +117,21 @@ export function EmptyIntentView({
                     if (agentError) onDismissError();
                   }}
                   disabled={isInterpreting}
-                  placeholder="Describe dimensions, board stock, and fold style — e.g. 90×60×25 mm lid-and-base"
-                  className="w-full h-13 sm:h-14 pl-5 pr-16 text-[14px] sm:text-[15px] text-[#252019] dark:text-white placeholder:text-[#736858] dark:placeholder:text-[#b8b3aa] bg-transparent focus:outline-none disabled:opacity-60"
+                  placeholder="Describe your box and dimensions"
+                  className="home-input-field"
                 />
                 <button
                   type="submit"
                   disabled={!prompt.trim() || isInterpreting}
                   aria-label="Generate dieline preview"
-                  className="absolute right-2 w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-[#5d4d38] dark:bg-[#8a6534] hover:bg-[#493c2b] dark:hover:bg-[#9f753e] disabled:bg-[#e1d8c5] dark:disabled:bg-[#23272e] disabled:text-[#736858] dark:disabled:text-[#9ea4af] text-white flex items-center justify-center transition-colors cursor-pointer disabled:cursor-not-allowed"
+                  className="home-submit"
                 >
                   <ArrowUp className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
 
               {isInterpreting && (
-                <p className="mt-2.5 text-xs text-[#544c40] dark:text-[#f0ede6] text-center" role="status">
+                <p className="mt-2.5 text-xs text-[#43516a] dark:text-[#e8eef9] text-center" role="status">
                   Interpreting dimensions and fold rules...
                 </p>
               )}
@@ -204,7 +139,7 @@ export function EmptyIntentView({
 
             {/* Quick example intent triggers */}
             {!clarification && (
-              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-[#736858] dark:text-[#d4d0c8]">
+              <div className="home-examples">
                 <span>Try:</span>
                 {EXAMPLE_INTENTS.slice(0, 2).map((example) => (
                   <button
@@ -215,7 +150,7 @@ export function EmptyIntentView({
                       onSubmitIntent(example);
                     }}
                     disabled={isInterpreting}
-                    className="text-[#544c40] dark:text-[#f0ede6] hover:text-[#252019] dark:hover:text-white underline underline-offset-4 decoration-[#cbc0ab] hover:decoration-[#5d4d38] transition-colors cursor-pointer disabled:opacity-60 text-left"
+                    className="home-example"
                   >
                     “{example}”
                   </button>
@@ -228,18 +163,18 @@ export function EmptyIntentView({
               <div
                 role="region"
                 aria-label="Clarifying question"
-                className="bg-[#fdfbf7] dark:bg-[#1c1f24] border-[0.75px] border-[#cbc0ab] dark:border-[#3f4550] rounded-lg p-5 space-y-4 shadow-[0_8px_28px_-16px_rgba(37,32,25,0.16)] animate-fade-up"
+                className="bg-[#fbfcff] dark:bg-[#1b2439] border-[0.75px] border-[#b5c3de] dark:border-[#445471] rounded-lg p-5 space-y-4 shadow-[0_8px_28px_-16px_rgba(37,32,25,0.16)] animate-fade-up"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="space-y-1">
-                    <p className="text-sm font-semibold text-[#252019] dark:text-white">{clarification.question}</p>
-                    <p className="text-xs text-[#544c40] dark:text-[#f0ede6]">{clarification.reason}</p>
+                    <p className="text-sm font-semibold text-[#182139] dark:text-white">{clarification.question}</p>
+                    <p className="text-xs text-[#43516a] dark:text-[#e8eef9]">{clarification.reason}</p>
                   </div>
                   <button
                     type="button"
                     onClick={onCancelClarification}
                     aria-label="Cancel question"
-                    className="p-1.5 rounded-md text-[#736858] dark:text-[#d4d0c8] hover:text-[#252019] dark:hover:text-white hover:bg-[#ebe4d5] dark:hover:bg-[#2e343d] cursor-pointer"
+                    className="p-1.5 rounded-md text-[#596982] dark:text-[#c2cde1] hover:text-[#182139] dark:hover:text-white hover:bg-[#dce4f2] dark:hover:bg-[#2e343d] cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -250,12 +185,12 @@ export function EmptyIntentView({
                       key={opt.label}
                       type="button"
                       onClick={() => onAnswerClarification(idx)}
-                      className="text-left px-3.5 py-2.5 rounded-lg border border-[#d6ccb8] dark:border-[#323842] bg-[#f3eee3] dark:bg-[#141619] hover:border-[#5d4d38] dark:hover:border-[#c99a5b] hover:bg-[#efe8db] dark:hover:bg-[#2f3540] transition-colors cursor-pointer"
+                      className="text-left px-3.5 py-2.5 rounded-lg border border-[#cbd4e5] dark:border-[#34425d] bg-[#e9eef7] dark:bg-[#141a2b] hover:border-[#304bb6] dark:hover:border-[#91a5ff] hover:bg-[#e2e9fa] dark:hover:bg-[#2f3540] transition-colors cursor-pointer"
                     >
-                      <div className="text-sm font-semibold font-mono tabular-nums text-[#252019] dark:text-white">
+                      <div className="text-sm font-semibold font-mono tabular-nums text-[#182139] dark:text-white">
                         {opt.label}
                       </div>
-                      <div className="text-xs text-[#544c40] dark:text-[#f0ede6] mt-0.5">{opt.detail}</div>
+                      <div className="text-xs text-[#43516a] dark:text-[#e8eef9] mt-0.5">{opt.detail}</div>
                     </button>
                   ))}
                 </div>
@@ -308,11 +243,11 @@ export function EmptyIntentView({
 
           {/* Discover Projects Initiator & Expandable Panel */}
           <div
-            className="w-full space-y-4 animate-welcome-in"
+            className="home-discover space-y-4"
             style={{ animationDelay: '290ms' }}
           >
             {/* Header row: Discover moves smoothly from center to left edge when opened */}
-            <div className="w-full flex items-center gap-3">
+            <div className="home-discover-bar">
               <div
                 aria-hidden="true"
                 className="min-w-0 transition-[flex-grow] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)]"
@@ -326,18 +261,18 @@ export function EmptyIntentView({
                 aria-controls="discover-projects-panel"
                 className={`inline-flex items-center gap-2.5 h-10 px-4 rounded-lg border-[0.75px] text-xs font-semibold transition-all duration-300 cursor-pointer shrink-0 ${
                   discoverOpen
-                    ? 'bg-[#faf7f0] dark:bg-[#181a1d] border-[#5d4d38]/55 dark:border-[#c99a5b]/75 text-[#252019] dark:text-white shadow-sm'
-                    : 'bg-[#faf7f0]/92 dark:bg-[#181a1d]/94 hover:bg-[#fdfbf7] dark:hover:bg-[#282d35] border-[#d6ccb8] dark:border-[#323842] hover:border-[#5d4d38]/60 dark:hover:border-[#c99a5b]/80 text-[#252019] dark:text-white shadow-[0_6px_20px_-14px_rgba(37,32,25,0.22)]'
+                    ? 'bg-[#f5f7fc] dark:bg-[#192136] border-[#304bb6]/55 dark:border-[#91a5ff]/75 text-[#182139] dark:text-white shadow-sm'
+                    : 'bg-[#f5f7fc]/92 dark:bg-[#192136]/94 hover:bg-[#fbfcff] dark:hover:bg-[#28344d] border-[#cbd4e5] dark:border-[#34425d] hover:border-[#304bb6]/60 dark:hover:border-[#91a5ff]/80 text-[#182139] dark:text-white shadow-[0_6px_20px_-14px_rgba(37,32,25,0.22)]'
                 }`}
               >
-                <Compass className="w-4 h-4 text-[#5d4d38] dark:text-[#f0c78c] shrink-0" aria-hidden="true" />
+                <Compass className="w-4 h-4 text-[#304bb6] dark:text-[#c2ceff] shrink-0" aria-hidden="true" />
                 <span>Discover Projects</span>
-                <span className="text-[11px] font-mono font-normal text-[#736858] dark:text-[#d4d0c8] hidden sm:inline">
+                <span className="text-[11px] font-mono font-normal text-[#596982] dark:text-[#c2cde1] hidden sm:inline">
                   {sortedProjects.length > 0 ? `${sortedProjects.length} recent · ` : ''}
                   {BUILTIN_PRESETS.length} templates
                 </span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 text-[#736858] dark:text-[#d4d0c8] transition-transform duration-300 ${
+                  className={`w-3.5 h-3.5 text-[#596982] dark:text-[#c2cde1] transition-transform duration-300 ${
                     discoverOpen ? 'rotate-180' : ''
                   }`}
                   aria-hidden="true"
@@ -356,7 +291,7 @@ export function EmptyIntentView({
                   <button
                     type="button"
                     onClick={onOpenJsonFile}
-                    className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#faf7f0]/95 dark:bg-[#181a1d]/95 hover:bg-[#fdfbf7] dark:hover:bg-[#282d35] border border-[#d6ccb8] dark:border-[#323842] text-xs font-medium text-[#4d453a] dark:text-[#f2f0ec] hover:text-[#252019] dark:hover:text-white transition-colors whitespace-nowrap cursor-pointer"
+                    className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#f5f7fc]/95 dark:bg-[#192136]/95 hover:bg-[#fbfcff] dark:hover:bg-[#28344d] border border-[#cbd4e5] dark:border-[#34425d] text-xs font-medium text-[#303e59] dark:text-[#f2f0ec] hover:text-[#182139] dark:hover:text-white transition-colors whitespace-nowrap cursor-pointer"
                   >
                     <FolderOpen className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Open .json</span>
@@ -377,20 +312,20 @@ export function EmptyIntentView({
             >
               <div className="overflow-hidden min-h-0">
                 <div
-                  className={`bg-[#faf7f0]/92 dark:bg-[#181a1d]/94 backdrop-blur-xs border-[0.75px] border-[#d6ccb8] dark:border-[#323842] rounded-xl p-4 sm:p-6 space-y-6 shadow-[0_14px_38px_-22px_rgba(37,32,25,0.22)] transition-[opacity,transform] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  className={`bg-[#f5f7fc]/92 dark:bg-[#192136]/94 backdrop-blur-xs border-[0.75px] border-[#cbd4e5] dark:border-[#34425d] rounded-xl p-4 sm:p-6 space-y-6 shadow-[0_14px_38px_-22px_rgba(37,32,25,0.22)] transition-[opacity,transform] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     discoverOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
                   }`}
                 >
                   {/* Recent Projects List */}
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-3">
-                      <h2 className="text-[13px] font-semibold text-[#252019] dark:text-white">
+                      <h2 className="text-[13px] font-semibold text-[#182139] dark:text-white">
                         Recent Projects
                       </h2>
                       <button
                         type="button"
                         onClick={onOpenJsonFile}
-                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5d4d38] dark:text-[#f0c78c] hover:text-[#252019] dark:hover:text-white transition-colors cursor-pointer sm:hidden"
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#304bb6] dark:text-[#c2ceff] hover:text-[#182139] dark:hover:text-white transition-colors cursor-pointer sm:hidden"
                       >
                         <FolderOpen className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Open .json</span>
@@ -410,22 +345,22 @@ export function EmptyIntentView({
                               }
                               className={`group w-full px-3.5 py-3 rounded-lg border-[0.75px] text-left transition-colors cursor-pointer flex items-center justify-between gap-3 ${
                                 isPaused
-                                  ? 'bg-[#f4efe4] dark:bg-[#1f2329] border-[#5d4d38]/55 dark:border-[#c99a5b]/75 hover:bg-[#efe8db] dark:hover:bg-[#2f3540]'
-                                  : 'bg-[#fdfbf7] dark:bg-[#1c1f24] border-[#d6ccb8] dark:border-[#323842] hover:border-[#5d4d38]/50 dark:hover:border-[#c99a5b]/70 hover:bg-[#f4efe4] dark:hover:bg-[#282d35]'
+                                  ? 'bg-[#e9eef9] dark:bg-[#1f2329] border-[#304bb6]/55 dark:border-[#91a5ff]/75 hover:bg-[#e2e9fa] dark:hover:bg-[#2f3540]'
+                                  : 'bg-[#fbfcff] dark:bg-[#1b2439] border-[#cbd4e5] dark:border-[#34425d] hover:border-[#304bb6]/50 dark:hover:border-[#91a5ff]/70 hover:bg-[#e9eef9] dark:hover:bg-[#28344d]'
                               }`}
                             >
                               <div className="min-w-0">
                                 <div className="flex items-center gap-2 min-w-0">
-                                  <span className="text-sm font-semibold text-[#252019] dark:text-white truncate">
+                                  <span className="text-sm font-semibold text-[#182139] dark:text-white truncate">
                                     {project.params.partName || 'Untitled Box'}
                                   </span>
                                   {isPaused && (
-                                    <span className="text-[10px] font-mono uppercase tracking-wide text-[#5d4d38] dark:text-[#f0c78c] font-semibold shrink-0">
+                                    <span className="text-[10px] font-mono uppercase tracking-wide text-[#304bb6] dark:text-[#c2ceff] font-semibold shrink-0">
                                       Paused
                                     </span>
                                   )}
                                 </div>
-                                <div className="text-xs text-[#736858] dark:text-[#d4d0c8] mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                <div className="text-xs text-[#596982] dark:text-[#c2cde1] mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                                   <span>{getBoxStyleDisplayLabel(project.params.style)}</span>
                                   <span aria-hidden="true">·</span>
                                   <span className="font-mono tabular-nums">
@@ -437,11 +372,11 @@ export function EmptyIntentView({
                                 </div>
                               </div>
                               <div className="flex items-center gap-2 shrink-0">
-                                <span className="text-[11px] text-[#736858] dark:text-[#d4d0c8] tabular-nums">
+                                <span className="text-[11px] text-[#596982] dark:text-[#c2cde1] tabular-nums">
                                   {formatRelativeTime(project.updatedAt)}
                                 </span>
                                 <ArrowRight
-                                  className="w-3.5 h-3.5 text-[#736858] dark:text-[#d4d0c8] group-hover:text-[#252019] dark:group-hover:text-white group-hover:translate-x-0.5 transition-transform"
+                                  className="w-3.5 h-3.5 text-[#596982] dark:text-[#c2cde1] group-hover:text-[#182139] dark:group-hover:text-white group-hover:translate-x-0.5 transition-transform"
                                   aria-hidden="true"
                                 />
                               </div>
@@ -450,19 +385,19 @@ export function EmptyIntentView({
                         })}
                       </div>
                     ) : (
-                      <div className="px-4 py-3 rounded-xl border border-dashed border-[#d6ccb8] dark:border-[#323842] text-xs text-[#736858] dark:text-[#d4d0c8]">
+                      <div className="px-4 py-3 rounded-xl border border-dashed border-[#cbd4e5] dark:border-[#34425d] text-xs text-[#596982] dark:text-[#c2cde1]">
                         No recent projects yet. Describe a box above or pick a template below to start.
                       </div>
                     )}
                   </div>
 
                   {/* Box Templates Square Grid (preserves hover fold animation + attention expander) */}
-                  <div className="space-y-3 pt-2 border-t border-[#d6ccb8]/75">
+                  <div className="space-y-3 pt-2 border-t border-[#cbd4e5]/75">
                     <div className="flex items-baseline justify-between gap-4">
-                      <h2 className="text-[13px] font-semibold text-[#252019] dark:text-white">
+                      <h2 className="text-[13px] font-semibold text-[#182139] dark:text-white">
                         Box Templates
                       </h2>
-                      <p className="text-xs text-[#736858] dark:text-[#d4d0c8]">
+                      <p className="text-xs text-[#596982] dark:text-[#c2cde1]">
                         Hover to preview fold motion · Click to start
                       </p>
                     </div>
@@ -499,14 +434,14 @@ export function EmptyIntentView({
                               transitionDuration: '240ms',
                               transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
                             }}
-                            className={`group relative aspect-square rounded-lg border-[0.75px] p-3 flex flex-col justify-between text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#5d4d38] focus-visible:outline-offset-2 ${
+                            className={`group relative aspect-square rounded-lg border-[0.75px] p-3 flex flex-col justify-between text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#304bb6] focus-visible:outline-offset-2 ${
                               isHovered
-                                ? 'z-20 bg-[#fffdf8] dark:bg-[#252930] border-[#5d4d38] dark:border-[#c99a5b] shadow-[0_20px_38px_-16px_rgba(37,32,25,0.28)]'
-                                : 'z-0 bg-[#fdfbf7] dark:bg-[#1c1f24] border-[#d6ccb8] dark:border-[#323842] shadow-[0_2px_10px_-6px_rgba(37,32,25,0.12)]'
+                                ? 'z-20 bg-[#fffdf8] dark:bg-[#252930] border-[#304bb6] dark:border-[#91a5ff] shadow-[0_20px_38px_-16px_rgba(37,32,25,0.28)]'
+                                : 'z-0 bg-[#fbfcff] dark:bg-[#1b2439] border-[#cbd4e5] dark:border-[#34425d] shadow-[0_2px_10px_-6px_rgba(37,32,25,0.12)]'
                             }`}
                           >
                             {/* Pure orthographic CAD line-art canvas */}
-                            <div className="flex-1 min-h-0 w-full flex items-center justify-center rounded-md bg-[#f8f4ec] border-[0.75px] border-[#ebe4d5] overflow-hidden p-2 pointer-events-none">
+                            <div className="flex-1 min-h-0 w-full flex items-center justify-center rounded-md bg-[#edf2fb] border-[0.75px] border-[#dce4f2] overflow-hidden p-2 pointer-events-none">
                               <TemplateLineArt
                                 params={p}
                                 playing={isHovered}
@@ -516,10 +451,10 @@ export function EmptyIntentView({
 
                             {/* Clean unboxed template name & dimensions */}
                             <div className="pt-2.5 flex items-baseline justify-between gap-2 min-w-0">
-                              <span className="text-[13px] font-semibold text-[#252019] dark:text-white truncate">
+                              <span className="text-[13px] font-semibold text-[#182139] dark:text-white truncate">
                                 {displayName}
                               </span>
-                              <span className="text-[11px] font-mono tabular-nums text-[#736858] dark:text-[#d4d0c8] shrink-0">
+                              <span className="text-[11px] font-mono tabular-nums text-[#596982] dark:text-[#c2cde1] shrink-0">
                                 {Math.round(p.length)}×{Math.round(p.width)}×{Math.round(p.height)}
                               </span>
                             </div>
@@ -533,19 +468,19 @@ export function EmptyIntentView({
             </div>
 
             {!discoverOpen && (
-              <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[#736858] dark:text-[#d4d0c8]">
+              <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[#596982] dark:text-[#c2cde1]">
                 <button
                   type="button"
                   onClick={onOpenJsonFile}
-                  className="inline-flex items-center gap-1.5 text-[#544c40] dark:text-[#f0ede6] hover:text-[#252019] dark:hover:text-white transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-[#43516a] dark:text-[#e8eef9] hover:text-[#182139] dark:hover:text-white transition-colors cursor-pointer"
                 >
                   <FolderOpen className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Open .json file</span>
                 </button>
-                <span className="text-[#bdb097] dark:text-[#8c929e] hidden sm:inline" aria-hidden="true">·</span>
+                <span className="text-[#a8b6d0] dark:text-[#8c929e] hidden sm:inline" aria-hidden="true">·</span>
                 <span className="hidden sm:inline">
                   Press{' '}
-                  <kbd className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[#e1d8c5] dark:bg-[#2f3540] text-[#252019] dark:text-white">
+                  <kbd className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[#d4def1] dark:bg-[#2f3540] text-[#182139] dark:text-white">
                     ⌘K
                   </kbd>{' '}
                   anytime

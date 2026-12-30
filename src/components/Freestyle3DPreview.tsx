@@ -896,10 +896,10 @@ export function Freestyle3DPreview({
       </div>
 
       {/* Quiet top-left label */}
-      <div className="absolute top-3 left-3 bg-white/95 border border-[#d6ccb8] rounded-lg px-2.5 py-1.5 text-xs text-[#252019] font-medium flex items-center gap-2 pointer-events-none z-10 shadow-xs">
+      <div className="absolute top-3 left-3 bg-white/95 border border-[#cbd4e5] rounded-lg px-2.5 py-1.5 text-xs text-[#182139] font-medium flex items-center gap-2 pointer-events-none z-10 shadow-xs">
         <span>3D Line Art</span>
-        <span className="text-[#bdb097]" aria-hidden="true">·</span>
-        <span className="font-mono text-[11px] text-[#544c40] tabular-nums">
+        <span className="text-[#a8b6d0]" aria-hidden="true">·</span>
+        <span className="font-mono text-[11px] text-[#43516a] tabular-nums">
           {Math.round(simProgress)}% folded
         </span>
       </div>
@@ -916,7 +916,7 @@ export function Freestyle3DPreview({
           className={`h-8 px-2 inline-flex items-center gap-1 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
             projectionMode === 'orthographic'
               ? 'bg-[#18181b] border-[#18181b] text-white'
-              : 'bg-white/95 border-[#d6ccb8] text-[#544c40] hover:text-[#18181b] shadow-xs'
+              : 'bg-white/95 border-[#cbd4e5] text-[#43516a] hover:text-[#18181b] shadow-xs'
           }`}
         >
           <Camera className="w-3.5 h-3.5" aria-hidden="true" />
@@ -934,7 +934,7 @@ export function Freestyle3DPreview({
             className={`h-8 px-2.5 inline-flex items-center gap-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
               hideLidForPeek
                 ? 'bg-[#18181b] border-[#18181b] text-white'
-                : 'bg-white/95 border-[#d6ccb8] text-[#544c40] hover:text-[#18181b] shadow-xs'
+                : 'bg-white/95 border-[#cbd4e5] text-[#43516a] hover:text-[#18181b] shadow-xs'
             }`}
           >
             <PackageOpen className="w-3.5 h-3.5" aria-hidden="true" />
@@ -948,7 +948,7 @@ export function Freestyle3DPreview({
             onClick={onExpand3D}
             title="Open full 3D workbench with scene controls"
             aria-label="Open full 3D workbench"
-            className="h-8 px-2.5 bg-white/95 border border-[#d6ccb8] inline-flex items-center gap-1.5 text-xs font-medium text-[#252019] hover:border-[#18181b] rounded-lg transition-colors cursor-pointer shadow-xs"
+            className="h-8 px-2.5 bg-white/95 border border-[#cbd4e5] inline-flex items-center gap-1.5 text-xs font-medium text-[#182139] hover:border-[#18181b] rounded-lg transition-colors cursor-pointer shadow-xs"
           >
             <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
             <span className="hidden lg:inline">Full 3D</span>
@@ -958,12 +958,12 @@ export function Freestyle3DPreview({
 
       {/* Slim floating bottom fold scrub bar cleared above bottom workbench navigation */}
       <div className="absolute bottom-[72px] left-1/2 -translate-x-1/2 z-20 w-[min(320px,calc(100%-24px))]">
-        <div className="fc-fold-dock bg-white/95 dark:bg-[#181a1d]/95 border-[0.5px] border-[#d6ccb8] dark:border-[#3c414b] rounded-xl px-2.5 py-2 flex items-center gap-2.5 shadow-xs">
+        <div className="fc-fold-dock bg-white/95 dark:bg-[#192136]/95 border-[0.5px] border-[#cbd4e5] dark:border-[#40506d] rounded-xl px-2.5 py-2 flex items-center gap-2.5 shadow-xs">
           <button
             type="button"
             onClick={togglePlay}
             aria-label={isPlaying ? 'Pause fold animation' : 'Play fold animation'}
-            className="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-[#18181b] dark:bg-[#cfa268] hover:bg-[#3f3f46] dark:hover:bg-[#dfb57e] text-white dark:text-[#17191c] transition-colors shrink-0 cursor-pointer"
+            className="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-[#18181b] dark:bg-[#a5b5ff] hover:bg-[#3f3f46] dark:hover:bg-[#bdcaff] text-white dark:text-[#17191c] transition-colors shrink-0 cursor-pointer"
           >
             {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
           </button>

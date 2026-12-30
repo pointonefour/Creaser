@@ -22,7 +22,7 @@ export type ProjectWorkspaceView =
   | 'spec'
   | 'presets';
 
-export const PROJECT_LOGO_URL = '/assets/aistudio/creaser-favicon.svg';
+export const PROJECT_LOGO_URL = '/assets/aistudio/newlogolightmode_531c016e.png';
 export const PROJECTS_STORAGE_KEY = 'formacad_projects_workspace_v1';
 
 export interface ProjectDocument {

@@ -366,8 +366,8 @@ export function TemplateLineArt({
     [params, progress, fixedViewBox]
   );
 
-  const strokeColor = playing ? '#493c2b' : '#352e24';
-  const fillColor = playing ? '#fffdf8' : '#fdfbf7';
+  const strokeColor = playing ? '#263b94' : '#352e24';
+  const fillColor = playing ? '#fffdf8' : '#fbfcff';
 
   return (
     <svg
@@ -474,7 +474,7 @@ export function FlatDielineSilhouette({ params, className = '' }: FlatDielineSil
         <path
           d={cutPath}
           fill="none"
-          className="stroke-[#5d4d38] dark:stroke-[#d4b07e]"
+          className="stroke-[#304bb6] dark:stroke-[#b1c0ff]"
           strokeWidth="1.45"
           strokeLinejoin="round"
           strokeLinecap="round"
@@ -485,7 +485,7 @@ export function FlatDielineSilhouette({ params, className = '' }: FlatDielineSil
         <path
           d={creasePath}
           fill="none"
-          className="stroke-[#5d4d38] dark:stroke-[#d4b07e]"
+          className="stroke-[#304bb6] dark:stroke-[#b1c0ff]"
           strokeWidth="1.05"
           strokeDasharray="4 3"
           strokeLinecap="round"

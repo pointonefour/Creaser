@@ -205,8 +205,8 @@ export function StudioSceneControls({
               onClick={() => onApplyPreset(pid)}
               className={`px-2 py-1 rounded-md border text-[11px] font-medium transition-colors cursor-pointer ${
                 active
-                  ? 'bg-[#d6cab3] dark:bg-[#3a414e] border-[#4d453a]/55 dark:border-[#c99a5b]/70 text-[#252019] dark:text-white font-semibold'
-                  : 'bg-[#f4efe4] dark:bg-[#1f2329] border-[#c4b8a1]/30 dark:border-[#323842] text-[#4d453a] dark:text-[#f2f0ec] hover:bg-[#dcd2be] dark:hover:bg-[#343a44]'
+                  ? 'bg-[#c5d1e6] dark:bg-[#3a414e] border-[#303e59]/55 dark:border-[#91a5ff]/70 text-[#182139] dark:text-white font-semibold'
+                  : 'bg-[#e9eef9] dark:bg-[#1f2329] border-[#b7c3d9]/30 dark:border-[#34425d] text-[#303e59] dark:text-[#f2f0ec] hover:bg-[#cbd5e8] dark:hover:bg-[#343a44]'
               }`}
             >
               {STUDIO_PRESETS[pid].label}
@@ -218,14 +218,14 @@ export function StudioSceneControls({
       {/* Background Gradient (Color 1 & Color 2) + Dual Swatches */}
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <span className="font-medium text-[#4d453a] dark:text-[#f2f0ec]">Background Gradient</span>
+          <span className="font-medium text-[#303e59] dark:text-[#f2f0ec]">Background Gradient</span>
           <button
             type="button"
             title="Swap Color 1 & Color 2"
             onClick={() =>
               onUpdateStudio({ bgColor: studio.bgColor2, bgColor2: studio.bgColor })
             }
-            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-[#c4b8a1]/40 dark:border-[#383e48] bg-[#f4efe4] dark:bg-[#1f2329] hover:bg-[#dcd2be] dark:hover:bg-[#343a44] text-[10px] text-[#4d453a] dark:text-[#f2f0ec] cursor-pointer"
+            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-[#b7c3d9]/40 dark:border-[#383e48] bg-[#e9eef9] dark:bg-[#1f2329] hover:bg-[#cbd5e8] dark:hover:bg-[#343a44] text-[10px] text-[#303e59] dark:text-[#f2f0ec] cursor-pointer"
           >
             <ArrowLeftRight className="w-2.5 h-2.5" aria-hidden="true" />
             <span>Swap</span>
@@ -233,17 +233,17 @@ export function StudioSceneControls({
         </div>
 
         <div
-          className="h-2.5 w-full rounded border border-[#c4b8a1]/45 dark:border-[#3a404a]"
+          className="h-2.5 w-full rounded border border-[#b7c3d9]/45 dark:border-[#3a404a]"
           style={{
             background: `linear-gradient(90deg, ${studio.bgColor} 0%, ${studio.bgColor2} 100%)`,
           }}
         />
 
         <div className="grid grid-cols-2 gap-1.5">
-          <label className="flex items-center justify-between gap-1.5 px-2 py-1 rounded border border-[#c4b8a1]/35 dark:border-[#343a44] bg-[#f4efe4]/80 dark:bg-[#1f2329]/85 cursor-pointer">
+          <label className="flex items-center justify-between gap-1.5 px-2 py-1 rounded border border-[#b7c3d9]/35 dark:border-[#343a44] bg-[#e9eef9]/80 dark:bg-[#1f2329]/85 cursor-pointer">
             <div className="min-w-0">
-              <span className="block text-[9px] text-[#6b6152] dark:text-[#d8d4cc] leading-tight">Color 1</span>
-              <span className="font-mono text-[10px] text-[#252019] dark:text-white uppercase">
+              <span className="block text-[9px] text-[#53627b] dark:text-[#c4cee2] leading-tight">Color 1</span>
+              <span className="font-mono text-[10px] text-[#182139] dark:text-white uppercase">
                 {studio.bgColor}
               </span>
             </div>
@@ -252,13 +252,13 @@ export function StudioSceneControls({
               aria-label="3D scene background gradient Color 1"
               value={studio.bgColor}
               onChange={(e) => onUpdateStudio({ bgColor: e.target.value })}
-              className="w-6 h-5 rounded border border-[#c4b8a1]/40 dark:border-[#383e48] bg-transparent cursor-pointer p-0 shrink-0"
+              className="w-6 h-5 rounded border border-[#b7c3d9]/40 dark:border-[#383e48] bg-transparent cursor-pointer p-0 shrink-0"
             />
           </label>
-          <label className="flex items-center justify-between gap-1.5 px-2 py-1 rounded border border-[#c4b8a1]/35 dark:border-[#343a44] bg-[#f4efe4]/80 dark:bg-[#1f2329]/85 cursor-pointer">
+          <label className="flex items-center justify-between gap-1.5 px-2 py-1 rounded border border-[#b7c3d9]/35 dark:border-[#343a44] bg-[#e9eef9]/80 dark:bg-[#1f2329]/85 cursor-pointer">
             <div className="min-w-0">
-              <span className="block text-[9px] text-[#6b6152] dark:text-[#d8d4cc] leading-tight">Color 2</span>
-              <span className="font-mono text-[10px] text-[#252019] dark:text-white uppercase">
+              <span className="block text-[9px] text-[#53627b] dark:text-[#c4cee2] leading-tight">Color 2</span>
+              <span className="font-mono text-[10px] text-[#182139] dark:text-white uppercase">
                 {studio.bgColor2}
               </span>
             </div>
@@ -267,7 +267,7 @@ export function StudioSceneControls({
               aria-label="3D scene background gradient Color 2"
               value={studio.bgColor2}
               onChange={(e) => onUpdateStudio({ bgColor2: e.target.value })}
-              className="w-6 h-5 rounded border border-[#c4b8a1]/40 dark:border-[#383e48] bg-transparent cursor-pointer p-0 shrink-0"
+              className="w-6 h-5 rounded border border-[#b7c3d9]/40 dark:border-[#383e48] bg-transparent cursor-pointer p-0 shrink-0"
             />
           </label>
         </div>
@@ -285,8 +285,8 @@ export function StudioSceneControls({
                 onClick={() => onUpdateStudio({ bgColor: sw.c1, bgColor2: sw.c2 })}
                 className={`w-6 h-5 rounded border cursor-pointer transition-transform ${
                   active
-                    ? 'border-[#252019] dark:border-white ring-1 ring-[#5d4d38] scale-110'
-                    : 'border-[#c4b8a1]/40 dark:border-[#383e48] hover:scale-105'
+                    ? 'border-[#182139] dark:border-white ring-1 ring-[#304bb6] scale-110'
+                    : 'border-[#b7c3d9]/40 dark:border-[#383e48] hover:scale-105'
                 }`}
                 style={{
                   background: `linear-gradient(135deg, ${sw.c1} 0%, ${sw.c2} 100%)`,
@@ -298,14 +298,14 @@ export function StudioSceneControls({
       </div>
 
       {/* Grid, Fog & optional Wrap Texture Quality */}
-      <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-[#c4b8a1]/20 dark:border-[#2a2f38]">
+      <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-[#b7c3d9]/20 dark:border-[#2a2f38]">
         <button
           type="button"
           onClick={() => onUpdateStudio({ showGrid: !studio.showGrid })}
           className={`inline-flex items-center justify-center gap-1 py-1 px-2 rounded-md border font-medium cursor-pointer ${
             studio.showGrid
-              ? 'bg-[#5d4d38] dark:bg-[#8a6534] border-[#453929] dark:border-[#b5894f] text-[#faf6ed]'
-              : 'bg-[#f4efe4] dark:bg-[#1f2329] border-[#c4b8a1]/30 dark:border-[#323842] text-[#4d453a] dark:text-[#f2f0ec] hover:bg-[#dcd2be] dark:hover:bg-[#343a44]'
+              ? 'bg-[#304bb6] dark:bg-[#344ec0] border-[#26397e] dark:border-[#7189ed] text-[#f3f6fc]'
+              : 'bg-[#e9eef9] dark:bg-[#1f2329] border-[#b7c3d9]/30 dark:border-[#34425d] text-[#303e59] dark:text-[#f2f0ec] hover:bg-[#cbd5e8] dark:hover:bg-[#343a44]'
           }`}
         >
           <Grid3x3 className="w-3 h-3" aria-hidden="true" />
@@ -316,8 +316,8 @@ export function StudioSceneControls({
           onClick={() => onUpdateStudio({ fogEnabled: !studio.fogEnabled })}
           className={`py-1 px-2 rounded-md border font-medium cursor-pointer ${
             studio.fogEnabled
-              ? 'bg-[#5d4d38] dark:bg-[#8a6534] border-[#453929] dark:border-[#b5894f] text-[#faf6ed]'
-              : 'bg-[#f4efe4] dark:bg-[#1f2329] border-[#c4b8a1]/30 dark:border-[#323842] text-[#4d453a] dark:text-[#f2f0ec] hover:bg-[#dcd2be] dark:hover:bg-[#343a44]'
+              ? 'bg-[#304bb6] dark:bg-[#344ec0] border-[#26397e] dark:border-[#7189ed] text-[#f3f6fc]'
+              : 'bg-[#e9eef9] dark:bg-[#1f2329] border-[#b7c3d9]/30 dark:border-[#34425d] text-[#303e59] dark:text-[#f2f0ec] hover:bg-[#cbd5e8] dark:hover:bg-[#343a44]'
           }`}
         >
           {studio.fogEnabled ? 'Fog On' : 'Fog Off'}
@@ -325,10 +325,10 @@ export function StudioSceneControls({
       </div>
 
       {showWrapQuality && (
-        <div className="space-y-2 pt-2 border-t border-[#c4b8a1]/20 dark:border-[#2a2f38]">
+        <div className="space-y-2 pt-2 border-t border-[#b7c3d9]/20 dark:border-[#2a2f38]">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[#6b6152] dark:text-[#d8d4cc]">Wrap Quality</span>
-            <div className="flex items-center gap-0.5 p-0.5 bg-[#f4efe4] dark:bg-[#1f2329] rounded border border-[#c4b8a1]/30 dark:border-[#323842]">
+            <span className="text-[#53627b] dark:text-[#c4cee2]">Wrap Quality</span>
+            <div className="flex items-center gap-0.5 p-0.5 bg-[#e9eef9] dark:bg-[#1f2329] rounded border border-[#b7c3d9]/30 dark:border-[#34425d]">
               {([2048, 4096] as const).map((res) => (
                 <button
                   key={res}
@@ -336,8 +336,8 @@ export function StudioSceneControls({
                   onClick={() => onUpdateStudio({ wrapResolution: res })}
                   className={`px-2 py-0.5 text-[10px] font-mono rounded cursor-pointer ${
                     studio.wrapResolution === res
-                      ? 'bg-[#d6cab3] dark:bg-[#3a414e] text-[#252019] dark:text-white font-semibold'
-                      : 'text-[#4d453a] dark:text-[#f2f0ec] hover:text-[#252019] dark:hover:text-white'
+                      ? 'bg-[#c5d1e6] dark:bg-[#3a414e] text-[#182139] dark:text-white font-semibold'
+                      : 'text-[#303e59] dark:text-[#f2f0ec] hover:text-[#182139] dark:hover:text-white'
                   }`}
                 >
                   {res === 4096 ? '4K' : '2K'}
@@ -346,13 +346,13 @@ export function StudioSceneControls({
             </div>
           </div>
 
-          <div className="text-[10px] font-semibold uppercase tracking-[0.05em] text-[#4d453a] dark:text-[#f2f0ec] pt-1">
+          <div className="text-[10px] font-semibold uppercase tracking-[0.05em] text-[#303e59] dark:text-[#f2f0ec] pt-1">
             Paper &amp; Print Finish
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             <div className="space-y-0.5">
-              <div className="flex justify-between text-[#6b6152] dark:text-[#d8d4cc]">
+              <div className="flex justify-between text-[#53627b] dark:text-[#c4cee2]">
                 <span>Paper Sheen</span>
                 <span className="font-mono tabular-nums">{studio.paperSheen.toFixed(2)}</span>
               </div>
@@ -363,11 +363,11 @@ export function StudioSceneControls({
                 step={0.02}
                 value={studio.paperSheen}
                 onChange={(e) => onUpdateStudio({ paperSheen: Number(e.target.value) })}
-                className="w-full accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+                className="w-full accent-[#304bb6] dark:accent-[#91a5ff] cursor-pointer"
               />
             </div>
             <div className="space-y-0.5">
-              <div className="flex justify-between text-[#6b6152] dark:text-[#d8d4cc]">
+              <div className="flex justify-between text-[#53627b] dark:text-[#c4cee2]">
                 <span>Print Gloss</span>
                 <span className="font-mono tabular-nums">{studio.printGloss.toFixed(2)}</span>
               </div>
@@ -378,11 +378,11 @@ export function StudioSceneControls({
                 step={0.02}
                 value={studio.printGloss}
                 onChange={(e) => onUpdateStudio({ printGloss: Number(e.target.value) })}
-                className="w-full accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+                className="w-full accent-[#304bb6] dark:accent-[#91a5ff] cursor-pointer"
               />
             </div>
             <div className="space-y-0.5">
-              <div className="flex justify-between text-[#6b6152] dark:text-[#d8d4cc]">
+              <div className="flex justify-between text-[#53627b] dark:text-[#c4cee2]">
                 <span>Print Rough</span>
                 <span className="font-mono tabular-nums">{studio.printRoughness.toFixed(2)}</span>
               </div>
@@ -393,11 +393,11 @@ export function StudioSceneControls({
                 step={0.01}
                 value={studio.printRoughness}
                 onChange={(e) => onUpdateStudio({ printRoughness: Number(e.target.value) })}
-                className="w-full accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+                className="w-full accent-[#304bb6] dark:accent-[#91a5ff] cursor-pointer"
               />
             </div>
             <div className="space-y-0.5">
-              <div className="flex justify-between text-[#6b6152] dark:text-[#d8d4cc]">
+              <div className="flex justify-between text-[#53627b] dark:text-[#c4cee2]">
                 <span>Ink Relief</span>
                 <span className="font-mono tabular-nums">{studio.printRelief.toFixed(2)}</span>
               </div>
@@ -408,7 +408,7 @@ export function StudioSceneControls({
                 step={0.02}
                 value={studio.printRelief}
                 onChange={(e) => onUpdateStudio({ printRelief: Number(e.target.value) })}
-                className="w-full accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+                className="w-full accent-[#304bb6] dark:accent-[#91a5ff] cursor-pointer"
               />
             </div>
           </div>
@@ -416,11 +416,11 @@ export function StudioSceneControls({
       )}
 
       {/* Lighting Sliders */}
-      <div className="space-y-2 pt-2 border-t border-[#c4b8a1]/20 dark:border-[#2a2f38]">
+      <div className="space-y-2 pt-2 border-t border-[#b7c3d9]/20 dark:border-[#2a2f38]">
         <div className="flex items-center justify-between gap-2">
-          <span className="font-medium text-[#4d453a] dark:text-[#f2f0ec]">Key Light</span>
+          <span className="font-medium text-[#303e59] dark:text-[#f2f0ec]">Key Light</span>
           <div className="flex items-center gap-1.5">
-            <span className="font-mono text-[10px] text-[#6b6152] dark:text-[#d8d4cc] tabular-nums">
+            <span className="font-mono text-[10px] text-[#53627b] dark:text-[#c4cee2] tabular-nums">
               {studio.keyIntensity.toFixed(2)}
             </span>
             <input
@@ -428,7 +428,7 @@ export function StudioSceneControls({
               aria-label="Key light color"
               value={studio.keyColor}
               onChange={(e) => onUpdateStudio({ keyColor: e.target.value })}
-              className="w-5 h-4 rounded border border-[#c4b8a1]/40 dark:border-[#383e48] bg-transparent cursor-pointer p-0"
+              className="w-5 h-4 rounded border border-[#b7c3d9]/40 dark:border-[#383e48] bg-transparent cursor-pointer p-0"
             />
           </div>
         </div>
@@ -439,11 +439,11 @@ export function StudioSceneControls({
           step={0.05}
           value={studio.keyIntensity}
           onChange={(e) => onUpdateStudio({ keyIntensity: Number(e.target.value) })}
-          className="w-full accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+          className="w-full accent-[#304bb6] dark:accent-[#91a5ff] cursor-pointer"
         />
 
         <div className="space-y-1">
-          <div className="flex justify-between text-[#6b6152] dark:text-[#d8d4cc]">
+          <div className="flex justify-between text-[#53627b] dark:text-[#c4cee2]">
             <span>Key Azimuth</span>
             <span className="font-mono tabular-nums">{studio.keyAzimuthDeg}°</span>
           </div>
@@ -454,12 +454,12 @@ export function StudioSceneControls({
             step={2}
             value={studio.keyAzimuthDeg}
             onChange={(e) => onUpdateStudio({ keyAzimuthDeg: Number(e.target.value) })}
-            className="w-full accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+            className="w-full accent-[#304bb6] dark:accent-[#91a5ff] cursor-pointer"
           />
         </div>
 
         <div className="space-y-1">
-          <div className="flex justify-between text-[#6b6152] dark:text-[#d8d4cc]">
+          <div className="flex justify-between text-[#53627b] dark:text-[#c4cee2]">
             <span>Key Elevation</span>
             <span className="font-mono tabular-nums">{studio.keyElevationDeg}°</span>
           </div>
@@ -470,13 +470,13 @@ export function StudioSceneControls({
             step={1}
             value={studio.keyElevationDeg}
             onChange={(e) => onUpdateStudio({ keyElevationDeg: Number(e.target.value) })}
-            className="w-full accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+            className="w-full accent-[#304bb6] dark:accent-[#91a5ff] cursor-pointer"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-2">
           <div className="space-y-0.5">
-            <div className="flex justify-between text-[#6b6152] dark:text-[#d8d4cc]">
+            <div className="flex justify-between text-[#53627b] dark:text-[#c4cee2]">
               <span>Fill</span>
               <span className="font-mono tabular-nums">{studio.fillIntensity.toFixed(2)}</span>
             </div>
@@ -487,11 +487,11 @@ export function StudioSceneControls({
               step={0.04}
               value={studio.fillIntensity}
               onChange={(e) => onUpdateStudio({ fillIntensity: Number(e.target.value) })}
-              className="w-full accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+              className="w-full accent-[#304bb6] dark:accent-[#91a5ff] cursor-pointer"
             />
           </div>
           <div className="space-y-0.5">
-            <div className="flex justify-between text-[#6b6152] dark:text-[#d8d4cc]">
+            <div className="flex justify-between text-[#53627b] dark:text-[#c4cee2]">
               <span>Rim</span>
               <span className="font-mono tabular-nums">{studio.rimIntensity.toFixed(2)}</span>
             </div>
@@ -502,14 +502,14 @@ export function StudioSceneControls({
               step={0.04}
               value={studio.rimIntensity}
               onChange={(e) => onUpdateStudio({ rimIntensity: Number(e.target.value) })}
-              className="w-full accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+              className="w-full accent-[#304bb6] dark:accent-[#91a5ff] cursor-pointer"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
           <div className="space-y-0.5">
-            <div className="flex justify-between text-[#6b6152] dark:text-[#d8d4cc]">
+            <div className="flex justify-between text-[#53627b] dark:text-[#c4cee2]">
               <span>Ambient</span>
               <span className="font-mono tabular-nums">{studio.ambientIntensity.toFixed(2)}</span>
             </div>
@@ -520,11 +520,11 @@ export function StudioSceneControls({
               step={0.04}
               value={studio.ambientIntensity}
               onChange={(e) => onUpdateStudio({ ambientIntensity: Number(e.target.value) })}
-              className="w-full accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+              className="w-full accent-[#304bb6] dark:accent-[#91a5ff] cursor-pointer"
             />
           </div>
           <div className="space-y-0.5">
-            <div className="flex justify-between text-[#6b6152] dark:text-[#d8d4cc]">
+            <div className="flex justify-between text-[#53627b] dark:text-[#c4cee2]">
               <span>Env IBL</span>
               <span className="font-mono tabular-nums">{studio.envIntensity.toFixed(2)}</span>
             </div>
@@ -535,14 +535,14 @@ export function StudioSceneControls({
               step={0.02}
               value={studio.envIntensity}
               onChange={(e) => onUpdateStudio({ envIntensity: Number(e.target.value) })}
-              className="w-full accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+              className="w-full accent-[#304bb6] dark:accent-[#91a5ff] cursor-pointer"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
           <div className="space-y-0.5">
-            <div className="flex justify-between text-[#6b6152] dark:text-[#d8d4cc]">
+            <div className="flex justify-between text-[#53627b] dark:text-[#c4cee2]">
               <span>Shadow</span>
               <span className="font-mono tabular-nums">{studio.shadowOpacity.toFixed(2)}</span>
             </div>
@@ -553,11 +553,11 @@ export function StudioSceneControls({
               step={0.02}
               value={studio.shadowOpacity}
               onChange={(e) => onUpdateStudio({ shadowOpacity: Number(e.target.value) })}
-              className="w-full accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+              className="w-full accent-[#304bb6] dark:accent-[#91a5ff] cursor-pointer"
             />
           </div>
           <div className="space-y-0.5">
-            <div className="flex justify-between text-[#6b6152] dark:text-[#d8d4cc]">
+            <div className="flex justify-between text-[#53627b] dark:text-[#c4cee2]">
               <span>Softness</span>
               <span className="font-mono tabular-nums">{studio.shadowRadius.toFixed(1)}</span>
             </div>
@@ -568,13 +568,13 @@ export function StudioSceneControls({
               step={0.1}
               value={studio.shadowRadius}
               onChange={(e) => onUpdateStudio({ shadowRadius: Number(e.target.value) })}
-              className="w-full accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+              className="w-full accent-[#304bb6] dark:accent-[#91a5ff] cursor-pointer"
             />
           </div>
         </div>
 
         <div className="space-y-0.5">
-          <div className="flex justify-between text-[#6b6152] dark:text-[#d8d4cc]">
+          <div className="flex justify-between text-[#53627b] dark:text-[#c4cee2]">
             <span>Exposure</span>
             <span className="font-mono tabular-nums">{studio.exposure.toFixed(2)}</span>
           </div>
@@ -585,7 +585,7 @@ export function StudioSceneControls({
             step={0.02}
             value={studio.exposure}
             onChange={(e) => onUpdateStudio({ exposure: Number(e.target.value) })}
-            className="w-full accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+            className="w-full accent-[#304bb6] dark:accent-[#91a5ff] cursor-pointer"
           />
         </div>
       </div>
@@ -593,7 +593,7 @@ export function StudioSceneControls({
       <button
         type="button"
         onClick={() => onApplyPreset('blender-dark')}
-        className="w-full inline-flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-medium rounded-md border bg-[#f4efe4] dark:bg-[#1f2329] border-[#c4b8a1]/35 dark:border-[#343a44] text-[#4d453a] dark:text-[#f2f0ec] hover:bg-[#dcd2be] dark:hover:bg-[#343a44] cursor-pointer"
+        className="w-full inline-flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-medium rounded-md border bg-[#e9eef9] dark:bg-[#1f2329] border-[#b7c3d9]/35 dark:border-[#343a44] text-[#303e59] dark:text-[#f2f0ec] hover:bg-[#cbd5e8] dark:hover:bg-[#343a44] cursor-pointer"
       >
         <RotateCcw className="w-3 h-3" aria-hidden="true" />
         <span>Reset Scene</span>

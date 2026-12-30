@@ -1666,7 +1666,7 @@ export default function App() {
   return (
     <div
       ref={shellRef}
-      className="relative h-dvh overflow-hidden flex flex-col bg-[#f3eee3] dark:bg-[#111214] text-[#252019] dark:text-white"
+      className="relative h-dvh overflow-hidden flex flex-col bg-[#e9eef7] dark:bg-[#0e1424] text-[#182139] dark:text-white"
     >
       <UnifiedSurfaceSilhouette
         containerRef={shellRef}
@@ -1830,7 +1830,7 @@ export default function App() {
                 <div
                   aria-hidden={!activeStage}
                   onClick={() => setActiveStage(null)}
-                  className={`fixed inset-0 z-40 bg-[#252019]/28 fc-backdrop-fade ${
+                  className={`fixed inset-0 z-40 bg-[#182139]/28 fc-backdrop-fade ${
                     activeStage ? 'opacity-100 visible pointer-events-auto' : 'opacity-0 invisible pointer-events-none'
                   }`}
                 />
@@ -1881,7 +1881,7 @@ export default function App() {
                     setPreview3DWidth((w) => Math.max(minBase, w - step));
                   }
                 }}
-                className={`group shrink-0 w-2 h-full cursor-col-resize select-none flex items-center justify-center bg-[#ede7da] dark:bg-[#181a1d] hover:bg-[#dfd5c1] dark:hover:bg-[#25292f] border-x border-[#d6ccb8] dark:border-[#2d3138] transition-colors z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5d4d38] dark:focus-visible:ring-[#cfa268] ${
+                className={`group shrink-0 w-2 h-full cursor-col-resize select-none flex items-center justify-center bg-[#ede7da] dark:bg-[#192136] hover:bg-[#dfd5c1] dark:hover:bg-[#263149] border-x border-[#cbd4e5] dark:border-[#303d56] transition-colors z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#304bb6] dark:focus-visible:ring-[#a5b5ff] ${
                   isDraggingSplit ? 'bg-[#d4c7ae] dark:bg-[#2d323a]' : ''
                 }`}
               >
@@ -1889,8 +1889,8 @@ export default function App() {
                   aria-hidden="true"
                   className={`w-[2px] h-10 rounded-full transition-colors ${
                     isDraggingSplit
-                      ? 'bg-[#5d4d38] dark:bg-[#cfa268]'
-                      : 'bg-[#b3a58d] dark:bg-[#49505d] group-hover:bg-[#5d4d38] dark:group-hover:bg-[#cfa268]'
+                      ? 'bg-[#304bb6] dark:bg-[#a5b5ff]'
+                      : 'bg-[#b3a58d] dark:bg-[#49505d] group-hover:bg-[#304bb6] dark:group-hover:bg-[#a5b5ff]'
                   }`}
                 />
               </div>
@@ -1976,22 +1976,22 @@ export default function App() {
             {isPhone ? (
               /* Formal notice for phones & compact viewports in BOTH portrait & landscape (< 768px wide or < 540px tall) */
               <div className="flex flex-1 min-h-0 items-center justify-center px-2 py-2 sm:py-4 overflow-y-auto">
-                <div className="w-full max-w-md rounded-xl border-[0.5px] border-[#c4b8a1] dark:border-[#2d3138] bg-[#faf7f0] dark:bg-[#181a1d] p-4 sm:p-6 shadow-[0_18px_42px_-16px_rgba(37,32,25,0.22)] dark:shadow-[0_18px_42px_-16px_rgba(0,0,0,0.65)] space-y-3 sm:space-y-4">
+                <div className="w-full max-w-md rounded-xl border-[0.5px] border-[#b7c3d9] dark:border-[#303d56] bg-[#f5f7fc] dark:bg-[#192136] p-4 sm:p-6 shadow-[0_18px_42px_-16px_rgba(37,32,25,0.22)] dark:shadow-[0_18px_42px_-16px_rgba(0,0,0,0.65)] space-y-3 sm:space-y-4">
                   <div className="flex items-start gap-3">
-                    <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg bg-[#ebe4d5] dark:bg-[#25292f] border-[0.5px] border-[#c4b8a1]/60 dark:border-[#3c414b] flex items-center justify-center shrink-0 text-[#5d4d38] dark:text-[#cfa268]">
+                    <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg bg-[#dce4f2] dark:bg-[#263149] border-[0.5px] border-[#b7c3d9]/60 dark:border-[#40506d] flex items-center justify-center shrink-0 text-[#304bb6] dark:text-[#a5b5ff]">
                       <Monitor className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
                     </div>
                     <div className="min-w-0 space-y-0.5">
-                      <p className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.14em] text-[#736858] dark:text-[#d8d4cc]">
+                      <p className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.14em] text-[#596982] dark:text-[#c4cee2]">
                         Workspace Notice
                       </p>
-                      <h2 className="text-base sm:text-lg font-semibold leading-snug text-[#252019] dark:text-white">
+                      <h2 className="text-base sm:text-lg font-semibold leading-snug text-[#182139] dark:text-white">
                         Insert Studio Requires a Larger Screen
                       </h2>
                     </div>
                   </div>
 
-                  <div className="space-y-2 text-xs sm:text-sm leading-relaxed text-[#4d453a] dark:text-[#ece9e2]">
+                  <div className="space-y-2 text-xs sm:text-sm leading-relaxed text-[#303e59] dark:text-[#e8eef9]">
                     <p>
                       Insert Studio includes precision 3D modeling controls—loop cuts, face extrusions, slot clearances, and multi-cavity cutout tools—that cannot be comfortably operated on a phone in portrait or landscape orientation.
                     </p>
@@ -2004,14 +2004,14 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setActiveView('dieline')}
-                      className="flex-1 min-h-[40px] sm:min-h-[44px] px-3.5 py-2 rounded-lg bg-[#5d4d38] dark:bg-[#b5894f] hover:bg-[#493c2b] dark:hover:bg-[#c89b5e] text-[#faf6ed] dark:text-[#111214] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                      className="flex-1 min-h-[40px] sm:min-h-[44px] px-3.5 py-2 rounded-lg bg-[#304bb6] dark:bg-[#7189ed] hover:bg-[#263b94] dark:hover:bg-[#8aa0ff] text-[#f3f6fc] dark:text-[#0e1424] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
                     >
                       Return to 2D Dieline
                     </button>
                     <button
                       type="button"
                       onClick={() => setActiveView('assembly3d')}
-                      className="flex-1 min-h-[40px] sm:min-h-[44px] px-3.5 py-2 rounded-lg bg-[#ebe4d5] dark:bg-[#25292f] hover:bg-[#dfd5c2] dark:hover:bg-[#2f343b] border-[0.5px] border-[#c4b8a1] dark:border-[#3c414b] text-[#252019] dark:text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                      className="flex-1 min-h-[40px] sm:min-h-[44px] px-3.5 py-2 rounded-lg bg-[#dce4f2] dark:bg-[#263149] hover:bg-[#c7d2e8] dark:hover:bg-[#2f343b] border-[0.5px] border-[#b7c3d9] dark:border-[#40506d] text-[#182139] dark:text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
                     >
                       Open 3D View
                     </button>
@@ -2226,7 +2226,7 @@ export default function App() {
       {/* Confirm Delete Project Dialog */}
       {pendingDeleteProjectId && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#252019]/40 dark:bg-black/65 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#182139]/40 dark:bg-black/65 backdrop-blur-[2px]"
           role="dialog"
           aria-modal="true"
           aria-label="Confirm project deletion"
@@ -2234,13 +2234,13 @@ export default function App() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-xl border border-[#d6ccb8] dark:border-[#2d3138] bg-[#faf7f0] dark:bg-[#181a1d] p-5 shadow-2xl space-y-4"
+            className="w-full max-w-sm rounded-xl border border-[#cbd4e5] dark:border-[#303d56] bg-[#f5f7fc] dark:bg-[#192136] p-5 shadow-2xl space-y-4"
           >
             <div className="space-y-1">
-              <h3 className="text-sm font-semibold text-[#252019] dark:text-white">
+              <h3 className="text-sm font-semibold text-[#182139] dark:text-white">
                 Delete project?
               </h3>
-              <p className="text-xs text-[#544c40] dark:text-[#ece9e2] leading-relaxed">
+              <p className="text-xs text-[#43516a] dark:text-[#e8eef9] leading-relaxed">
                 This removes the project and its local workspace history. Exported files on disk are unaffected.
               </p>
             </div>
@@ -2248,7 +2248,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setPendingDeleteProjectId(null)}
-                className="px-3 py-1.5 rounded-lg border border-[#d6ccb8] dark:border-[#2d3138] bg-[#f3eee3] dark:bg-[#1f2226] text-xs font-medium text-[#252019] dark:text-white cursor-pointer"
+                className="px-3 py-1.5 rounded-lg border border-[#cbd4e5] dark:border-[#303d56] bg-[#e9eef7] dark:bg-[#202a40] text-xs font-medium text-[#182139] dark:text-white cursor-pointer"
               >
                 Cancel
               </button>
@@ -2279,7 +2279,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className={`fixed z-50 inline-flex items-center gap-3 px-4 py-2 rounded-xl bg-[#252019] dark:bg-[#22262c] border border-transparent dark:border-[#3c414b] text-white text-xs shadow-xl animate-fade-up ${
+          className={`fixed z-50 inline-flex items-center gap-3 px-4 py-2 rounded-xl bg-[#182139] dark:bg-[#22262c] border border-transparent dark:border-[#40506d] text-white text-xs shadow-xl animate-fade-up ${
             settings.navCapsulePosition === 'left-rail' || settings.navCapsulePosition === 'right-rail'
               ? 'bottom-5'
               : 'bottom-24'
@@ -2299,7 +2299,7 @@ export default function App() {
           <button
             type="button"
             onClick={handleUndoParams}
-            className="inline-flex items-center gap-1 font-semibold text-[#dfd2bc] dark:text-[#cfa268] hover:text-white transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 font-semibold text-[#c6d2ef] dark:text-[#a5b5ff] hover:text-white transition-colors cursor-pointer"
           >
             <Undo2 className="w-3.5 h-3.5" aria-hidden="true" />
             Undo
@@ -2311,7 +2311,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className={`fixed z-50 inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#252019] dark:bg-[#22262c] border border-transparent dark:border-[#3c414b] text-white text-xs font-medium shadow-lg ${
+          className={`fixed z-50 inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#182139] dark:bg-[#22262c] border border-transparent dark:border-[#40506d] text-white text-xs font-medium shadow-lg ${
             settings.navCapsulePosition === 'left-rail' || settings.navCapsulePosition === 'right-rail'
               ? 'bottom-5'
               : 'bottom-24'

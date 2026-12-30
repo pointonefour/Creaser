@@ -79,10 +79,10 @@ function ToggleRow({
   onChange: (next: boolean) => void;
 }) {
   return (
-    <label className="flex items-start justify-between gap-4 py-3 border-b border-[#d6ccb8]/70 dark:border-[#2d3138] last:border-b-0 cursor-pointer">
+    <label className="flex items-start justify-between gap-4 py-3 border-b border-[#cbd4e5]/70 dark:border-[#303d56] last:border-b-0 cursor-pointer">
       <div className="min-w-0">
-        <div className="text-xs font-semibold text-[#252019] dark:text-white">{label}</div>
-        <div className="text-[11px] text-[#736858] dark:text-[#d8d4cc] mt-0.5 leading-snug">
+        <div className="text-xs font-semibold text-[#182139] dark:text-white">{label}</div>
+        <div className="text-[11px] text-[#596982] dark:text-[#c4cee2] mt-0.5 leading-snug">
           {description}
         </div>
       </div>
@@ -93,8 +93,8 @@ function ToggleRow({
         onClick={() => onChange(!checked)}
         className={`relative inline-flex h-5 w-9 shrink-0 rounded-full border transition-colors cursor-pointer mt-0.5 ${
           checked
-            ? 'bg-[#5d4d38] dark:bg-[#b5894f] border-[#493c2b] dark:border-[#cfa268]'
-            : 'bg-[#dfd6c3] dark:bg-[#2a2e35] border-[#bdb097] dark:border-[#3c414b]'
+            ? 'bg-[#304bb6] dark:bg-[#7189ed] border-[#263b94] dark:border-[#a5b5ff]'
+            : 'bg-[#cbd6eb] dark:bg-[#293650] border-[#a8b6d0] dark:border-[#40506d]'
         }`}
       >
         <span
@@ -185,7 +185,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 bg-[#252019]/35 dark:bg-black/65 backdrop-blur-[2px] animate-fade-up"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 bg-[#182139]/35 dark:bg-black/65 backdrop-blur-[2px] animate-fade-up"
       role="dialog"
       aria-modal="true"
       aria-labelledby="settings-modal-title"
@@ -193,14 +193,14 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-3xl max-h-[94dvh] sm:max-h-[88dvh] flex flex-col rounded-xl sm:rounded-2xl border-[0.5px] border-[#d6ccb8] dark:border-[#2d3138] bg-[#faf7f0] dark:bg-[#181a1d] text-[#252019] dark:text-white shadow-[0_24px_60px_-18px_rgba(20,18,15,0.45)] overflow-hidden">
+      <div className="w-full max-w-3xl max-h-[94dvh] sm:max-h-[88dvh] flex flex-col rounded-xl sm:rounded-2xl border-[0.5px] border-[#cbd4e5] dark:border-[#303d56] bg-[#f5f7fc] dark:bg-[#192136] text-[#182139] dark:text-white shadow-[0_24px_60px_-18px_rgba(20,18,15,0.45)] overflow-hidden">
         {/* Top Modal Header */}
-        <div className="px-4 sm:px-5 py-2.5 sm:py-3.5 border-b-[0.5px] border-[#d6ccb8] dark:border-[#2d3138] fc-window-band flex items-center justify-between gap-3 shrink-0">
+        <div className="px-4 sm:px-5 py-2.5 sm:py-3.5 border-b-[0.5px] border-[#cbd4e5] dark:border-[#303d56] fc-window-band flex items-center justify-between gap-3 shrink-0">
           <div className="min-w-0">
             <h2 id="settings-modal-title" className="text-sm sm:text-base font-semibold tracking-tight truncate">
               Application Settings
             </h2>
-            <p className="hidden sm:block text-[11px] text-[#736858] dark:text-[#d8d4cc] mt-0.5 truncate">
+            <p className="hidden sm:block text-[11px] text-[#596982] dark:text-[#c4cee2] mt-0.5 truncate">
               Theme, 3D graphics pipeline, history limits, cache memory, and save preferences
             </p>
           </div>
@@ -208,7 +208,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
             type="button"
             onClick={onClose}
             aria-label="Close settings"
-            className="p-1.5 rounded-lg text-[#544c40] dark:text-[#ece9e2] hover:text-[#252019] dark:hover:text-white hover:bg-[#ebe4d5] dark:hover:bg-[#2a2e35] transition-colors cursor-pointer shrink-0"
+            className="p-1.5 rounded-lg text-[#43516a] dark:text-[#e8eef9] hover:text-[#182139] dark:hover:text-white hover:bg-[#dce4f2] dark:hover:bg-[#293650] transition-colors cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -219,7 +219,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
           {/* Left Category Sidebar */}
           <nav
             aria-label="Settings categories"
-            className="sm:w-44 md:w-52 shrink-0 border-b-[0.5px] sm:border-b-0 sm:border-r-[0.5px] border-[#d6ccb8] dark:border-[#2d3138] bg-[#f3eee3]/75 dark:bg-[#131518] p-1.5 sm:p-3 flex sm:flex-col gap-1 overflow-x-auto sm:overflow-x-hidden sm:overflow-y-auto no-scrollbar"
+            className="sm:w-44 md:w-52 shrink-0 border-b-[0.5px] sm:border-b-0 sm:border-r-[0.5px] border-[#cbd4e5] dark:border-[#303d56] bg-[#e9eef7]/75 dark:bg-[#131518] p-1.5 sm:p-3 flex sm:flex-col gap-1 overflow-x-auto sm:overflow-x-hidden sm:overflow-y-auto no-scrollbar"
           >
             {SECTIONS.map((item) => {
               const Icon = item.icon;
@@ -231,8 +231,8 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                   onClick={() => setSection(item.id)}
                   className={`flex items-center gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer text-left ${
                     active
-                      ? 'bg-[#5d4d38] dark:bg-[#b5894f] text-white dark:text-[#111214] font-semibold shadow-2xs'
-                      : 'text-[#544c40] dark:text-[#ece9e2] hover:bg-[#ebe4d5] dark:hover:bg-[#22262c] hover:text-[#252019] dark:hover:text-[#f0ece3]'
+                      ? 'bg-[#304bb6] dark:bg-[#7189ed] text-white dark:text-[#0e1424] font-semibold shadow-2xs'
+                      : 'text-[#43516a] dark:text-[#e8eef9] hover:bg-[#dce4f2] dark:hover:bg-[#22262c] hover:text-[#182139] dark:hover:text-[#f0ece3]'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -247,7 +247,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
             {section === 'appearance' && (
               <div className="space-y-5 sm:space-y-6">
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#736858] dark:text-[#d8d4cc] mb-3">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#596982] dark:text-[#c4cee2] mb-3">
                     Theme Mode
                   </h3>
                   <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2">
@@ -267,26 +267,26 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                           onClick={() => updateSettings({ theme: opt.id })}
                           className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                             active
-                              ? 'border-[#5d4d38] dark:border-[#cfa268] bg-[#efe8db] dark:bg-[#23272e] ring-1 ring-[#5d4d38]/30 dark:ring-[#cfa268]/40'
-                              : 'border-[#d6ccb8] dark:border-[#2d3138] bg-[#fdfbf7] dark:bg-[#1f2226] hover:border-[#bdb097] dark:hover:border-[#404650]'
+                              ? 'border-[#304bb6] dark:border-[#a5b5ff] bg-[#e2e9fa] dark:bg-[#23272e] ring-1 ring-[#304bb6]/30 dark:ring-[#a5b5ff]/40'
+                              : 'border-[#cbd4e5] dark:border-[#303d56] bg-[#fbfcff] dark:bg-[#202a40] hover:border-[#a8b6d0] dark:hover:border-[#404650]'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
                             <Icon
                               className={`w-4 h-4 ${
                                 active
-                                  ? 'text-[#5d4d38] dark:text-[#cfa268]'
-                                  : 'text-[#736858] dark:text-[#d8d4cc]'
+                                  ? 'text-[#304bb6] dark:text-[#a5b5ff]'
+                                  : 'text-[#596982] dark:text-[#c4cee2]'
                               }`}
                             />
                             {active && (
-                              <Check className="w-3.5 h-3.5 text-[#5d4d38] dark:text-[#cfa268]" />
+                              <Check className="w-3.5 h-3.5 text-[#304bb6] dark:text-[#a5b5ff]" />
                             )}
                           </div>
-                          <div className="mt-2 text-xs font-semibold text-[#252019] dark:text-white">
+                          <div className="mt-2 text-xs font-semibold text-[#182139] dark:text-white">
                             {opt.label}
                           </div>
-                          <div className="text-[10px] text-[#736858] dark:text-[#d8d4cc] mt-0.5 truncate">
+                          <div className="text-[10px] text-[#596982] dark:text-[#c4cee2] mt-0.5 truncate">
                             {opt.desc}
                           </div>
                         </button>
@@ -296,11 +296,11 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                 </div>
 
                 {/* Window Band Gradient Control */}
-                <div className="p-3.5 sm:p-4 rounded-xl border-[0.5px] border-[#d6ccb8] dark:border-[#2d3138] bg-[#f3eee3]/70 dark:bg-[#131518] space-y-3">
+                <div className="p-3.5 sm:p-4 rounded-xl border-[0.5px] border-[#cbd4e5] dark:border-[#303d56] bg-[#e9eef7]/70 dark:bg-[#131518] space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <div className="text-xs font-semibold">Window Band Accent Gradient</div>
-                      <div className="text-[11px] text-[#736858] dark:text-[#d8d4cc]">
+                      <div className="text-[11px] text-[#596982] dark:text-[#c4cee2]">
                         Slowly shifting color blend across header chrome and HUD pills
                       </div>
                     </div>
@@ -312,7 +312,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                         }
                         title="Swap Color 1 & Color 2"
                         aria-label="Swap gradient colors"
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border border-[#d6ccb8] dark:border-[#2d3138] bg-[#faf7f0] dark:bg-[#1f2226] hover:bg-[#ebe4d5] dark:hover:bg-[#2a2e35] cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border border-[#cbd4e5] dark:border-[#303d56] bg-[#f5f7fc] dark:bg-[#202a40] hover:bg-[#dce4f2] dark:hover:bg-[#293650] cursor-pointer"
                       >
                         <ArrowLeftRight className="w-3 h-3" />
                         <span>Swap</span>
@@ -320,7 +320,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                       <button
                         type="button"
                         onClick={resetBandGrad}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border border-[#d6ccb8] dark:border-[#2d3138] bg-[#faf7f0] dark:bg-[#1f2226] hover:bg-[#ebe4d5] dark:hover:bg-[#2a2e35] cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border border-[#cbd4e5] dark:border-[#303d56] bg-[#f5f7fc] dark:bg-[#202a40] hover:bg-[#dce4f2] dark:hover:bg-[#293650] cursor-pointer"
                       >
                         <RotateCcw className="w-3 h-3" />
                         Reset
@@ -328,15 +328,15 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                     </div>
                   </div>
                   <div
-                    className="h-3.5 w-full rounded-md border border-[#d6ccb8] dark:border-[#2d3138]"
+                    className="h-3.5 w-full rounded-md border border-[#cbd4e5] dark:border-[#303d56]"
                     style={{
                       background: `linear-gradient(90deg, ${bandGrad.color1} 0%, ${bandGrad.color2} 100%)`,
                     }}
                   />
                   <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-2.5">
-                    <label className="flex items-center justify-between gap-2 p-2 rounded-lg border border-[#d6ccb8] dark:border-[#2d3138] bg-[#fdfbf7] dark:bg-[#1f2226] cursor-pointer">
+                    <label className="flex items-center justify-between gap-2 p-2 rounded-lg border border-[#cbd4e5] dark:border-[#303d56] bg-[#fbfcff] dark:bg-[#202a40] cursor-pointer">
                       <div>
-                        <span className="block text-[10px] text-[#736858] dark:text-[#d8d4cc]">Color 1</span>
+                        <span className="block text-[10px] text-[#596982] dark:text-[#c4cee2]">Color 1</span>
                         <span className="font-mono text-[11px] uppercase">{bandGrad.color1}</span>
                       </div>
                       <input
@@ -344,12 +344,12 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                         aria-label="Window band gradient Color 1"
                         value={bandGrad.color1}
                         onChange={(e) => setBandGrad({ ...bandGrad, color1: e.target.value })}
-                        className="w-7 h-5 rounded border border-[#bdb097] dark:border-[#3c414b] bg-transparent cursor-pointer p-0"
+                        className="w-7 h-5 rounded border border-[#a8b6d0] dark:border-[#40506d] bg-transparent cursor-pointer p-0"
                       />
                     </label>
-                    <label className="flex items-center justify-between gap-2 p-2 rounded-lg border border-[#d6ccb8] dark:border-[#2d3138] bg-[#fdfbf7] dark:bg-[#1f2226] cursor-pointer">
+                    <label className="flex items-center justify-between gap-2 p-2 rounded-lg border border-[#cbd4e5] dark:border-[#303d56] bg-[#fbfcff] dark:bg-[#202a40] cursor-pointer">
                       <div>
-                        <span className="block text-[10px] text-[#736858] dark:text-[#d8d4cc]">Color 2</span>
+                        <span className="block text-[10px] text-[#596982] dark:text-[#c4cee2]">Color 2</span>
                         <span className="font-mono text-[11px] uppercase">{bandGrad.color2}</span>
                       </div>
                       <input
@@ -357,7 +357,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                         aria-label="Window band gradient Color 2"
                         value={bandGrad.color2}
                         onChange={(e) => setBandGrad({ ...bandGrad, color2: e.target.value })}
-                        className="w-7 h-5 rounded border border-[#bdb097] dark:border-[#3c414b] bg-transparent cursor-pointer p-0"
+                        className="w-7 h-5 rounded border border-[#a8b6d0] dark:border-[#40506d] bg-transparent cursor-pointer p-0"
                       />
                     </label>
                   </div>
@@ -373,8 +373,8 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                           onClick={() => setBandGrad({ color1: p.color1, color2: p.color2 })}
                           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] cursor-pointer transition-colors ${
                             active
-                              ? 'border-[#5d4d38] dark:border-[#cfa268] bg-[#efe8db] dark:bg-[#23272e] ring-1 ring-[#5d4d38]/30 dark:ring-[#cfa268]/40 font-semibold'
-                              : 'border-[#d6ccb8] dark:border-[#2d3138] bg-[#fdfbf7] dark:bg-[#1f2226] hover:border-[#5d4d38] dark:hover:border-[#cfa268]'
+                              ? 'border-[#304bb6] dark:border-[#a5b5ff] bg-[#e2e9fa] dark:bg-[#23272e] ring-1 ring-[#304bb6]/30 dark:ring-[#a5b5ff]/40 font-semibold'
+                              : 'border-[#cbd4e5] dark:border-[#303d56] bg-[#fbfcff] dark:bg-[#202a40] hover:border-[#304bb6] dark:hover:border-[#a5b5ff]'
                           }`}
                         >
                           <span
@@ -389,7 +389,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                 </div>
 
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#736858] dark:text-[#d8d4cc] mb-1">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#596982] dark:text-[#c4cee2] mb-1">
                     Visibility & Accessibility
                   </h3>
                   <ToggleRow
@@ -423,10 +423,10 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
               <div className="space-y-6">
                 {/* Handedness Quick Preset */}
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#736858] dark:text-[#d8d4cc] mb-1.5">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#596982] dark:text-[#c4cee2] mb-1.5">
                     Handedness & Reach Preset
                   </h3>
-                  <p className="text-[11px] text-[#736858] dark:text-[#d8d4cc] mb-3">
+                  <p className="text-[11px] text-[#596982] dark:text-[#c4cee2] mb-3">
                     Quickly aligns navigation and status banners to your dominant hand. You can fine-tune capsule placement below.
                   </p>
                   <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2">
@@ -465,19 +465,19 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                           }
                           className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                             active
-                              ? 'border-[#5d4d38] dark:border-[#cfa268] bg-[#efe8db] dark:bg-[#23272e] ring-1 ring-[#5d4d38]/35 dark:ring-[#cfa268]/45'
-                              : 'border-[#d6ccb8] dark:border-[#2d3138] bg-[#fdfbf7] dark:bg-[#1f2226] hover:border-[#bdb097] dark:hover:border-[#404650]'
+                              ? 'border-[#304bb6] dark:border-[#a5b5ff] bg-[#e2e9fa] dark:bg-[#23272e] ring-1 ring-[#304bb6]/35 dark:ring-[#a5b5ff]/45'
+                              : 'border-[#cbd4e5] dark:border-[#303d56] bg-[#fbfcff] dark:bg-[#202a40] hover:border-[#a8b6d0] dark:hover:border-[#404650]'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-[#252019] dark:text-white">
+                            <span className="text-xs font-semibold text-[#182139] dark:text-white">
                               {opt.label}
                             </span>
                             {active && (
-                              <Check className="w-3.5 h-3.5 text-[#5d4d38] dark:text-[#cfa268] shrink-0" />
+                              <Check className="w-3.5 h-3.5 text-[#304bb6] dark:text-[#a5b5ff] shrink-0" />
                             )}
                           </div>
-                          <div className="text-[10px] text-[#736858] dark:text-[#d8d4cc] mt-1">
+                          <div className="text-[10px] text-[#596982] dark:text-[#c4cee2] mt-1">
                             {opt.desc}
                           </div>
                         </button>
@@ -488,10 +488,10 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
 
                 {/* Workbench Capsule Position */}
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#736858] dark:text-[#d8d4cc] mb-1.5">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#596982] dark:text-[#c4cee2] mb-1.5">
                     Workbench Capsule Position
                   </h3>
-                  <p className="text-[11px] text-[#736858] dark:text-[#d8d4cc] mb-3">
+                  <p className="text-[11px] text-[#596982] dark:text-[#c4cee2] mb-3">
                     Canvas margins automatically adjust for vertical rails so tools, canvases, and sliders never hide behind the menu.
                   </p>
                   <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
@@ -532,23 +532,23 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                           onClick={() => updateSettings({ navCapsulePosition: opt.id })}
                           className={`p-2.5 rounded-xl border flex flex-col items-center gap-2 transition-all cursor-pointer ${
                             active
-                              ? 'border-[#5d4d38] dark:border-[#cfa268] bg-[#efe8db] dark:bg-[#23272e] ring-1 ring-[#5d4d38]/35 dark:ring-[#cfa268]/45'
-                              : 'border-[#d6ccb8] dark:border-[#2d3138] bg-[#fdfbf7] dark:bg-[#1f2226] hover:border-[#bdb097] dark:hover:border-[#404650]'
+                              ? 'border-[#304bb6] dark:border-[#a5b5ff] bg-[#e2e9fa] dark:bg-[#23272e] ring-1 ring-[#304bb6]/35 dark:ring-[#a5b5ff]/45'
+                              : 'border-[#cbd4e5] dark:border-[#303d56] bg-[#fbfcff] dark:bg-[#202a40] hover:border-[#a8b6d0] dark:hover:border-[#404650]'
                           }`}
                         >
                           <div
                             aria-hidden="true"
-                            className="relative w-14 h-11 rounded-md border border-[#bdb097] dark:border-[#3f4550] bg-[#f3eee3] dark:bg-[#131518]"
+                            className="relative w-14 h-11 rounded-md border border-[#a8b6d0] dark:border-[#445471] bg-[#e9eef7] dark:bg-[#131518]"
                           >
                             <span
                               className={`absolute rounded-full ${
                                 active
                                   ? 'bg-[#b45309] dark:bg-[#fbbf24]'
-                                  : 'bg-[#5d4d38]/75 dark:bg-[#d8d4cc]/70'
+                                  : 'bg-[#304bb6]/75 dark:bg-[#c4cee2]/70'
                               } ${opt.pillClass}`}
                             />
                           </div>
-                          <span className="text-[11px] font-semibold text-[#252019] dark:text-white text-center leading-tight">
+                          <span className="text-[11px] font-semibold text-[#182139] dark:text-white text-center leading-tight">
                             {opt.label}
                           </span>
                         </button>
@@ -559,7 +559,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
 
                 {/* Font Size / Readability */}
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#736858] dark:text-[#d8d4cc] mb-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#596982] dark:text-[#c4cee2] mb-2">
                     Font Size
                   </h3>
                   <div className="grid grid-cols-1 min-[400px]:grid-cols-3 gap-2">
@@ -578,14 +578,14 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                           onClick={() => updateSettings({ fontScale: opt.id })}
                           className={`py-2.5 px-3 rounded-xl border text-center transition-colors cursor-pointer ${
                             active
-                              ? 'border-[#5d4d38] dark:border-[#cfa268] bg-[#5d4d38] dark:bg-[#b5894f] text-white dark:text-[#111214] font-semibold'
-                              : 'border-[#d6ccb8] dark:border-[#2d3138] bg-[#fdfbf7] dark:bg-[#1f2226] text-[#252019] dark:text-white hover:border-[#bdb097]'
+                              ? 'border-[#304bb6] dark:border-[#a5b5ff] bg-[#304bb6] dark:bg-[#7189ed] text-white dark:text-[#0e1424] font-semibold'
+                              : 'border-[#cbd4e5] dark:border-[#303d56] bg-[#fbfcff] dark:bg-[#202a40] text-[#182139] dark:text-white hover:border-[#a8b6d0]'
                           }`}
                         >
                           <div className="text-xs font-semibold">{opt.label}</div>
                           <div
                             className={`text-[10px] font-mono mt-0.5 ${
-                              active ? 'text-white/85 dark:text-[#111214]/80' : 'text-[#736858] dark:text-[#d8d4cc]'
+                              active ? 'text-white/85 dark:text-[#0e1424]/80' : 'text-[#596982] dark:text-[#c4cee2]'
                             }`}
                           >
                             {opt.scale}
@@ -598,7 +598,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
 
                 {/* Color & Visibility Themes */}
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#736858] dark:text-[#d8d4cc] mb-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#596982] dark:text-[#c4cee2] mb-2">
                     Color & Visibility Accent
                   </h3>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -608,7 +608,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                           id: 'default' as VisibilityThemeOption,
                           label: 'Default',
                           desc: 'Studio neutral',
-                          swatch: '#5d4d38',
+                          swatch: '#304bb6',
                         },
                         {
                           id: 'high-contrast' as VisibilityThemeOption,
@@ -643,8 +643,8 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                           }
                           className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                             active
-                              ? 'border-[#5d4d38] dark:border-[#cfa268] bg-[#efe8db] dark:bg-[#23272e] ring-1 ring-[#5d4d38]/35 dark:ring-[#cfa268]/45'
-                              : 'border-[#d6ccb8] dark:border-[#2d3138] bg-[#fdfbf7] dark:bg-[#1f2226] hover:border-[#bdb097] dark:hover:border-[#404650]'
+                              ? 'border-[#304bb6] dark:border-[#a5b5ff] bg-[#e2e9fa] dark:bg-[#23272e] ring-1 ring-[#304bb6]/35 dark:ring-[#a5b5ff]/45'
+                              : 'border-[#cbd4e5] dark:border-[#303d56] bg-[#fbfcff] dark:bg-[#202a40] hover:border-[#a8b6d0] dark:hover:border-[#404650]'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
@@ -653,13 +653,13 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                               style={{ backgroundColor: opt.swatch }}
                             />
                             {active && (
-                              <Check className="w-3.5 h-3.5 text-[#5d4d38] dark:text-[#cfa268]" />
+                              <Check className="w-3.5 h-3.5 text-[#304bb6] dark:text-[#a5b5ff]" />
                             )}
                           </div>
-                          <div className="text-xs font-semibold text-[#252019] dark:text-white mt-2">
+                          <div className="text-xs font-semibold text-[#182139] dark:text-white mt-2">
                             {opt.label}
                           </div>
-                          <div className="text-[10px] text-[#736858] dark:text-[#d8d4cc] mt-0.5 leading-tight">
+                          <div className="text-[10px] text-[#596982] dark:text-[#c4cee2] mt-0.5 leading-tight">
                             {opt.desc}
                           </div>
                         </button>
@@ -670,7 +670,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
 
                 {/* Focused Interaction Toggles */}
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#736858] dark:text-[#d8d4cc] mb-1">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#596982] dark:text-[#c4cee2] mb-1">
                     Controls & Focus
                   </h3>
                   <ToggleRow
@@ -703,10 +703,10 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
             {section === 'graphics' && (
               <div className="space-y-6">
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#736858] dark:text-[#d8d4cc] mb-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#596982] dark:text-[#c4cee2] mb-2">
                     Anti-Aliasing (3D Assembly & Insert Studio)
                   </h3>
-                  <p className="text-[11px] text-[#736858] dark:text-[#d8d4cc] mb-3">
+                  <p className="text-[11px] text-[#596982] dark:text-[#c4cee2] mb-3">
                     Smooths diagonal creases, bevels, and paper edges in both 3D viewports.
                   </p>
                   <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
@@ -720,14 +720,14 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                           onClick={() => updateSettings({ antiAliasing: opt.id })}
                           className={`px-2.5 py-2.5 rounded-xl border text-center transition-colors cursor-pointer ${
                             active
-                              ? 'border-[#5d4d38] dark:border-[#cfa268] bg-[#5d4d38] dark:bg-[#b5894f] text-white dark:text-[#111214] font-semibold'
-                              : 'border-[#d6ccb8] dark:border-[#2d3138] bg-[#fdfbf7] dark:bg-[#1f2226] text-[#252019] dark:text-white hover:border-[#bdb097] dark:hover:border-[#404650]'
+                              ? 'border-[#304bb6] dark:border-[#a5b5ff] bg-[#304bb6] dark:bg-[#7189ed] text-white dark:text-[#0e1424] font-semibold'
+                              : 'border-[#cbd4e5] dark:border-[#303d56] bg-[#fbfcff] dark:bg-[#202a40] text-[#182139] dark:text-white hover:border-[#a8b6d0] dark:hover:border-[#404650]'
                           }`}
                         >
                           <div className="text-xs font-mono font-semibold">{opt.shortLabel}</div>
                           <div
                             className={`text-[10px] mt-0.5 truncate ${
-                              active ? 'text-white/80 dark:text-[#111214]/80' : 'text-[#736858] dark:text-[#d8d4cc]'
+                              active ? 'text-white/80 dark:text-[#0e1424]/80' : 'text-[#596982] dark:text-[#c4cee2]'
                             }`}
                           >
                             {opt.id === 'off' ? 'Fastest' : opt.id === 'fxaa' ? 'Post' : 'Hardware'}
@@ -739,10 +739,10 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                 </div>
 
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#736858] dark:text-[#d8d4cc] mb-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#596982] dark:text-[#c4cee2] mb-2">
                     V-Sync & Frame Pacing
                   </h3>
-                  <p className="text-[11px] text-[#736858] dark:text-[#d8d4cc] mb-3">
+                  <p className="text-[11px] text-[#596982] dark:text-[#c4cee2] mb-3">
                     Controls how camera orbits and folding animations sync to your display refresh cycle.
                   </p>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -762,12 +762,12 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                           onClick={() => updateSettings({ vsyncMode: opt.id })}
                           className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
                             active
-                              ? 'border-[#5d4d38] dark:border-[#cfa268] bg-[#efe8db] dark:bg-[#23272e]'
-                              : 'border-[#d6ccb8] dark:border-[#2d3138] bg-[#fdfbf7] dark:bg-[#1f2226] hover:border-[#bdb097] dark:hover:border-[#404650]'
+                              ? 'border-[#304bb6] dark:border-[#a5b5ff] bg-[#e2e9fa] dark:bg-[#23272e]'
+                              : 'border-[#cbd4e5] dark:border-[#303d56] bg-[#fbfcff] dark:bg-[#202a40] hover:border-[#a8b6d0] dark:hover:border-[#404650]'
                           }`}
                         >
                           <div className="text-xs font-semibold">{opt.label}</div>
-                          <div className="text-[10px] text-[#736858] dark:text-[#d8d4cc] mt-0.5">
+                          <div className="text-[10px] text-[#596982] dark:text-[#c4cee2] mt-0.5">
                             {opt.detail}
                           </div>
                         </button>
@@ -777,7 +777,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                 </div>
 
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#736858] dark:text-[#d8d4cc] mb-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#596982] dark:text-[#c4cee2] mb-2">
                     Render Scale (Pixel Ratio Cap)
                   </h3>
                   <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2">
@@ -790,8 +790,8 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                           onClick={() => updateSettings({ pixelRatioCap: dpr })}
                           className={`py-2 px-3 rounded-lg border text-xs font-mono font-semibold cursor-pointer transition-colors ${
                             active
-                              ? 'border-[#5d4d38] dark:border-[#cfa268] bg-[#5d4d38] dark:bg-[#b5894f] text-white dark:text-[#111214]'
-                              : 'border-[#d6ccb8] dark:border-[#2d3138] bg-[#fdfbf7] dark:bg-[#1f2226] hover:border-[#bdb097]'
+                              ? 'border-[#304bb6] dark:border-[#a5b5ff] bg-[#304bb6] dark:bg-[#7189ed] text-white dark:text-[#0e1424]'
+                              : 'border-[#cbd4e5] dark:border-[#303d56] bg-[#fbfcff] dark:bg-[#202a40] hover:border-[#a8b6d0]'
                           }`}
                         >
                           {dpr.toFixed(1)}× {dpr === 1 ? 'Standard' : dpr === 1.5 ? 'Sharp' : 'Retina'}
@@ -815,10 +815,10 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
             {section === 'memory' && (
               <div className="space-y-6">
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#736858] dark:text-[#d8d4cc] mb-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#596982] dark:text-[#c4cee2] mb-2">
                     Undo History Steps
                   </h3>
-                  <p className="text-[11px] text-[#736858] dark:text-[#d8d4cc] mb-3">
+                  <p className="text-[11px] text-[#596982] dark:text-[#c4cee2] mb-3">
                     Maximum snapshots retained across Parameter edits, Wrap Studio, and Insert Studio.
                   </p>
                   <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
@@ -831,8 +831,8 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                           onClick={() => updateSettings({ maxUndoSteps: steps })}
                           className={`py-2 rounded-xl border text-xs font-mono font-semibold cursor-pointer transition-colors ${
                             active
-                              ? 'border-[#5d4d38] dark:border-[#cfa268] bg-[#5d4d38] dark:bg-[#b5894f] text-white dark:text-[#111214]'
-                              : 'border-[#d6ccb8] dark:border-[#2d3138] bg-[#fdfbf7] dark:bg-[#1f2226] hover:border-[#bdb097]'
+                              ? 'border-[#304bb6] dark:border-[#a5b5ff] bg-[#304bb6] dark:bg-[#7189ed] text-white dark:text-[#0e1424]'
+                              : 'border-[#cbd4e5] dark:border-[#303d56] bg-[#fbfcff] dark:bg-[#202a40] hover:border-[#a8b6d0]'
                           }`}
                         >
                           {steps}
@@ -843,10 +843,10 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                 </div>
 
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#736858] dark:text-[#d8d4cc] mb-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#596982] dark:text-[#c4cee2] mb-2">
                     Cache Memory Limit
                   </h3>
-                  <p className="text-[11px] text-[#736858] dark:text-[#d8d4cc] mb-3">
+                  <p className="text-[11px] text-[#596982] dark:text-[#c4cee2] mb-3">
                     Memory budget allocated for decoded wrap artwork images, filtered previews, and baked 3D textures ({formatBytes(maxBudgetBytes)} cap).
                   </p>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -859,8 +859,8 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                           onClick={() => updateSettings({ cacheLimitMb: mb })}
                           className={`py-2 rounded-xl border text-xs font-mono font-semibold cursor-pointer transition-colors ${
                             active
-                              ? 'border-[#5d4d38] dark:border-[#cfa268] bg-[#5d4d38] dark:bg-[#b5894f] text-white dark:text-[#111214]'
-                              : 'border-[#d6ccb8] dark:border-[#2d3138] bg-[#fdfbf7] dark:bg-[#1f2226] hover:border-[#bdb097]'
+                              ? 'border-[#304bb6] dark:border-[#a5b5ff] bg-[#304bb6] dark:bg-[#7189ed] text-white dark:text-[#0e1424]'
+                              : 'border-[#cbd4e5] dark:border-[#303d56] bg-[#fbfcff] dark:bg-[#202a40] hover:border-[#a8b6d0]'
                           }`}
                         >
                           {mb} MB
@@ -871,30 +871,30 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                 </div>
 
                 {/* Live Browser Storage & Cache Panel */}
-                <div className="p-4 rounded-xl border border-[#d6ccb8] dark:border-[#2d3138] bg-[#f3eee3]/70 dark:bg-[#131518] space-y-3">
+                <div className="p-4 rounded-xl border border-[#cbd4e5] dark:border-[#303d56] bg-[#e9eef7]/70 dark:bg-[#131518] space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold">Workspace Storage & Transient Cache</span>
-                    <span className="text-xs font-mono tabular-nums text-[#5d4d38] dark:text-[#cfa268] font-semibold">
+                    <span className="text-xs font-mono tabular-nums text-[#304bb6] dark:text-[#a5b5ff] font-semibold">
                       {formatBytes(storage.totalBytes)} used
                     </span>
                   </div>
-                  <div className="h-2 w-full rounded-full bg-[#dfd6c3] dark:bg-[#262a31] overflow-hidden">
+                  <div className="h-2 w-full rounded-full bg-[#cbd6eb] dark:bg-[#262a31] overflow-hidden">
                     <div
-                      className="h-full bg-[#5d4d38] dark:bg-[#b5894f] transition-all"
+                      className="h-full bg-[#304bb6] dark:bg-[#7189ed] transition-all"
                       style={{ width: `${Math.max(2, storagePct)}%` }}
                     />
                   </div>
-                  <div className="grid grid-cols-1 min-[400px]:grid-cols-3 gap-2 text-[11px] text-[#544c40] dark:text-[#ece9e2]">
+                  <div className="grid grid-cols-1 min-[400px]:grid-cols-3 gap-2 text-[11px] text-[#43516a] dark:text-[#e8eef9]">
                     <div>
-                      <span className="block text-[#736858] dark:text-[#d8d4cc]">Projects</span>
+                      <span className="block text-[#596982] dark:text-[#c4cee2]">Projects</span>
                       <span className="font-mono font-medium">{formatBytes(storage.projectsBytes)}</span>
                     </div>
                     <div>
-                      <span className="block text-[#736858] dark:text-[#d8d4cc]">Custom Presets</span>
+                      <span className="block text-[#596982] dark:text-[#c4cee2]">Custom Presets</span>
                       <span className="font-mono font-medium">{formatBytes(storage.presetsBytes)}</span>
                     </div>
                     <div>
-                      <span className="block text-[#736858] dark:text-[#d8d4cc]">UI & Cache</span>
+                      <span className="block text-[#596982] dark:text-[#c4cee2]">UI & Cache</span>
                       <span className="font-mono font-medium">{formatBytes(storage.transientBytes)}</span>
                     </div>
                   </div>
@@ -902,7 +902,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                     <button
                       type="button"
                       onClick={handleClearCache}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#d6ccb8] dark:border-[#2d3138] bg-[#fdfbf7] dark:bg-[#1f2226] hover:bg-[#ebe4d5] dark:hover:bg-[#2a2e35] text-xs font-semibold cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#cbd4e5] dark:border-[#303d56] bg-[#fbfcff] dark:bg-[#202a40] hover:bg-[#dce4f2] dark:hover:bg-[#293650] text-xs font-semibold cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5 text-[#b45309] dark:text-[#f59e0b]" />
                       Clear Transient Cache
@@ -919,17 +919,17 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
 
             {section === 'files' && (
               <div className="space-y-6">
-                <div className="p-4 rounded-xl border border-[#d6ccb8] dark:border-[#2d3138] bg-[#f3eee3]/70 dark:bg-[#131518] space-y-3">
+                <div className="p-4 rounded-xl border border-[#cbd4e5] dark:border-[#303d56] bg-[#e9eef7]/70 dark:bg-[#131518] space-y-3">
                   <div>
                     <div className="text-xs font-semibold">Default Save & Export File Location</div>
-                    <div className="text-[11px] text-[#736858] dark:text-[#d8d4cc] mt-0.5">
+                    <div className="text-[11px] text-[#596982] dark:text-[#c4cee2] mt-0.5">
                       Choose a local folder for `.json` project saves and exported files, or use your browser’s default Downloads directory.
                     </div>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <div className="flex-1 min-w-[180px] h-9 px-3 rounded-lg border border-[#d6ccb8] dark:border-[#2d3138] bg-[#fdfbf7] dark:bg-[#1f2226] flex items-center gap-2 text-xs font-mono truncate">
-                      <FolderOpen className="w-3.5 h-3.5 shrink-0 text-[#5d4d38] dark:text-[#cfa268]" />
+                    <div className="flex-1 min-w-[180px] h-9 px-3 rounded-lg border border-[#cbd4e5] dark:border-[#303d56] bg-[#fbfcff] dark:bg-[#202a40] flex items-center gap-2 text-xs font-mono truncate">
+                      <FolderOpen className="w-3.5 h-3.5 shrink-0 text-[#304bb6] dark:text-[#a5b5ff]" />
                       <span className="truncate">
                         {linkedFolder ? `${linkedFolder} (Connected)` : settings.saveFolderName}
                       </span>
@@ -937,7 +937,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                     <button
                       type="button"
                       onClick={handleChooseFolder}
-                      className="h-9 px-3 rounded-lg bg-[#5d4d38] dark:bg-[#b5894f] hover:bg-[#493c2b] dark:hover:bg-[#c89b5e] text-white dark:text-[#111214] text-xs font-semibold cursor-pointer whitespace-nowrap"
+                      className="h-9 px-3 rounded-lg bg-[#304bb6] dark:bg-[#7189ed] hover:bg-[#263b94] dark:hover:bg-[#8aa0ff] text-white dark:text-[#0e1424] text-xs font-semibold cursor-pointer whitespace-nowrap"
                     >
                       Choose Folder...
                     </button>
@@ -945,7 +945,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                       <button
                         type="button"
                         onClick={handleResetFolder}
-                        className="h-9 px-2.5 rounded-lg border border-[#d6ccb8] dark:border-[#2d3138] bg-[#fdfbf7] dark:bg-[#1f2226] text-xs font-medium cursor-pointer"
+                        className="h-9 px-2.5 rounded-lg border border-[#cbd4e5] dark:border-[#303d56] bg-[#fbfcff] dark:bg-[#202a40] text-xs font-medium cursor-pointer"
                       >
                         Reset
                       </button>
@@ -953,7 +953,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                   </div>
 
                   {(folderMsg || dirSupport.reason) && (
-                    <p className="text-[11px] text-[#736858] dark:text-[#d8d4cc] leading-snug">
+                    <p className="text-[11px] text-[#596982] dark:text-[#c4cee2] leading-snug">
                       {folderMsg ?? dirSupport.reason}
                     </p>
                   )}
@@ -967,9 +967,9 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                       value={settings.fileNamePrefix}
                       onChange={(e) => updateSettings({ fileNamePrefix: e.target.value })}
                       placeholder="e.g. Client-Studio"
-                      className="w-full h-9 px-3 text-xs font-mono rounded-lg border border-[#d6ccb8] dark:border-[#2d3138] bg-[#fdfbf7] dark:bg-[#1f2226] focus:outline-none focus:border-[#5d4d38] dark:focus:border-[#cfa268]"
+                      className="w-full h-9 px-3 text-xs font-mono rounded-lg border border-[#cbd4e5] dark:border-[#303d56] bg-[#fbfcff] dark:bg-[#202a40] focus:outline-none focus:border-[#304bb6] dark:focus:border-[#a5b5ff]"
                     />
-                    <span className="block text-[10px] text-[#736858] dark:text-[#d8d4cc]">
+                    <span className="block text-[10px] text-[#596982] dark:text-[#c4cee2]">
                       Prepended to `.json` saves and exports when non-empty
                     </span>
                   </label>
@@ -986,8 +986,8 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                             onClick={() => updateSettings({ autoSaveIntervalSec: sec })}
                             className={`h-9 rounded-lg border text-xs font-mono font-semibold cursor-pointer transition-colors ${
                               active
-                                ? 'border-[#5d4d38] dark:border-[#cfa268] bg-[#5d4d38] dark:bg-[#b5894f] text-white dark:text-[#111214]'
-                                : 'border-[#d6ccb8] dark:border-[#2d3138] bg-[#fdfbf7] dark:bg-[#1f2226]'
+                                ? 'border-[#304bb6] dark:border-[#a5b5ff] bg-[#304bb6] dark:bg-[#7189ed] text-white dark:text-[#0e1424]'
+                                : 'border-[#cbd4e5] dark:border-[#303d56] bg-[#fbfcff] dark:bg-[#202a40]'
                             }`}
                           >
                             {sec === 0 ? 'Off' : `${sec}s`}
@@ -1010,7 +1010,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
             {section === 'general' && (
               <div className="space-y-5">
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#736858] dark:text-[#d8d4cc] mb-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#596982] dark:text-[#c4cee2] mb-2">
                     New Project Defaults
                   </h3>
                   <div className="grid grid-cols-2 gap-2">
@@ -1023,8 +1023,8 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                           onClick={() => updateSettings({ defaultUnit: u })}
                           className={`py-2 px-3 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
                             active
-                              ? 'border-[#5d4d38] dark:border-[#cfa268] bg-[#5d4d38] dark:bg-[#b5894f] text-white dark:text-[#111214]'
-                              : 'border-[#d6ccb8] dark:border-[#2d3138] bg-[#fdfbf7] dark:bg-[#1f2226]'
+                              ? 'border-[#304bb6] dark:border-[#a5b5ff] bg-[#304bb6] dark:bg-[#7189ed] text-white dark:text-[#0e1424]'
+                              : 'border-[#cbd4e5] dark:border-[#303d56] bg-[#fbfcff] dark:bg-[#202a40]'
                           }`}
                         >
                           {u === 'mm' ? 'Millimeters (mm)' : 'Inches (in)'}
@@ -1035,7 +1035,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
                 </div>
 
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#736858] dark:text-[#d8d4cc] mb-1">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#596982] dark:text-[#c4cee2] mb-1">
                     Workspace Behavior
                   </h3>
                   <ToggleRow
@@ -1075,11 +1075,11 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
         </div>
 
         {/* Footer */}
-        <div className="px-4 sm:px-5 py-2.5 sm:py-3 border-t-[0.5px] border-[#d6ccb8] dark:border-[#2d3138] bg-[#f3eee3]/85 dark:bg-[#131518] flex items-center justify-between gap-3 shrink-0">
+        <div className="px-4 sm:px-5 py-2.5 sm:py-3 border-t-[0.5px] border-[#cbd4e5] dark:border-[#303d56] bg-[#e9eef7]/85 dark:bg-[#131518] flex items-center justify-between gap-3 shrink-0">
           <button
             type="button"
             onClick={handleResetAll}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#736858] dark:text-[#d8d4cc] hover:text-[#252019] dark:hover:text-[#f0ece3] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#596982] dark:text-[#c4cee2] hover:text-[#182139] dark:hover:text-[#f0ece3] transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Reset all defaults</span>
@@ -1088,7 +1088,7 @@ export function SettingsModal({ isOpen, onClose, onNotify }: SettingsModalProps)
           <button
             type="button"
             onClick={onClose}
-            className="h-8 px-4 rounded-lg bg-[#5d4d38] dark:bg-[#b5894f] hover:bg-[#493c2b] dark:hover:bg-[#c89b5e] text-white dark:text-[#111214] text-xs font-semibold transition-colors cursor-pointer"
+            className="h-8 px-4 rounded-lg bg-[#304bb6] dark:bg-[#7189ed] hover:bg-[#263b94] dark:hover:bg-[#8aa0ff] text-white dark:text-[#0e1424] text-xs font-semibold transition-colors cursor-pointer"
           >
             Done
           </button>

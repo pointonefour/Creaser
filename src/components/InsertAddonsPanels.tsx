@@ -38,9 +38,9 @@ interface InsertAddonsPanelsProps {
 }
 
 const INPUT_CLS =
-  'w-full px-1.5 py-0.5 rounded border border-[#c4b8a1]/50 dark:border-[#3c434f] bg-white dark:bg-[#1a1d22] text-[#252019] dark:text-white font-mono text-[11px] outline-none focus:border-indigo-500 dark:focus:border-indigo-400';
+  'w-full px-1.5 py-0.5 rounded border border-[#b7c3d9]/50 dark:border-[#3c434f] bg-white dark:bg-[#1a1d22] text-[#182139] dark:text-white font-mono text-[11px] outline-none focus:border-indigo-500 dark:focus:border-indigo-400';
 
-const LABEL_CLS = 'text-[10px] font-medium text-[#574e41] dark:text-[#d8d4cc] block mb-0.5';
+const LABEL_CLS = 'text-[10px] font-medium text-[#46546e] dark:text-[#c4cee2] block mb-0.5';
 
 function downloadSvgDieline(
   dieline: ReturnType<typeof buildSubContainerDieline>,
@@ -162,15 +162,15 @@ export function InsertAddonsPanels({
         summary={`${subContainers.length}`}
         variant="section"
       >
-        <div className="space-y-2 text-[11px] text-[#252019] dark:text-white">
-          <p className="text-[10px] leading-snug text-[#6b6152] dark:text-[#c8c4bc]">
+        <div className="space-y-2 text-[11px] text-[#182139] dark:text-white">
+          <p className="text-[10px] leading-snug text-[#53627b] dark:text-[#c8c4bc]">
             Straight Tuck End inner box. Click the box in 3D or press Gizmo to move, rotate, or scale it.
           </p>
 
           <button
             type="button"
             onClick={handleAddSubContainer}
-            className="w-full flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded border border-[#5d4d38]/40 dark:border-[#c99a5b]/50 bg-[#efe9dc] dark:bg-[#23272e] hover:bg-[#e5dcc9] dark:hover:bg-[#2e343e] text-[#252019] dark:text-white font-semibold text-[11px] cursor-pointer transition-colors"
+            className="w-full flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded border border-[#304bb6]/40 dark:border-[#91a5ff]/50 bg-[#e3e9f5] dark:bg-[#23272e] hover:bg-[#e5dcc9] dark:hover:bg-[#2e343e] text-[#182139] dark:text-white font-semibold text-[11px] cursor-pointer transition-colors"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Straight Tuck Box</span>
@@ -187,18 +187,18 @@ export function InsertAddonsPanels({
                     className={`p-2.5 rounded border space-y-2 cursor-pointer transition-colors ${
                       isSelected
                         ? 'border-cyan-500 dark:border-cyan-400 bg-cyan-50/70 dark:bg-cyan-950/55 ring-1 ring-cyan-400/40'
-                        : 'border-[#c4b8a1]/55 dark:border-[#383e48] bg-[#f5f0e6] dark:bg-[#1f2329]'
+                        : 'border-[#b7c3d9]/55 dark:border-[#383e48] bg-[#f5f0e6] dark:bg-[#1f2329]'
                     }`}
                   >
                     <div className="flex items-center gap-1.5">
-                      <Box className="w-3.5 h-3.5 shrink-0 text-[#5d4d38] dark:text-[#c99a5b]" />
+                      <Box className="w-3.5 h-3.5 shrink-0 text-[#304bb6] dark:text-[#91a5ff]" />
                       <input
                         type="text"
                         value={sub.name}
                         onClick={(e) => e.stopPropagation()}
                         onFocus={() => onPushHistory?.()}
                         onChange={(e) => handleUpdateSub(sub.id, { name: e.target.value })}
-                        className="flex-1 min-w-0 px-1.5 py-0.5 rounded border border-[#c4b8a1]/45 dark:border-[#383e48] bg-white dark:bg-[#16191d] text-[#252019] dark:text-white font-semibold text-[11px] outline-none focus:border-indigo-500"
+                        className="flex-1 min-w-0 px-1.5 py-0.5 rounded border border-[#b7c3d9]/45 dark:border-[#383e48] bg-white dark:bg-[#16191d] text-[#182139] dark:text-white font-semibold text-[11px] outline-none focus:border-indigo-500"
                       />
                       <button
                         type="button"
@@ -207,7 +207,7 @@ export function InsertAddonsPanels({
                           e.stopPropagation();
                           handleUpdateSub(sub.id, { visible: !sub.visible });
                         }}
-                        className="p-1 rounded border border-[#c4b8a1]/40 dark:border-[#383e48] bg-[#efe9dc] dark:bg-[#282d35] text-[#4d453a] dark:text-[#ece8e0] hover:bg-[#e3dac7] dark:hover:bg-[#343a44] cursor-pointer"
+                        className="p-1 rounded border border-[#b7c3d9]/40 dark:border-[#383e48] bg-[#e3e9f5] dark:bg-[#28344d] text-[#303e59] dark:text-[#e0e7f4] hover:bg-[#e3dac7] dark:hover:bg-[#343a44] cursor-pointer"
                       >
                         {sub.visible ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
                       </button>
@@ -222,7 +222,7 @@ export function InsertAddonsPanels({
                             params.unit
                           );
                         }}
-                        className="p-1 rounded border border-[#c4b8a1]/40 dark:border-[#383e48] bg-[#efe9dc] dark:bg-[#282d35] text-[#4d453a] dark:text-[#ece8e0] hover:bg-[#e3dac7] dark:hover:bg-[#343a44] cursor-pointer"
+                        className="p-1 rounded border border-[#b7c3d9]/40 dark:border-[#383e48] bg-[#e3e9f5] dark:bg-[#28344d] text-[#303e59] dark:text-[#e0e7f4] hover:bg-[#e3dac7] dark:hover:bg-[#343a44] cursor-pointer"
                       >
                         <Download className="w-3 h-3" />
                       </button>
@@ -245,10 +245,10 @@ export function InsertAddonsPanels({
                         onClick={(e) => e.stopPropagation()}
                         className="flex items-center justify-between gap-1.5 pt-0.5"
                       >
-                        <span className="text-[10px] font-medium text-[#574e41] dark:text-[#d8d4cc]">
+                        <span className="text-[10px] font-medium text-[#46546e] dark:text-[#c4cee2]">
                           3D Gizmo
                         </span>
-                        <div className="inline-flex rounded border border-[#c4b8a1]/50 dark:border-[#3c434f] overflow-hidden text-[10px]">
+                        <div className="inline-flex rounded border border-[#b7c3d9]/50 dark:border-[#3c434f] overflow-hidden text-[10px]">
                           {(
                             [
                               { id: 'translate', label: 'Move', Icon: Move },
@@ -267,8 +267,8 @@ export function InsertAddonsPanels({
                                 }}
                                 className={`inline-flex items-center gap-1 px-2 py-0.5 font-semibold cursor-pointer ${
                                   active
-                                    ? 'bg-[#5d4d38] dark:bg-[#8a6534] text-white'
-                                    : 'bg-[#efe9dc] dark:bg-[#23272e] text-[#4d453a] dark:text-[#ece8e0] hover:bg-[#e2d9c6] dark:hover:bg-[#323842]'
+                                    ? 'bg-[#304bb6] dark:bg-[#344ec0] text-white'
+                                    : 'bg-[#e3e9f5] dark:bg-[#23272e] text-[#303e59] dark:text-[#e0e7f4] hover:bg-[#e2d9c6] dark:hover:bg-[#34425d]'
                                 }`}
                               >
                                 <Icon className="w-2.5 h-2.5" />
@@ -435,10 +435,10 @@ export function InsertAddonsPanels({
                     {/* Fold / Unfold Control with Quick Buttons */}
                     <div className="space-y-1 pt-0.5" onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-medium text-[#574e41] dark:text-[#d8d4cc]">
+                        <span className="text-[10px] font-medium text-[#46546e] dark:text-[#c4cee2]">
                           Fold / Unfold: {Math.round(sub.foldProgress ?? 100)}%
                         </span>
-                        <div className="inline-flex rounded border border-[#c4b8a1]/45 dark:border-[#3c434f] overflow-hidden text-[9px]">
+                        <div className="inline-flex rounded border border-[#b7c3d9]/45 dark:border-[#3c434f] overflow-hidden text-[9px]">
                           {[
                             { label: 'Flat', v: 0 },
                             { label: '50%', v: 50 },
@@ -450,8 +450,8 @@ export function InsertAddonsPanels({
                               onClick={() => handleUpdateSub(sub.id, { foldProgress: p.v })}
                               className={`px-1.5 py-0.5 font-semibold cursor-pointer ${
                                 Math.round(sub.foldProgress ?? 100) === p.v
-                                  ? 'bg-[#5d4d38] dark:bg-[#8a6534] text-white'
-                                  : 'bg-[#efe9dc] dark:bg-[#23272e] text-[#4d453a] dark:text-[#ece8e0] hover:bg-[#e2d9c6] dark:hover:bg-[#323842]'
+                                  ? 'bg-[#304bb6] dark:bg-[#344ec0] text-white'
+                                  : 'bg-[#e3e9f5] dark:bg-[#23272e] text-[#303e59] dark:text-[#e0e7f4] hover:bg-[#e2d9c6] dark:hover:bg-[#34425d]'
                               }`}
                             >
                               {p.label}
@@ -467,13 +467,13 @@ export function InsertAddonsPanels({
                           step={1}
                           value={sub.foldProgress ?? 100}
                           onChange={(e) => handleUpdateSub(sub.id, { foldProgress: Number(e.target.value) })}
-                          className="flex-1 accent-[#5d4d38] dark:accent-[#c99a5b]"
+                          className="flex-1 accent-[#304bb6] dark:accent-[#91a5ff]"
                         />
                         <input
                           type="color"
                           value={sub.colorHex || '#d8c5a3'}
                           onChange={(e) => handleUpdateSub(sub.id, { colorHex: e.target.value })}
-                          className="w-5 h-5 rounded border border-[#c4b8a1]/50 dark:border-[#383e48] cursor-pointer bg-transparent p-0"
+                          className="w-5 h-5 rounded border border-[#b7c3d9]/50 dark:border-[#383e48] cursor-pointer bg-transparent p-0"
                           title="Sub-container board color"
                         />
                       </div>
@@ -494,15 +494,15 @@ export function InsertAddonsPanels({
         summary={`${paperTrays.length}`}
         variant="section"
       >
-        <div className="space-y-2 text-[11px] text-[#252019] dark:text-white">
-          <p className="text-[10px] leading-snug text-[#6b6152] dark:text-[#c8c4bc]">
+        <div className="space-y-2 text-[11px] text-[#182139] dark:text-white">
+          <p className="text-[10px] leading-snug text-[#53627b] dark:text-[#c8c4bc]">
             Add a standalone <strong>rectangular tray grid</strong> directly or attach to an existing rectangular cutout (never circular). Mandatory rim flap ≥ {MIN_TRAY_RIM_MM} mm.
           </p>
 
           {/* Standalone Grid Array Quick Creation (NO rect cutout required!) */}
-          <div className="p-2 rounded border border-[#c4b8a1]/55 dark:border-[#383e48] bg-[#efe9dc]/60 dark:bg-[#1f2329] space-y-1.5">
-            <div className="flex items-center gap-1.5 text-[10px] font-semibold text-[#252019] dark:text-white">
-              <Grid2X2 className="w-3.5 h-3.5 text-[#5d4d38] dark:text-[#c99a5b]" />
+          <div className="p-2 rounded border border-[#b7c3d9]/55 dark:border-[#383e48] bg-[#e3e9f5]/60 dark:bg-[#1f2329] space-y-1.5">
+            <div className="flex items-center gap-1.5 text-[10px] font-semibold text-[#182139] dark:text-white">
+              <Grid2X2 className="w-3.5 h-3.5 text-[#304bb6] dark:text-[#91a5ff]" />
               <span>Create Tray Grid (No Cutout Needed)</span>
             </div>
             <div className="grid grid-cols-4 gap-1">
@@ -516,7 +516,7 @@ export function InsertAddonsPanels({
                   key={g.label}
                   type="button"
                   onClick={() => handleAddStandaloneTrayGrid(g.cx, g.cz)}
-                  className="py-1 rounded border border-[#5d4d38]/35 dark:border-[#c99a5b]/45 bg-white dark:bg-[#23272e] hover:bg-[#e5dcc9] dark:hover:bg-[#323842] text-[#252019] dark:text-white font-mono font-semibold text-[10px] cursor-pointer"
+                  className="py-1 rounded border border-[#304bb6]/35 dark:border-[#91a5ff]/45 bg-white dark:bg-[#23272e] hover:bg-[#e5dcc9] dark:hover:bg-[#34425d] text-[#182139] dark:text-white font-mono font-semibold text-[10px] cursor-pointer"
                 >
                   + {g.label}
                 </button>
@@ -530,7 +530,7 @@ export function InsertAddonsPanels({
               <select
                 value={activePickId}
                 onChange={(e) => setSelectedRectId(e.target.value)}
-                className="flex-1 min-w-0 px-1.5 py-1 rounded border border-[#c4b8a1]/50 dark:border-[#3c434f] bg-white dark:bg-[#1a1d22] text-[#252019] dark:text-white text-[11px] outline-none"
+                className="flex-1 min-w-0 px-1.5 py-1 rounded border border-[#b7c3d9]/50 dark:border-[#3c434f] bg-white dark:bg-[#1a1d22] text-[#182139] dark:text-white text-[11px] outline-none"
               >
                 {rectCutouts.map((rc) => (
                   <option key={rc.id} value={rc.id}>
@@ -541,7 +541,7 @@ export function InsertAddonsPanels({
               <button
                 type="button"
                 onClick={() => activePickId && handleAddTrayForRect(activePickId)}
-                className="shrink-0 flex items-center gap-1 px-2 py-1 rounded border border-[#5d4d38]/40 dark:border-[#c99a5b]/50 bg-[#efe9dc] dark:bg-[#23272e] hover:bg-[#e5dcc9] dark:hover:bg-[#2e343e] text-[#252019] dark:text-white font-semibold text-[11px] cursor-pointer"
+                className="shrink-0 flex items-center gap-1 px-2 py-1 rounded border border-[#304bb6]/40 dark:border-[#91a5ff]/50 bg-[#e3e9f5] dark:bg-[#23272e] hover:bg-[#e5dcc9] dark:hover:bg-[#2e343e] text-[#182139] dark:text-white font-semibold text-[11px] cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Link Rect</span>
@@ -576,7 +576,7 @@ export function InsertAddonsPanels({
                 return (
                   <div
                     key={tray.id}
-                    className="p-2.5 rounded border border-[#c4b8a1]/55 dark:border-[#383e48] bg-[#f5f0e6] dark:bg-[#1f2329] space-y-2"
+                    className="p-2.5 rounded border border-[#b7c3d9]/55 dark:border-[#383e48] bg-[#f5f0e6] dark:bg-[#1f2329] space-y-2"
                   >
                     <div className="flex items-center gap-1.5">
                       <input
@@ -584,13 +584,13 @@ export function InsertAddonsPanels({
                         value={tray.name}
                         onFocus={() => onPushHistory?.()}
                         onChange={(e) => handleUpdateTray(tray.id, { name: e.target.value })}
-                        className="flex-1 min-w-0 px-1.5 py-0.5 rounded border border-[#c4b8a1]/45 dark:border-[#383e48] bg-white dark:bg-[#16191d] text-[#252019] dark:text-white font-semibold text-[11px] outline-none focus:border-indigo-500"
+                        className="flex-1 min-w-0 px-1.5 py-0.5 rounded border border-[#b7c3d9]/45 dark:border-[#383e48] bg-white dark:bg-[#16191d] text-[#182139] dark:text-white font-semibold text-[11px] outline-none focus:border-indigo-500"
                       />
                       <button
                         type="button"
                         title={tray.visible ? 'Hide paper tray' : 'Show paper tray'}
                         onClick={() => handleUpdateTray(tray.id, { visible: !tray.visible })}
-                        className="p-1 rounded border border-[#c4b8a1]/40 dark:border-[#383e48] bg-[#efe9dc] dark:bg-[#282d35] text-[#4d453a] dark:text-[#ece8e0] hover:bg-[#e3dac7] dark:hover:bg-[#343a44] cursor-pointer"
+                        className="p-1 rounded border border-[#b7c3d9]/40 dark:border-[#383e48] bg-[#e3e9f5] dark:bg-[#28344d] text-[#303e59] dark:text-[#e0e7f4] hover:bg-[#e3dac7] dark:hover:bg-[#343a44] cursor-pointer"
                       >
                         {tray.visible ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
                       </button>
@@ -604,7 +604,7 @@ export function InsertAddonsPanels({
                             params.unit
                           )
                         }
-                        className="p-1 rounded border border-[#c4b8a1]/40 dark:border-[#383e48] bg-[#efe9dc] dark:bg-[#282d35] text-[#4d453a] dark:text-[#ece8e0] hover:bg-[#e3dac7] dark:hover:bg-[#343a44] cursor-pointer"
+                        className="p-1 rounded border border-[#b7c3d9]/40 dark:border-[#383e48] bg-[#e3e9f5] dark:bg-[#28344d] text-[#303e59] dark:text-[#e0e7f4] hover:bg-[#e3dac7] dark:hover:bg-[#343a44] cursor-pointer"
                       >
                         <Download className="w-3 h-3" />
                       </button>
@@ -619,7 +619,7 @@ export function InsertAddonsPanels({
                     </div>
 
                     <div className="flex items-center justify-between gap-1 text-[10px]">
-                      <span className="text-[#574e41] dark:text-[#d8d4cc] font-mono truncate">
+                      <span className="text-[#46546e] dark:text-[#c4cee2] font-mono truncate">
                         {resolved.linkedCutout
                           ? `Fit: ${resolved.linkedCutout.label || resolved.linkedCutout.id} (${resolved.innerWidth.toFixed(1)}×${resolved.innerDepth.toFixed(1)})`
                           : `Standalone Grid (${resolved.innerWidth.toFixed(1)}×${resolved.innerDepth.toFixed(1)})`}
@@ -772,7 +772,7 @@ export function InsertAddonsPanels({
                           Tray Grid ({effArr.countX}×{effArr.countZ} · {totalInst})
                         </span>
                         {resolved.linkedCutout && (
-                          <label className="inline-flex items-center gap-1 text-[10px] text-[#4d453a] dark:text-[#e2ddd3] cursor-pointer">
+                          <label className="inline-flex items-center gap-1 text-[10px] text-[#303e59] dark:text-[#e2ddd3] cursor-pointer">
                             <input
                               type="checkbox"
                               checked={tray.syncWithCutoutArray !== false}
@@ -792,7 +792,7 @@ export function InsertAddonsPanels({
 
                       <div className="grid grid-cols-5 gap-1">
                         <label>
-                          <span className="text-[9px] text-[#574e41] dark:text-[#d8d4cc] block">Cols X</span>
+                          <span className="text-[9px] text-[#46546e] dark:text-[#c4cee2] block">Cols X</span>
                           <input
                             type="number"
                             min={1}
@@ -813,7 +813,7 @@ export function InsertAddonsPanels({
                           />
                         </label>
                         <label>
-                          <span className="text-[9px] text-[#574e41] dark:text-[#d8d4cc] block">Rows Z</span>
+                          <span className="text-[9px] text-[#46546e] dark:text-[#c4cee2] block">Rows Z</span>
                           <input
                             type="number"
                             min={1}
@@ -834,7 +834,7 @@ export function InsertAddonsPanels({
                           />
                         </label>
                         <label>
-                          <span className="text-[9px] text-[#574e41] dark:text-[#d8d4cc] block">Pitch X</span>
+                          <span className="text-[9px] text-[#46546e] dark:text-[#c4cee2] block">Pitch X</span>
                           <input
                             type="number"
                             step={1}
@@ -853,7 +853,7 @@ export function InsertAddonsPanels({
                           />
                         </label>
                         <label>
-                          <span className="text-[9px] text-[#574e41] dark:text-[#d8d4cc] block">Pitch Z</span>
+                          <span className="text-[9px] text-[#46546e] dark:text-[#c4cee2] block">Pitch Z</span>
                           <input
                             type="number"
                             step={1}
@@ -872,7 +872,7 @@ export function InsertAddonsPanels({
                           />
                         </label>
                         <label>
-                          <span className="text-[9px] text-[#574e41] dark:text-[#d8d4cc] block">Scale</span>
+                          <span className="text-[9px] text-[#46546e] dark:text-[#c4cee2] block">Scale</span>
                           <input
                             type="number"
                             min={0.1}
@@ -895,7 +895,7 @@ export function InsertAddonsPanels({
                       </div>
 
                       <div className="flex items-center justify-between pt-0.5 gap-2">
-                        <label className="inline-flex items-center gap-1 text-[10px] text-[#4d453a] dark:text-[#e2ddd3] cursor-pointer">
+                        <label className="inline-flex items-center gap-1 text-[10px] text-[#303e59] dark:text-[#e2ddd3] cursor-pointer">
                           <input
                             type="checkbox"
                             checked={Boolean(effArr.centered)}
@@ -915,7 +915,7 @@ export function InsertAddonsPanels({
                           type="color"
                           value={tray.colorHex || '#e6dcc7'}
                           onChange={(e) => handleUpdateTray(tray.id, { colorHex: e.target.value })}
-                          className="w-5 h-5 rounded border border-[#c4b8a1]/50 dark:border-[#383e48] cursor-pointer bg-transparent p-0"
+                          className="w-5 h-5 rounded border border-[#b7c3d9]/50 dark:border-[#383e48] cursor-pointer bg-transparent p-0"
                           title="Paper tray color"
                         />
                       </div>

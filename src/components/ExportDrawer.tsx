@@ -447,7 +447,7 @@ export function ExportDrawer({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex justify-end bg-[#252019]/28 dark:bg-black/60 backdrop-blur-[1px] fc-backdrop-fade ${
+      className={`fixed inset-0 z-50 flex justify-end bg-[#182139]/28 dark:bg-black/60 backdrop-blur-[1px] fc-backdrop-fade ${
         isOpen ? 'opacity-100 visible pointer-events-auto' : 'opacity-0 invisible pointer-events-none'
       }`}
       role="dialog"
@@ -460,13 +460,13 @@ export function ExportDrawer({
     >
       <div
         style={{ transform: isOpen ? 'translateX(0)' : 'translateX(100%)' }}
-        className="w-full max-w-[400px] h-full bg-[#faf7f0] dark:bg-[#181a1d] border-l border-[#d6ccb8] dark:border-[#2d3138] text-[#252019] dark:text-white shadow-2xl flex flex-col fc-slide-drawer"
+        className="w-full max-w-[400px] h-full bg-[#f5f7fc] dark:bg-[#192136] border-l border-[#cbd4e5] dark:border-[#303d56] text-[#182139] dark:text-white shadow-2xl flex flex-col fc-slide-drawer"
       >
         {/* Header */}
-        <div className="shrink-0 px-6 py-4 border-b border-[#d6ccb8] dark:border-[#2d3138] flex items-center justify-between">
+        <div className="shrink-0 px-6 py-4 border-b border-[#cbd4e5] dark:border-[#303d56] flex items-center justify-between">
           <div>
-            <h2 className="text-base font-semibold text-[#252019] dark:text-white">Export</h2>
-            <p className="text-xs text-[#736858] dark:text-[#d8d4cc] mt-0.5">
+            <h2 className="text-base font-semibold text-[#182139] dark:text-white">Export</h2>
+            <p className="text-xs text-[#596982] dark:text-[#c4cee2] mt-0.5">
               Choose a target to set format, scale, and bleed.
             </p>
           </div>
@@ -474,7 +474,7 @@ export function ExportDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close export drawer"
-            className="p-2 rounded-lg text-[#736858] dark:text-[#d8d4cc] hover:text-[#252019] dark:hover:text-[#f0ece3] hover:bg-[#ebe4d5] dark:hover:bg-[#25292f] transition-colors cursor-pointer"
+            className="p-2 rounded-lg text-[#596982] dark:text-[#c4cee2] hover:text-[#182139] dark:hover:text-[#f0ece3] hover:bg-[#dce4f2] dark:hover:bg-[#263149] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -484,14 +484,14 @@ export function ExportDrawer({
         <div className="flex-1 min-h-0 overflow-y-auto px-6 py-5 space-y-6">
           {/* Optional target selector when inserts exist */}
           {compartmentDieline && (
-            <div className="grid grid-cols-2 p-0.5 bg-[#ebe4d5] dark:bg-[#25292f] rounded-lg">
+            <div className="grid grid-cols-2 p-0.5 bg-[#dce4f2] dark:bg-[#263149] rounded-lg">
               <button
                 type="button"
                 onClick={() => setExportTarget('box')}
                 className={`py-2 text-xs font-medium rounded-md cursor-pointer ${
                   exportTarget === 'box'
-                    ? 'bg-white dark:bg-[#1f2226] text-[#252019] dark:text-white shadow-xs'
-                    : 'text-[#544c40] dark:text-[#d8d4cc]'
+                    ? 'bg-white dark:bg-[#202a40] text-[#182139] dark:text-white shadow-xs'
+                    : 'text-[#43516a] dark:text-[#c4cee2]'
                 }`}
               >
                 Outer box
@@ -501,8 +501,8 @@ export function ExportDrawer({
                 onClick={() => setExportTarget('compartment')}
                 className={`py-2 text-xs font-medium rounded-md cursor-pointer truncate px-2 ${
                   exportTarget === 'compartment'
-                    ? 'bg-white dark:bg-[#1f2226] text-[#252019] dark:text-white shadow-xs'
-                    : 'text-[#544c40] dark:text-[#d8d4cc]'
+                    ? 'bg-white dark:bg-[#202a40] text-[#182139] dark:text-white shadow-xs'
+                    : 'text-[#43516a] dark:text-[#c4cee2]'
                 }`}
               >
                 {compartmentSheets && compartmentSheets.length > 1
@@ -514,7 +514,7 @@ export function ExportDrawer({
 
           {/* 3 Production Target Presets */}
           <div className="space-y-2.5">
-            <span className="text-xs font-medium text-[#544c40] dark:text-[#ece9e2]">Target preset</span>
+            <span className="text-xs font-medium text-[#43516a] dark:text-[#e8eef9]">Target preset</span>
             <div className="space-y-2">
               {PRESET_DEFS.map((p) => {
                 const active = preset === p.id && !is3D;
@@ -525,19 +525,19 @@ export function ExportDrawer({
                     onClick={() => applyPreset(p.id)}
                     className={`w-full text-left px-4 py-3.5 rounded-xl border transition-colors cursor-pointer ${
                       active
-                        ? 'border-[#5d4d38] dark:border-[#cfa268] bg-[#efe8db] dark:bg-[#23272e]'
-                        : 'border-[#d6ccb8] dark:border-[#2d3138] bg-[#faf6ed] dark:bg-[#1f2226] hover:border-[#bdb097] dark:hover:border-[#3c414b]'
+                        ? 'border-[#304bb6] dark:border-[#a5b5ff] bg-[#e2e9fa] dark:bg-[#23272e]'
+                        : 'border-[#cbd4e5] dark:border-[#303d56] bg-[#f3f6fc] dark:bg-[#202a40] hover:border-[#a8b6d0] dark:hover:border-[#40506d]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-[#252019] dark:text-white">
+                      <span className="text-sm font-semibold text-[#182139] dark:text-white">
                         {p.title}
                       </span>
-                      <span className="text-xs font-mono uppercase font-medium text-[#544c40] dark:text-[#ece9e2]">
+                      <span className="text-xs font-mono uppercase font-medium text-[#43516a] dark:text-[#e8eef9]">
                         {p.format}
                       </span>
                     </div>
-                    <div className="text-xs text-[#544c40] dark:text-[#d8d4cc] font-mono tabular-nums mt-1">
+                    <div className="text-xs text-[#43516a] dark:text-[#c4cee2] font-mono tabular-nums mt-1">
                       {p.meta}
                     </div>
                   </button>
@@ -547,10 +547,10 @@ export function ExportDrawer({
           </div>
 
           {/* Pre-download Output Summary + Editable Export File Name */}
-          <div className="rounded-xl border border-[#d6ccb8] dark:border-[#2d3138] bg-[#f3eee3] dark:bg-[#131518] p-4 space-y-3 text-xs">
+          <div className="rounded-xl border border-[#cbd4e5] dark:border-[#303d56] bg-[#e9eef7] dark:bg-[#131518] p-4 space-y-3 text-xs">
             <label className="block space-y-1.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-medium text-[#544c40] dark:text-[#ece9e2]">File name</span>
+                <span className="font-medium text-[#43516a] dark:text-[#e8eef9]">File name</span>
                 {hasCustomFileBase && (
                   <button
                     type="button"
@@ -558,13 +558,13 @@ export function ExportDrawer({
                       setHasCustomFileBase(false);
                       setCustomFileBase(defaultBaseName);
                     }}
-                    className="text-[11px] font-medium text-[#5d4d38] dark:text-[#cfa268] hover:underline cursor-pointer"
+                    className="text-[11px] font-medium text-[#304bb6] dark:text-[#a5b5ff] hover:underline cursor-pointer"
                   >
                     Use project name
                   </button>
                 )}
               </div>
-              <div className="flex items-center bg-[#fdfbf7] dark:bg-[#1f2226] border border-[#cfc4ae] dark:border-[#3c414b] focus-within:border-[#5d4d38] dark:focus-within:border-[#cfa268] focus-within:ring-2 focus-within:ring-[#5d4d38]/15 dark:focus-within:ring-[#cfa268]/20 rounded-lg overflow-hidden">
+              <div className="flex items-center bg-[#fbfcff] dark:bg-[#202a40] border border-[#cfc4ae] dark:border-[#40506d] focus-within:border-[#304bb6] dark:focus-within:border-[#a5b5ff] focus-within:ring-2 focus-within:ring-[#304bb6]/15 dark:focus-within:ring-[#a5b5ff]/20 rounded-lg overflow-hidden">
                 <input
                   type="text"
                   value={customFileBase}
@@ -574,19 +574,19 @@ export function ExportDrawer({
                   }}
                   placeholder={defaultBaseName}
                   aria-label="Export file name"
-                  className="flex-1 min-w-0 h-9 px-3 text-xs font-mono font-medium text-[#252019] dark:text-white bg-transparent focus:outline-none"
+                  className="flex-1 min-w-0 h-9 px-3 text-xs font-mono font-medium text-[#182139] dark:text-white bg-transparent focus:outline-none"
                 />
-                <span className="px-2.5 h-9 inline-flex items-center text-[11px] font-mono font-semibold uppercase text-[#544c40] dark:text-[#ece9e2] bg-[#ebe4d5] dark:bg-[#25292f] border-l border-[#d6ccb8] dark:border-[#3c414b] shrink-0">
+                <span className="px-2.5 h-9 inline-flex items-center text-[11px] font-mono font-semibold uppercase text-[#43516a] dark:text-[#e8eef9] bg-[#dce4f2] dark:bg-[#263149] border-l border-[#cbd4e5] dark:border-[#40506d] shrink-0">
                   .{format}
                 </span>
               </div>
             </label>
             <div className="flex items-center justify-between gap-3">
-              <span className="text-[#544c40] dark:text-[#d8d4cc]">Scale</span>
+              <span className="text-[#43516a] dark:text-[#c4cee2]">Scale</span>
               <span
                 className={`font-mono font-semibold tabular-nums px-2 py-0.5 rounded-md ${
                   !is3D || modelScaleInfo.isOneToOne
-                    ? 'bg-[#e6dfd1] dark:bg-[#25292f] text-[#252019] dark:text-white'
+                    ? 'bg-[#e6dfd1] dark:bg-[#263149] text-[#182139] dark:text-white'
                     : 'bg-[#fef3c7] dark:bg-[#422006] text-[#92400e] dark:text-[#fde68a]'
                 }`}
               >
@@ -594,8 +594,8 @@ export function ExportDrawer({
               </span>
             </div>
             <div className="flex items-center justify-between gap-3">
-              <span className="text-[#544c40] dark:text-[#d8d4cc]">Dimensions</span>
-              <span className="font-mono font-medium tabular-nums text-[#252019] dark:text-white text-right">
+              <span className="text-[#43516a] dark:text-[#c4cee2]">Dimensions</span>
+              <span className="font-mono font-medium tabular-nums text-[#182139] dark:text-white text-right">
                 {is3D
                   ? modelScaleInfo.isOneToOne
                     ? `${formatDim(params.length, exportUnit, 1)} × ${formatDim(params.width, exportUnit, 1)} × ${formatDim(params.height, exportUnit, 1)} ${exportUnit}`
@@ -605,8 +605,8 @@ export function ExportDrawer({
             </div>
             {!is3D && (
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[#544c40] dark:text-[#d8d4cc]">Bleed</span>
-                <span className="font-mono font-medium tabular-nums text-[#252019] dark:text-white">
+                <span className="text-[#43516a] dark:text-[#c4cee2]">Bleed</span>
+                <span className="font-mono font-medium tabular-nums text-[#182139] dark:text-white">
                   {bleedMm.toFixed(1)} mm
                 </span>
               </div>
@@ -614,12 +614,12 @@ export function ExportDrawer({
           </div>
 
           {/* Progressive Disclosure: Format, Layers & 3D Export */}
-          <div className="pt-4 border-t border-[#d6ccb8] dark:border-[#2d3138]">
+          <div className="pt-4 border-t border-[#cbd4e5] dark:border-[#303d56]">
             <button
               type="button"
               onClick={() => setCustomizeOpen((v) => !v)}
               aria-expanded={customizeOpen}
-              className="w-full flex items-center justify-between text-xs font-medium text-[#544c40] dark:text-[#ece9e2] hover:text-[#252019] dark:hover:text-[#f0ece3] cursor-pointer"
+              className="w-full flex items-center justify-between text-xs font-medium text-[#43516a] dark:text-[#e8eef9] hover:text-[#182139] dark:hover:text-[#f0ece3] cursor-pointer"
             >
               <span>Customize format & 3D export</span>
               {customizeOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
@@ -628,8 +628,8 @@ export function ExportDrawer({
             {customizeOpen && (
               <div className="mt-4 space-y-4">
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-xs font-medium text-[#544c40] dark:text-[#ece9e2]">Format</span>
-                  <div className="grid grid-cols-5 p-0.5 bg-[#ebe4d5] dark:bg-[#25292f] rounded-lg">
+                  <span className="text-xs font-medium text-[#43516a] dark:text-[#e8eef9]">Format</span>
+                  <div className="grid grid-cols-5 p-0.5 bg-[#dce4f2] dark:bg-[#263149] rounded-lg">
                     {(['pdf', 'svg', 'dxf', 'glb', 'obj'] as ExportFormat[]).map((f) => (
                       <button
                         key={f}
@@ -640,8 +640,8 @@ export function ExportDrawer({
                         }}
                         className={`py-1.5 text-xs font-mono uppercase font-medium rounded-md cursor-pointer ${
                           format === f
-                            ? 'bg-white dark:bg-[#1f2226] text-[#252019] dark:text-white shadow-xs'
-                            : 'text-[#544c40] dark:text-[#d8d4cc]'
+                            ? 'bg-white dark:bg-[#202a40] text-[#182139] dark:text-white shadow-xs'
+                            : 'text-[#43516a] dark:text-[#c4cee2]'
                         }`}
                       >
                         {f}
@@ -654,8 +654,8 @@ export function ExportDrawer({
                   <>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="flex flex-col gap-1.5">
-                        <span className="text-xs font-medium text-[#544c40] dark:text-[#ece9e2]">Units</span>
-                        <div className="grid grid-cols-2 p-0.5 bg-[#ebe4d5] dark:bg-[#25292f] rounded-lg">
+                        <span className="text-xs font-medium text-[#43516a] dark:text-[#e8eef9]">Units</span>
+                        <div className="grid grid-cols-2 p-0.5 bg-[#dce4f2] dark:bg-[#263149] rounded-lg">
                           {(['mm', 'in'] as Unit[]).map((u) => (
                             <button
                               key={u}
@@ -663,8 +663,8 @@ export function ExportDrawer({
                               onClick={() => setExportUnit(u)}
                               className={`py-1.5 text-xs font-mono rounded-md cursor-pointer ${
                                 exportUnit === u
-                                  ? 'bg-white dark:bg-[#1f2226] text-[#252019] dark:text-white shadow-xs'
-                                  : 'text-[#544c40] dark:text-[#d8d4cc]'
+                                  ? 'bg-white dark:bg-[#202a40] text-[#182139] dark:text-white shadow-xs'
+                                  : 'text-[#43516a] dark:text-[#c4cee2]'
                               }`}
                             >
                               {u}
@@ -674,7 +674,7 @@ export function ExportDrawer({
                       </div>
 
                       <label className="flex flex-col gap-1.5">
-                        <span className="text-xs font-medium text-[#544c40] dark:text-[#ece9e2]">Bleed (mm)</span>
+                        <span className="text-xs font-medium text-[#43516a] dark:text-[#e8eef9]">Bleed (mm)</span>
                         <input
                           type="number"
                           min={0}
@@ -685,23 +685,23 @@ export function ExportDrawer({
                             const v = parseFloat(e.target.value);
                             if (!Number.isNaN(v)) setBleedMm(Math.max(0, Math.min(10, v)));
                           }}
-                          className="h-9 px-3 text-sm font-mono tabular-nums text-[#252019] dark:text-white bg-[#f3eee3] dark:bg-[#1f2226] border border-[#d6ccb8] dark:border-[#3c414b] rounded-lg focus:outline-none focus:border-[#5d4d38] dark:focus:border-[#cfa268]"
+                          className="h-9 px-3 text-sm font-mono tabular-nums text-[#182139] dark:text-white bg-[#e9eef7] dark:bg-[#202a40] border border-[#cbd4e5] dark:border-[#40506d] rounded-lg focus:outline-none focus:border-[#304bb6] dark:focus:border-[#a5b5ff]"
                         />
                       </label>
                     </div>
 
                     <label className="flex items-center justify-between text-xs cursor-pointer">
-                      <span className="text-[#252019] dark:text-white font-medium">Include wrap artwork</span>
+                      <span className="text-[#182139] dark:text-white font-medium">Include wrap artwork</span>
                       <input
                         type="checkbox"
                         checked={includeWrapArtwork}
                         onChange={(e) => setIncludeWrapArtwork(e.target.checked)}
-                        className="w-4 h-4 accent-[#5d4d38] dark:accent-[#b5894f] cursor-pointer"
+                        className="w-4 h-4 accent-[#304bb6] dark:accent-[#7189ed] cursor-pointer"
                       />
                     </label>
 
                     <div className="space-y-1.5">
-                      <span className="text-xs font-medium text-[#544c40] dark:text-[#ece9e2]">
+                      <span className="text-xs font-medium text-[#43516a] dark:text-[#e8eef9]">
                         Layers ({layers.size}/{ALL_LAYERS.length})
                       </span>
                       <div className="grid grid-cols-2 gap-1.5">
@@ -710,7 +710,7 @@ export function ExportDrawer({
                           return (
                             <label
                               key={l}
-                              className="flex items-center gap-2 text-xs text-[#544c40] dark:text-[#ece9e2] cursor-pointer"
+                              className="flex items-center gap-2 text-xs text-[#43516a] dark:text-[#e8eef9] cursor-pointer"
                             >
                               <input
                                 type="checkbox"
@@ -723,7 +723,7 @@ export function ExportDrawer({
                                     return next;
                                   });
                                 }}
-                                className="w-3.5 h-3.5 accent-[#5d4d38] dark:accent-[#b5894f] cursor-pointer"
+                                className="w-3.5 h-3.5 accent-[#304bb6] dark:accent-[#7189ed] cursor-pointer"
                               />
                               <span className="font-mono text-[11px]">{l.replace('_', ' ')}</span>
                             </label>
@@ -735,8 +735,8 @@ export function ExportDrawer({
                 ) : (
                   <div className="space-y-3.5">
                     <div className="flex flex-col gap-1.5">
-                      <span className="text-xs font-medium text-[#544c40] dark:text-[#ece9e2]">Export scale</span>
-                      <div className="grid grid-cols-3 p-0.5 bg-[#ebe4d5] dark:bg-[#25292f] rounded-lg gap-0.5">
+                      <span className="text-xs font-medium text-[#43516a] dark:text-[#e8eef9]">Export scale</span>
+                      <div className="grid grid-cols-3 p-0.5 bg-[#dce4f2] dark:bg-[#263149] rounded-lg gap-0.5">
                         {(
                           [
                             { id: 'millimeters' as const, label: '1:1 (mm)' },
@@ -750,15 +750,15 @@ export function ExportDrawer({
                             onClick={() => setScaleMode(s.id)}
                             className={`py-1.5 px-1 text-[11px] font-medium rounded-md cursor-pointer ${
                               scaleMode === s.id
-                                ? 'bg-white dark:bg-[#1f2226] text-[#252019] dark:text-white shadow-xs font-semibold'
-                                : 'text-[#544c40] dark:text-[#d8d4cc]'
+                                ? 'bg-white dark:bg-[#202a40] text-[#182139] dark:text-white shadow-xs font-semibold'
+                                : 'text-[#43516a] dark:text-[#c4cee2]'
                             }`}
                           >
                             {s.label}
                           </button>
                         ))}
                       </div>
-                      <p className="text-[11px] text-[#736858] dark:text-[#d8d4cc] leading-snug">
+                      <p className="text-[11px] text-[#596982] dark:text-[#c4cee2] leading-snug">
                         {scaleMode === 'millimeters'
                           ? 'True 1:1 CAD scale — 1 exported unit equals 1 mm.'
                           : scaleMode === 'meters'
@@ -768,7 +768,7 @@ export function ExportDrawer({
                       {scaleMode === 'custom' && (
                         <div className="flex items-center gap-2 pt-0.5">
                           <label className="flex-1 flex items-center gap-2">
-                            <span className="text-[11px] text-[#544c40] dark:text-[#ece9e2] shrink-0">
+                            <span className="text-[11px] text-[#43516a] dark:text-[#e8eef9] shrink-0">
                               Factor (×)
                             </span>
                             <input
@@ -781,10 +781,10 @@ export function ExportDrawer({
                                 const v = parseFloat(e.target.value);
                                 if (!Number.isNaN(v) && v > 0) setCustomScaleFactor(Math.min(1000, v));
                               }}
-                              className="w-full h-8 px-2.5 text-xs font-mono tabular-nums text-[#252019] dark:text-white bg-[#f3eee3] dark:bg-[#1f2226] border border-[#d6ccb8] dark:border-[#3c414b] rounded-lg focus:outline-none focus:border-[#5d4d38] dark:focus:border-[#cfa268]"
+                              className="w-full h-8 px-2.5 text-xs font-mono tabular-nums text-[#182139] dark:text-white bg-[#e9eef7] dark:bg-[#202a40] border border-[#cbd4e5] dark:border-[#40506d] rounded-lg focus:outline-none focus:border-[#304bb6] dark:focus:border-[#a5b5ff]"
                             />
                           </label>
-                          <span className="text-[11px] font-mono font-medium text-[#5d4d38] dark:text-[#cfa268] shrink-0">
+                          <span className="text-[11px] font-mono font-medium text-[#304bb6] dark:text-[#a5b5ff] shrink-0">
                             {modelScaleInfo.ratioLabel}
                           </span>
                         </div>
@@ -793,11 +793,11 @@ export function ExportDrawer({
 
                     {format === 'glb' && (
                       <label className="flex flex-col gap-1.5">
-                        <span className="text-xs font-medium text-[#544c40] dark:text-[#ece9e2]">Fold animation</span>
+                        <span className="text-xs font-medium text-[#43516a] dark:text-[#e8eef9]">Fold animation</span>
                         <select
                           value={glbAnimMode}
                           onChange={(e) => setGlbAnimMode(e.target.value as GlbAnimationMode)}
-                          className="h-9 px-3 text-xs font-medium text-[#252019] dark:text-white bg-[#f3eee3] dark:bg-[#1f2226] border border-[#d6ccb8] dark:border-[#3c414b] rounded-lg focus:outline-none focus:border-[#5d4d38] dark:focus:border-[#cfa268]"
+                          className="h-9 px-3 text-xs font-medium text-[#182139] dark:text-white bg-[#e9eef7] dark:bg-[#202a40] border border-[#cbd4e5] dark:border-[#40506d] rounded-lg focus:outline-none focus:border-[#304bb6] dark:focus:border-[#a5b5ff]"
                         >
                           <option value="none">Stationary</option>
                           <option value="unfold-fold">Unfold & Fold loop</option>
@@ -808,25 +808,25 @@ export function ExportDrawer({
                     )}
 
                     <label className="flex items-center justify-between text-xs cursor-pointer">
-                      <span className="text-[#252019] dark:text-white font-medium">
+                      <span className="text-[#182139] dark:text-white font-medium">
                         Include wrap artwork & PBR
                       </span>
                       <input
                         type="checkbox"
                         checked={includeWrapArtwork}
                         onChange={(e) => setIncludeWrapArtwork(e.target.checked)}
-                        className="w-4 h-4 accent-[#5d4d38] dark:accent-[#b5894f] cursor-pointer"
+                        className="w-4 h-4 accent-[#304bb6] dark:accent-[#7189ed] cursor-pointer"
                       />
                     </label>
                     <label className="flex items-center justify-between text-xs cursor-pointer">
-                      <span className="text-[#252019] dark:text-white font-medium">
+                      <span className="text-[#182139] dark:text-white font-medium">
                         Include compartment & foam inserts
                       </span>
                       <input
                         type="checkbox"
                         checked={include3DInserts}
                         onChange={(e) => setInclude3DInserts(e.target.checked)}
-                        className="w-4 h-4 accent-[#5d4d38] dark:accent-[#b5894f] cursor-pointer"
+                        className="w-4 h-4 accent-[#304bb6] dark:accent-[#7189ed] cursor-pointer"
                       />
                     </label>
                   </div>
@@ -850,12 +850,12 @@ export function ExportDrawer({
         </div>
 
         {/* Footer Primary Download CTA */}
-        <div className="shrink-0 px-6 py-4 border-t border-[#d6ccb8] dark:border-[#2d3138] bg-[#faf6ed] dark:bg-[#131518]">
+        <div className="shrink-0 px-6 py-4 border-t border-[#cbd4e5] dark:border-[#303d56] bg-[#f3f6fc] dark:bg-[#131518]">
           <button
             type="button"
             disabled={isDownloading}
             onClick={handleDownload}
-            className="w-full h-11 inline-flex items-center justify-center gap-2 text-sm font-semibold text-white dark:text-[#111214] bg-[#5d4d38] dark:bg-[#b5894f] hover:bg-[#493c2b] dark:hover:bg-[#c89b5e] disabled:opacity-60 rounded-xl transition-colors cursor-pointer"
+            className="w-full h-11 inline-flex items-center justify-center gap-2 text-sm font-semibold text-white dark:text-[#0e1424] bg-[#304bb6] dark:bg-[#7189ed] hover:bg-[#263b94] dark:hover:bg-[#8aa0ff] disabled:opacity-60 rounded-xl transition-colors cursor-pointer"
           >
             <Download className="w-4 h-4" aria-hidden="true" />
             <span>{isDownloading ? 'Preparing file...' : `Download ${format.toUpperCase()}`}</span>

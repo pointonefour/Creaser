@@ -3706,10 +3706,10 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
         />
 
         {/* Quiet top-left label */}
-        <div className="absolute top-3 left-3 studio-dock rounded-lg px-2.5 py-1.5 text-xs text-[#252019] dark:text-white font-medium flex items-center gap-2 pointer-events-none z-10">
+        <div className="absolute top-3 left-3 studio-dock rounded-lg px-2.5 py-1.5 text-xs text-[#182139] dark:text-white font-medium flex items-center gap-2 pointer-events-none z-10">
           <span>3D Preview</span>
-          <span className="text-[#bdb097] dark:text-[#9ca3af]" aria-hidden="true">·</span>
-          <span className="font-mono text-[11px] text-[#544c40] dark:text-[#e5e2dc] tabular-nums">
+          <span className="text-[#a8b6d0] dark:text-[#9ca3af]" aria-hidden="true">·</span>
+          <span className="font-mono text-[11px] text-[#43516a] dark:text-[#dbe4f5] tabular-nums">
             {Math.round(simProgress)}% folded
           </span>
         </div>
@@ -3724,8 +3724,8 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
               aria-pressed={hideLidForPeek}
               className={`h-8 px-2.5 inline-flex items-center gap-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                 hideLidForPeek
-                  ? 'bg-[#5d4d38] border-[#5d4d38] dark:bg-[#cfa268] dark:border-[#cfa268] text-white dark:text-[#17191c]'
-                  : 'studio-dock text-[#544c40] dark:text-[#f0ede6] hover:text-[#252019] dark:hover:text-[#f5f1e8]'
+                  ? 'bg-[#304bb6] border-[#304bb6] dark:bg-[#a5b5ff] dark:border-[#a5b5ff] text-white dark:text-[#17191c]'
+                  : 'studio-dock text-[#43516a] dark:text-[#e8eef9] hover:text-[#182139] dark:hover:text-[#f5f1e8]'
               }`}
             >
               <PackageOpen className="w-3.5 h-3.5" aria-hidden="true" />
@@ -3738,7 +3738,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
               onClick={onExpand3D}
               title="Open full 3D workbench with scene controls"
               aria-label="Open full 3D workbench"
-              className="h-8 px-2.5 studio-dock inline-flex items-center gap-1.5 text-xs font-medium text-[#252019] dark:text-white hover:border-[#5d4d38] dark:hover:border-[#cfa268] hover:text-[#5d4d38] dark:hover:text-[#cfa268] rounded-lg transition-colors cursor-pointer"
+              className="h-8 px-2.5 studio-dock inline-flex items-center gap-1.5 text-xs font-medium text-[#182139] dark:text-white hover:border-[#304bb6] dark:hover:border-[#a5b5ff] hover:text-[#304bb6] dark:hover:text-[#a5b5ff] rounded-lg transition-colors cursor-pointer"
             >
               <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
               <span className="hidden lg:inline">Full 3D</span>
@@ -3747,7 +3747,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
         </div>
 
         {webglError && (
-          <div className="absolute inset-0 flex items-center justify-center bg-[#2f2a22] dark:bg-[#141619] text-[#e8efe9] text-sm p-6 z-20">
+          <div className="absolute inset-0 flex items-center justify-center bg-[#202a42] dark:bg-[#141a2b] text-[#e8efe9] text-sm p-6 z-20">
             {webglError}
           </div>
         )}
@@ -3759,7 +3759,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
               type="button"
               onClick={togglePlay}
               aria-label={isPlaying && animTargetRef.current === null ? 'Pause fold animation' : 'Play fold animation'}
-              className="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-[#5d4d38] hover:bg-[#493c2b] dark:bg-[#cfa268] dark:hover:bg-[#dfb57e] text-white dark:text-[#17191c] transition-colors shrink-0 cursor-pointer"
+              className="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-[#304bb6] hover:bg-[#263b94] dark:bg-[#a5b5ff] dark:hover:bg-[#bdcaff] text-white dark:text-[#17191c] transition-colors shrink-0 cursor-pointer"
             >
               {isPlaying && animTargetRef.current === null ? (
                 <Pause className="w-3.5 h-3.5" />
@@ -3782,7 +3782,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
               style={{ '--fc-slider-pct': `${Math.max(0, Math.min(100, simProgress))}%` } as React.CSSProperties}
               className="fc-fold-slider flex-1 min-w-0"
             />
-            <span className="font-mono text-xs font-semibold text-[#252019] dark:text-white tabular-nums w-10 text-right shrink-0">
+            <span className="font-mono text-xs font-semibold text-[#182139] dark:text-white tabular-nums w-10 text-right shrink-0">
               {Math.round(simProgress)}%
             </span>
           </div>
@@ -3801,15 +3801,15 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
           className="flex-1 flex flex-col gap-2 xl:gap-0 min-w-0 min-h-[200px] sm:min-h-[260px] xl:min-h-0"
         >
           {/* Top-center Floating Pill Toolbar */}
-          <div className="flex items-center justify-center shrink-0 z-20 xl:py-1.5 xl:px-3 xl:border-b-[0.5px] xl:border-[#d6ccb8]/70 xl:dark:border-[#2d3138]">
+          <div className="flex items-center justify-center shrink-0 z-20 xl:py-1.5 xl:px-3 xl:border-b-[0.5px] xl:border-[#cbd4e5]/70 xl:dark:border-[#303d56]">
             <div className="pdf-mint-pill rounded-[14px] px-2.5 py-1.5 flex flex-wrap items-center justify-center gap-1.5 max-w-full">
               <button
                 type="button"
                 onClick={() => setHideLidForPeek((v) => !v)}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border cursor-pointer transition-colors whitespace-nowrap ${
                   hideLidForPeek
-                    ? 'bg-[#5d4d38] border-[#453929] dark:bg-[#cfa268] dark:border-[#cfa268] text-[#faf6ed] dark:text-[#17191c]'
-                    : 'bg-[#e5dccb]/75 dark:bg-[#23272e] border-[#4d453a]/35 dark:border-[#3e434d] text-[#4d453a] dark:text-[#f0ede6] hover:bg-[#f4efe4] dark:hover:bg-[#2b3038] hover:text-[#252019] dark:hover:text-[#f5f1e8]'
+                    ? 'bg-[#304bb6] border-[#26397e] dark:bg-[#a5b5ff] dark:border-[#a5b5ff] text-[#f3f6fc] dark:text-[#17191c]'
+                    : 'bg-[#d2dcf0]/75 dark:bg-[#23272e] border-[#303e59]/35 dark:border-[#3e434d] text-[#303e59] dark:text-[#e8eef9] hover:bg-[#e9eef9] dark:hover:bg-[#2b3038] hover:text-[#182139] dark:hover:text-[#f5f1e8]'
                 }`}
               >
                 <PackageOpen className="w-3.5 h-3.5" aria-hidden="true" />
@@ -3821,8 +3821,8 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                 onClick={() => setShowCompartment((v) => !v)}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border cursor-pointer transition-colors whitespace-nowrap ${
                   showCompartment
-                    ? 'bg-[#5d4d38] border-[#453929] dark:bg-[#cfa268] dark:border-[#cfa268] text-[#faf6ed] dark:text-[#17191c]'
-                    : 'bg-[#e5dccb]/75 dark:bg-[#23272e] border-[#4d453a]/35 dark:border-[#3e434d] text-[#4d453a] dark:text-[#f0ede6] hover:bg-[#f4efe4] dark:hover:bg-[#2b3038] hover:text-[#252019] dark:hover:text-[#f5f1e8]'
+                    ? 'bg-[#304bb6] border-[#26397e] dark:bg-[#a5b5ff] dark:border-[#a5b5ff] text-[#f3f6fc] dark:text-[#17191c]'
+                    : 'bg-[#d2dcf0]/75 dark:bg-[#23272e] border-[#303e59]/35 dark:border-[#3e434d] text-[#303e59] dark:text-[#e8eef9] hover:bg-[#e9eef9] dark:hover:bg-[#2b3038] hover:text-[#182139] dark:hover:text-[#f5f1e8]'
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" aria-hidden="true" />
@@ -3834,8 +3834,8 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                 onClick={() => setShowWrapArtwork((v) => !v)}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border cursor-pointer transition-colors whitespace-nowrap ${
                   showWrapArtwork
-                    ? 'bg-[#5d4d38] border-[#453929] dark:bg-[#cfa268] dark:border-[#cfa268] text-[#faf6ed] dark:text-[#17191c]'
-                    : 'bg-[#e5dccb]/75 dark:bg-[#23272e] border-[#4d453a]/35 dark:border-[#3e434d] text-[#4d453a] dark:text-[#f0ede6] hover:bg-[#f4efe4] dark:hover:bg-[#2b3038] hover:text-[#252019] dark:hover:text-[#f5f1e8]'
+                    ? 'bg-[#304bb6] border-[#26397e] dark:bg-[#a5b5ff] dark:border-[#a5b5ff] text-[#f3f6fc] dark:text-[#17191c]'
+                    : 'bg-[#d2dcf0]/75 dark:bg-[#23272e] border-[#303e59]/35 dark:border-[#3e434d] text-[#303e59] dark:text-[#e8eef9] hover:bg-[#e9eef9] dark:hover:bg-[#2b3038] hover:text-[#182139] dark:hover:text-[#f5f1e8]'
                 }`}
               >
                 <Palette className="w-3.5 h-3.5" aria-hidden="true" />
@@ -3848,8 +3848,8 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                 title={studio.showGrid ? 'Hide floor grid' : 'Show floor grid'}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border cursor-pointer transition-colors whitespace-nowrap ${
                   studio.showGrid
-                    ? 'bg-[#5d4d38] border-[#453929] dark:bg-[#cfa268] dark:border-[#cfa268] text-[#faf6ed] dark:text-[#17191c]'
-                    : 'bg-[#e5dccb]/75 dark:bg-[#23272e] border-[#4d453a]/35 dark:border-[#3e434d] text-[#4d453a] dark:text-[#f0ede6] hover:bg-[#f4efe4] dark:hover:bg-[#2b3038] hover:text-[#252019] dark:hover:text-[#f5f1e8]'
+                    ? 'bg-[#304bb6] border-[#26397e] dark:bg-[#a5b5ff] dark:border-[#a5b5ff] text-[#f3f6fc] dark:text-[#17191c]'
+                    : 'bg-[#d2dcf0]/75 dark:bg-[#23272e] border-[#303e59]/35 dark:border-[#3e434d] text-[#303e59] dark:text-[#e8eef9] hover:bg-[#e9eef9] dark:hover:bg-[#2b3038] hover:text-[#182139] dark:hover:text-[#f5f1e8]'
                 }`}
               >
                 <Grid3x3 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -3862,8 +3862,8 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                   onClick={() => setShowProducts((v) => !v)}
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border cursor-pointer transition-colors whitespace-nowrap ${
                     showProducts
-                      ? 'bg-[#5d4d38] border-[#453929] dark:bg-[#cfa268] dark:border-[#cfa268] text-[#faf6ed] dark:text-[#17191c]'
-                      : 'bg-[#e5dccb]/75 dark:bg-[#23272e] border-[#4d453a]/35 dark:border-[#3e434d] text-[#4d453a] dark:text-[#f0ede6] hover:bg-[#f4efe4] dark:hover:bg-[#2b3038] hover:text-[#252019] dark:hover:text-[#f5f1e8]'
+                      ? 'bg-[#304bb6] border-[#26397e] dark:bg-[#a5b5ff] dark:border-[#a5b5ff] text-[#f3f6fc] dark:text-[#17191c]'
+                      : 'bg-[#d2dcf0]/75 dark:bg-[#23272e] border-[#303e59]/35 dark:border-[#3e434d] text-[#303e59] dark:text-[#e8eef9] hover:bg-[#e9eef9] dark:hover:bg-[#2b3038] hover:text-[#182139] dark:hover:text-[#f5f1e8]'
                   }`}
                 >
                   <Package className="w-3.5 h-3.5" aria-hidden="true" />
@@ -3882,14 +3882,14 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                 <div className="space-y-3 text-xs">
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-[11px] font-medium text-[#4d453a] dark:text-[#e5e2dc]">Projection</span>
+                      <span className="text-[11px] font-medium text-[#303e59] dark:text-[#dbe4f5]">Projection</span>
                       <button
                         type="button"
                         onClick={() => setProjectionMode((m) => (m === 'persp' ? 'ortho' : 'persp'))}
                         className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-md border cursor-pointer ${
                           projectionMode === 'ortho'
-                            ? 'bg-[#5d4d38] border-[#453929] dark:bg-[#cfa268] dark:border-[#cfa268] text-[#faf6ed] dark:text-[#17191c]'
-                            : 'bg-[#efe9dc] dark:bg-[#23272e] border-[#c4b8a1]/35 dark:border-[#383d46] text-[#4d453a] dark:text-[#f0ede6] hover:bg-[#dcd2be] dark:hover:bg-[#2c313a]'
+                            ? 'bg-[#304bb6] border-[#26397e] dark:bg-[#a5b5ff] dark:border-[#a5b5ff] text-[#f3f6fc] dark:text-[#17191c]'
+                            : 'bg-[#e3e9f5] dark:bg-[#23272e] border-[#b7c3d9]/35 dark:border-[#383d46] text-[#303e59] dark:text-[#e8eef9] hover:bg-[#cbd5e8] dark:hover:bg-[#2c313a]'
                         }`}
                       >
                         <Camera className="w-3 h-3" />
@@ -3900,7 +3900,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                       <button
                         type="button"
                         onClick={cycleOutlineMode}
-                        className="px-2.5 py-1.5 text-[11px] font-medium rounded-md border bg-[#efe9dc] dark:bg-[#23272e] border-[#c4b8a1]/35 dark:border-[#383d46] text-[#252019] dark:text-white hover:bg-[#dcd2be] dark:hover:bg-[#2c313a] cursor-pointer text-left"
+                        className="px-2.5 py-1.5 text-[11px] font-medium rounded-md border bg-[#e3e9f5] dark:bg-[#23272e] border-[#b7c3d9]/35 dark:border-[#383d46] text-[#182139] dark:text-white hover:bg-[#cbd5e8] dark:hover:bg-[#2c313a] cursor-pointer text-left"
                       >
                         {outlineButtonLabel}
                       </button>
@@ -3909,8 +3909,8 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                         onClick={() => setWireframe((w) => !w)}
                         className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium rounded-md border cursor-pointer ${
                           wireframe
-                            ? 'bg-[#d6cab3] dark:bg-[#3a3225] border-[#4d453a]/55 dark:border-[#cfa268]/50 text-[#252019] dark:text-[#f5deb8]'
-                            : 'bg-[#efe9dc] dark:bg-[#23272e] border-[#c4b8a1]/35 dark:border-[#383d46] text-[#252019] dark:text-white hover:bg-[#dcd2be] dark:hover:bg-[#2c313a]'
+                            ? 'bg-[#c5d1e6] dark:bg-[#283554] border-[#303e59]/55 dark:border-[#a5b5ff]/50 text-[#182139] dark:text-[#f5deb8]'
+                            : 'bg-[#e3e9f5] dark:bg-[#23272e] border-[#b7c3d9]/35 dark:border-[#383d46] text-[#182139] dark:text-white hover:bg-[#cbd5e8] dark:hover:bg-[#2c313a]'
                         }`}
                       >
                         <Box className="w-3.5 h-3.5" aria-hidden="true" />
@@ -3921,8 +3921,8 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                         onClick={() => setShowFlapsHighlight((v) => !v)}
                         className={`px-2.5 py-1.5 text-[11px] font-medium rounded-md border cursor-pointer text-left ${
                           showFlapsHighlight
-                            ? 'bg-[#f5ecd1] dark:bg-[#362c1c] border-[#b89543]/55 dark:border-[#cfa268]/50 text-[#6c4f13] dark:text-[#f3d18d]'
-                            : 'bg-[#efe9dc] dark:bg-[#23272e] border-[#c4b8a1]/35 dark:border-[#383d46] text-[#4d453a] dark:text-[#f0ede6] hover:bg-[#dcd2be] dark:hover:bg-[#2c313a]'
+                            ? 'bg-[#f5ecd1] dark:bg-[#362c1c] border-[#b89543]/55 dark:border-[#a5b5ff]/50 text-[#6c4f13] dark:text-[#f3d18d]'
+                            : 'bg-[#e3e9f5] dark:bg-[#23272e] border-[#b7c3d9]/35 dark:border-[#383d46] text-[#303e59] dark:text-[#e8eef9] hover:bg-[#cbd5e8] dark:hover:bg-[#2c313a]'
                         }`}
                       >
                         Highlight Flaps
@@ -3930,7 +3930,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                       <button
                         type="button"
                         onClick={() => animateToPreset(CAMERA_PRESETS[0])}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium text-[#4d453a] dark:text-[#f0ede6] bg-[#efe9dc] dark:bg-[#23272e] border border-[#c4b8a1]/35 dark:border-[#383d46] hover:bg-[#dcd2be] dark:hover:bg-[#2c313a] rounded-md cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium text-[#303e59] dark:text-[#e8eef9] bg-[#e3e9f5] dark:bg-[#23272e] border border-[#b7c3d9]/35 dark:border-[#383d46] hover:bg-[#cbd5e8] dark:hover:bg-[#2c313a] rounded-md cursor-pointer"
                       >
                         <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Reset Camera</span>
@@ -3943,7 +3943,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
               <button
                 type="button"
                 onClick={onExport3D}
-                className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-[#faf6ed] dark:text-[#17191c] bg-[#5d4d38] hover:bg-[#493c2b] dark:bg-[#cfa268] dark:hover:bg-[#dfb57e] border border-[#453929] dark:border-[#cfa268] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-[#f3f6fc] dark:text-[#17191c] bg-[#304bb6] hover:bg-[#263b94] dark:bg-[#a5b5ff] dark:hover:bg-[#bdcaff] border border-[#26397e] dark:border-[#a5b5ff] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Export 3D</span>
@@ -3956,8 +3956,8 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                 title={inspectorOpen ? 'Hide scene controls' : 'Show scene controls'}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border cursor-pointer transition-colors whitespace-nowrap ${
                   inspectorOpen
-                    ? 'bg-[#efe8db] dark:bg-[#2c3038] border-[#d6c8b0] dark:border-[#4b515e] text-[#5d4d38] dark:text-[#f0c98d]'
-                    : 'bg-[#ebe4d5] dark:bg-[#23272e] border-[#cbc0ab] dark:border-[#383d46] text-[#544c40] dark:text-[#f0ede6] hover:text-[#252019] dark:hover:text-[#f5f1e8]'
+                    ? 'bg-[#e2e9fa] dark:bg-[#2c3038] border-[#9db0e0] dark:border-[#4b515e] text-[#304bb6] dark:text-[#b7c5ff]'
+                    : 'bg-[#dce4f2] dark:bg-[#23272e] border-[#b5c3de] dark:border-[#383d46] text-[#43516a] dark:text-[#e8eef9] hover:text-[#182139] dark:hover:text-[#f5f1e8]'
                 }`}
               >
                 {inspectorOpen ? (
@@ -3983,7 +3983,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
             />
 
             {/* Phase Badge in top-left corner */}
-            <div className="absolute top-3 left-3 sage-hud-surface border rounded-md px-2.5 py-1 text-[11px] font-mono text-[#252019] dark:text-white font-medium tabular-nums pointer-events-none">
+            <div className="absolute top-3 left-3 sage-hud-surface border rounded-md px-2.5 py-1 text-[11px] font-mono text-[#182139] dark:text-white font-medium tabular-nums pointer-events-none">
               {phaseLabel}
             </div>
 
@@ -3997,13 +3997,13 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
             </div>
 
             {webglError && (
-              <div className="absolute inset-0 flex items-center justify-center bg-[#2f2a22] dark:bg-[#141619] text-[#e8efe9] text-sm p-6">
+              <div className="absolute inset-0 flex items-center justify-center bg-[#202a42] dark:bg-[#141a2b] text-[#e8efe9] text-sm p-6">
                 {webglError}
               </div>
             )}
 
             {/* Orbit Hint */}
-            <div className="hidden sm:block absolute bottom-2.5 left-2.5 sage-hud-surface border rounded-md px-2.5 py-1 text-[11px] text-[#4d453a] dark:text-[#e5e2dc] font-mono tabular-nums pointer-events-none">
+            <div className="hidden sm:block absolute bottom-2.5 left-2.5 sage-hud-surface border rounded-md px-2.5 py-1 text-[11px] text-[#303e59] dark:text-[#dbe4f5] font-mono tabular-nums pointer-events-none">
               Left drag: orbit · Right drag: pan · Scroll: zoom ({zoomPercent}%)
             </div>
           </div>
@@ -4015,7 +4015,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
             type="button"
             aria-label="Close scene controls"
             onClick={() => setInspectorOpen(false)}
-            className="fixed inset-0 z-40 bg-[#252019]/35 dark:bg-black/60 backdrop-blur-[1px] cursor-pointer"
+            className="fixed inset-0 z-40 bg-[#182139]/35 dark:bg-black/60 backdrop-blur-[1px] cursor-pointer"
           />
         )}
 
@@ -4040,22 +4040,22 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
               ? `flex shrink-0 h-full overflow-hidden fc-slide-panel ${
                   inspectorOpen ? 'pointer-events-auto' : 'pointer-events-none'
                 }`
-              : `fixed inset-y-0 right-0 z-50 w-[min(320px,90vw)] max-w-full bg-[#faf7f0] dark:bg-[#181a1d] shadow-2xl border-l-[0.5px] border-[#d6ccb8] dark:border-[#2d3138] flex flex-col overflow-hidden fc-slide-drawer ${
+              : `fixed inset-y-0 right-0 z-50 w-[min(320px,90vw)] max-w-full bg-[#f5f7fc] dark:bg-[#192136] shadow-2xl border-l-[0.5px] border-[#cbd4e5] dark:border-[#303d56] flex flex-col overflow-hidden fc-slide-drawer ${
                   inspectorOpen ? 'pointer-events-auto visible' : 'pointer-events-none invisible'
                 }`
           }
         >
-          <aside className="w-full xl:w-[276px] shrink-0 bg-transparent xl:border-l-[0.5px] border-[#d6ccb8]/70 dark:border-[#2d3138] flex flex-col min-h-0 h-full overflow-x-hidden overflow-y-auto">
+          <aside className="w-full xl:w-[276px] shrink-0 bg-transparent xl:border-l-[0.5px] border-[#cbd4e5]/70 dark:border-[#303d56] flex flex-col min-h-0 h-full overflow-x-hidden overflow-y-auto">
           {!isXlViewport && (
-            <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b-[0.5px] border-[#d6ccb8] dark:border-[#2d3138] fc-window-band shrink-0">
-              <span className="text-xs font-semibold text-[#252019] dark:text-white">
+            <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b-[0.5px] border-[#cbd4e5] dark:border-[#303d56] fc-window-band shrink-0">
+              <span className="text-xs font-semibold text-[#182139] dark:text-white">
                 Scene & Controls
               </span>
               <button
                 type="button"
                 onClick={() => setInspectorOpen(false)}
                 aria-label="Close scene controls"
-                className="p-1 rounded-md text-[#544c40] dark:text-[#ece9e2] hover:bg-[#ebe4d5] dark:hover:bg-[#2a2e35] cursor-pointer"
+                className="p-1 rounded-md text-[#43516a] dark:text-[#e8eef9] hover:bg-[#dce4f2] dark:hover:bg-[#293650] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -4066,15 +4066,15 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
             title="Fold Kinematics"
             priority="high"
             summary={`${((wallFoldRad * 180) / Math.PI).toFixed(0)}°`}
-            headerActions={<Eye className="w-3.5 h-3.5 text-[#5d4d38] dark:text-[#cfa268] mr-0.5" aria-hidden="true" />}
+            headerActions={<Eye className="w-3.5 h-3.5 text-[#304bb6] dark:text-[#a5b5ff] mr-0.5" aria-hidden="true" />}
           >
             <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 font-mono text-[11px] tabular-nums">
-              <span className="text-[#6b6152] dark:text-[#d8d4cc]">Board Caliper T</span>
-              <span className="text-[#252019] dark:text-white font-semibold text-right">
+              <span className="text-[#53627b] dark:text-[#c4cee2]">Board Caliper T</span>
+              <span className="text-[#182139] dark:text-white font-semibold text-right">
                 {formatDim(T, params.unit, 2)} {params.unit}
               </span>
-              <span className="text-[#6b6152] dark:text-[#d8d4cc]">Score Method</span>
-              <span className="text-[#252019] dark:text-white font-semibold text-right">
+              <span className="text-[#53627b] dark:text-[#c4cee2]">Score Method</span>
+              <span className="text-[#182139] dark:text-white font-semibold text-right">
                 {params.style === 'rte' ||
                 params.style === 'ste' ||
                 params.style === 'crashlock' ||
@@ -4087,7 +4087,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                     ? `${params.vGrooveAngle}° V-Groove`
                     : `2× Crease (K=${params.kFactor})`}
               </span>
-              <span className="text-[#6b6152] dark:text-[#d8d4cc]">
+              <span className="text-[#53627b] dark:text-[#c4cee2]">
                 {params.style === 'bag'
                   ? 'Gusset Fold'
                   : params.style === 'rte' ||
@@ -4100,10 +4100,10 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                       ? 'Side Roll Fold'
                       : 'Wall Fold'}
               </span>
-              <span className="text-[#5d4d38] dark:text-[#cfa268] font-semibold text-right">
+              <span className="text-[#304bb6] dark:text-[#a5b5ff] font-semibold text-right">
                 {((wallFoldRad * 180) / Math.PI).toFixed(1)}°
               </span>
-              <span className="text-[#6b6152] dark:text-[#d8d4cc]">
+              <span className="text-[#53627b] dark:text-[#c4cee2]">
                 {params.style === 'rte' ||
                 params.style === 'ste' ||
                 params.style === 'crashlock' ||
@@ -4118,8 +4118,8 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
               <span className="text-[#8a6116] dark:text-[#e6b86a] font-semibold text-right">
                 {((flapFoldRad * 180) / Math.PI).toFixed(1)}°
               </span>
-              <span className="text-[#6b6152] dark:text-[#d8d4cc]">Fit Clearance</span>
-              <span className="text-[#252019] dark:text-white font-semibold text-right">
+              <span className="text-[#53627b] dark:text-[#c4cee2]">Fit Clearance</span>
+              <span className="text-[#182139] dark:text-white font-semibold text-right">
                 {formatDim(clear, params.unit, 2)} {params.unit}
               </span>
             </div>
@@ -4168,8 +4168,8 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                   onClick={() => handleTogglePresetGroup(cam.id)}
                   className={`py-1.5 px-2 text-[11px] font-medium rounded-md border transition-colors cursor-pointer ${
                     cam.isActive
-                      ? 'bg-[#d6cab3] dark:bg-[#3a3225] border-[#4d453a]/55 dark:border-[#cfa268]/55 text-[#252019] dark:text-[#f5deb8] font-semibold'
-                      : 'bg-[#f4efe4] dark:bg-[#23272e] border-[#c4b8a1]/30 dark:border-[#383d46] text-[#4d453a] dark:text-[#f0ede6] hover:bg-[#dcd2be] dark:hover:bg-[#2c313a]'
+                      ? 'bg-[#c5d1e6] dark:bg-[#283554] border-[#303e59]/55 dark:border-[#a5b5ff]/55 text-[#182139] dark:text-[#f5deb8] font-semibold'
+                      : 'bg-[#e9eef9] dark:bg-[#23272e] border-[#b7c3d9]/30 dark:border-[#383d46] text-[#303e59] dark:text-[#e8eef9] hover:bg-[#cbd5e8] dark:hover:bg-[#2c313a]'
                   }`}
                 >
                   {cam.label}
@@ -4178,19 +4178,19 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
               <button
                 type="button"
                 onClick={() => animateToPreset(CAMERA_PRESETS[0])}
-                className="inline-flex items-center justify-center gap-1 py-1.5 px-2 text-[11px] font-medium rounded-md border bg-[#f4efe4] dark:bg-[#23272e] border-[#c4b8a1]/30 dark:border-[#383d46] text-[#4d453a] dark:text-[#f0ede6] hover:bg-[#dcd2be] dark:hover:bg-[#2c313a] cursor-pointer"
+                className="inline-flex items-center justify-center gap-1 py-1.5 px-2 text-[11px] font-medium rounded-md border bg-[#e9eef9] dark:bg-[#23272e] border-[#b7c3d9]/30 dark:border-[#383d46] text-[#303e59] dark:text-[#e8eef9] hover:bg-[#cbd5e8] dark:hover:bg-[#2c313a] cursor-pointer"
                 title="Reset camera view"
               >
                 <RotateCcw className="w-3 h-3" aria-hidden="true" />
                 <span>Reset</span>
               </button>
             </div>
-            <div className="mt-2.5 flex items-center justify-between gap-2 pt-2.5 border-t border-[#c4b8a1]/20 dark:border-[#31353d]">
-              <span className="text-[11px] text-[#6b6152] dark:text-[#d8d4cc]">Surface artwork</span>
+            <div className="mt-2.5 flex items-center justify-between gap-2 pt-2.5 border-t border-[#b7c3d9]/20 dark:border-[#31353d]">
+              <span className="text-[11px] text-[#53627b] dark:text-[#c4cee2]">Surface artwork</span>
               <button
                 type="button"
                 onClick={onOpenWrapStudio}
-                className="px-2.5 py-1 text-[11px] font-semibold text-[#252019] dark:text-[#f5deb8] bg-[#d6cab3] dark:bg-[#3a3225] hover:bg-[#cbc0a9] dark:hover:bg-[#493e2e] border border-[#4d453a]/45 dark:border-[#cfa268]/45 rounded-md cursor-pointer"
+                className="px-2.5 py-1 text-[11px] font-semibold text-[#182139] dark:text-[#f5deb8] bg-[#c5d1e6] dark:bg-[#283554] hover:bg-[#cbc0a9] dark:hover:bg-[#493e2e] border border-[#303e59]/45 dark:border-[#a5b5ff]/45 rounded-md cursor-pointer"
               >
                 Wrap Studio
               </button>
@@ -4218,8 +4218,8 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                       }}
                       className={`flex items-center gap-1.5 px-1.5 py-1.5 rounded-md border text-[10px] font-medium transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[#d6cab3] dark:bg-[#3a3225] border-[#4d453a]/60 dark:border-[#cfa268]/65 text-[#252019] dark:text-[#f5deb8] font-semibold'
-                          : 'bg-[#f4efe4] dark:bg-[#23272e] border-[#c4b8a1]/30 dark:border-[#383d46] text-[#4d453a] dark:text-[#f0ede6] hover:bg-[#dcd2be] dark:hover:bg-[#2c313a]'
+                          ? 'bg-[#c5d1e6] dark:bg-[#283554] border-[#303e59]/60 dark:border-[#a5b5ff]/65 text-[#182139] dark:text-[#f5deb8] font-semibold'
+                          : 'bg-[#e9eef9] dark:bg-[#23272e] border-[#b7c3d9]/30 dark:border-[#383d46] text-[#303e59] dark:text-[#e8eef9] hover:bg-[#cbd5e8] dark:hover:bg-[#2c313a]'
                       }`}
                     >
                       <span
@@ -4231,7 +4231,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                   );
                 })}
               </div>
-              <p className="text-[10px] text-[#6b6152] dark:text-[#d8d4cc] leading-tight">
+              <p className="text-[10px] text-[#53627b] dark:text-[#c4cee2] leading-tight">
                 Applies the material mask to both main box faces and edges. Change stock color or graphics anytime in Wrap Studio.
               </p>
             </div>
@@ -4246,7 +4246,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                 ? 'Custom'
                 : STUDIO_PRESETS[studio.presetId].label
             }
-            headerActions={<Sun className="w-3.5 h-3.5 text-[#5d4d38] dark:text-[#cfa268] mr-0.5" aria-hidden="true" />}
+            headerActions={<Sun className="w-3.5 h-3.5 text-[#304bb6] dark:text-[#a5b5ff] mr-0.5" aria-hidden="true" />}
           >
             <StudioSceneControls
               studio={studio}
@@ -4267,8 +4267,8 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                 {paperBodies.map((b) => (
                   <div
                     key={b.id}
-                    className={`flex items-center gap-2 px-2 py-1 rounded bg-[#f4efe4] dark:bg-[#23272e] border border-[#c4b8a1]/25 dark:border-[#383d46] ${
-                      b.visible ? 'text-[#252019] dark:text-white' : 'text-[#786d5c] dark:text-[#7c766c] line-through opacity-70'
+                    className={`flex items-center gap-2 px-2 py-1 rounded bg-[#e9eef9] dark:bg-[#23272e] border border-[#b7c3d9]/25 dark:border-[#383d46] ${
+                      b.visible ? 'text-[#182139] dark:text-white' : 'text-[#786d5c] dark:text-[#7c766c] line-through opacity-70'
                     }`}
                   >
                     <span
@@ -4288,13 +4288,13 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
       {/* Slim Floating Bottom Playback Bar (included in silhouette so mask never hides it) */}
       <div
         data-silhouette-region="assembly3d-playback"
-        className="relative z-20 pdf-bottom-bar fc-fold-dock rounded-lg xl:rounded-none xl:border-x-0 xl:border-b-0 xl:border-t-[0.5px] xl:border-[#d6ccb8]/70 xl:dark:border-[#2d3138] px-2.5 sm:px-3.5 py-1.5 sm:py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-3 shrink-0"
+        className="relative z-20 pdf-bottom-bar fc-fold-dock rounded-lg xl:rounded-none xl:border-x-0 xl:border-b-0 xl:border-t-[0.5px] xl:border-[#cbd4e5]/70 xl:dark:border-[#303d56] px-2.5 sm:px-3.5 py-1.5 sm:py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-3 shrink-0"
       >
         <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-2.5 flex-1 min-w-0 w-full sm:w-auto sm:min-w-[260px]">
           <button
             type="button"
             onClick={togglePlay}
-            className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-[#faf6ed] dark:text-[#17191c] bg-[#5d4d38] hover:bg-[#493c2b] dark:bg-[#cfa268] dark:hover:bg-[#dfb57e] rounded-md transition-colors cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-[#f3f6fc] dark:text-[#17191c] bg-[#304bb6] hover:bg-[#263b94] dark:bg-[#a5b5ff] dark:hover:bg-[#bdcaff] rounded-md transition-colors cursor-pointer shrink-0"
           >
             {isPlaying && animTargetRef.current === null ? (
               <Pause className="w-3.5 h-3.5" />
@@ -4318,8 +4318,8 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                 title="Animate bag folding flat along gusset & flat-pack creases or expanding back open"
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md border transition-colors cursor-pointer shrink-0 ${
                   Math.abs(simProgress - 64) < 6
-                    ? 'bg-[#d6cab3] dark:bg-[#3a3225] border-[#4d453a]/50 dark:border-[#cfa268]/50 text-[#252019] dark:text-[#f5deb8]'
-                    : 'bg-[#efe9dc] dark:bg-[#23272e] border-[#c4b8a1]/45 dark:border-[#383d46] text-[#252019] dark:text-white hover:bg-[#dcd2be] dark:hover:bg-[#2c313a]'
+                    ? 'bg-[#c5d1e6] dark:bg-[#283554] border-[#303e59]/50 dark:border-[#a5b5ff]/50 text-[#182139] dark:text-[#f5deb8]'
+                    : 'bg-[#e3e9f5] dark:bg-[#23272e] border-[#b7c3d9]/45 dark:border-[#383d46] text-[#182139] dark:text-white hover:bg-[#cbd5e8] dark:hover:bg-[#2c313a]'
                 }`}
               >
                 <span>{Math.abs(simProgress - 64) < 6 ? 'Pop Open' : 'Fold & Flatten'}</span>
@@ -4330,8 +4330,8 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                 title="Toggle 3D Crease (Blue) & Folding (Violet) lines on paper bag"
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold rounded-md border transition-colors cursor-pointer shrink-0 ${
                   showPaperCraftLines
-                    ? 'bg-[#5d4d38] border-[#453929] dark:bg-[#cfa268] dark:border-[#cfa268] text-[#faf6ed] dark:text-[#17191c]'
-                    : 'bg-[#efe9dc] dark:bg-[#23272e] border-[#c4b8a1]/45 dark:border-[#383d46] text-[#4d453a] dark:text-[#f0ede6] hover:bg-[#dcd2be] dark:hover:bg-[#2c313a]'
+                    ? 'bg-[#304bb6] border-[#26397e] dark:bg-[#a5b5ff] dark:border-[#a5b5ff] text-[#f3f6fc] dark:text-[#17191c]'
+                    : 'bg-[#e3e9f5] dark:bg-[#23272e] border-[#b7c3d9]/45 dark:border-[#383d46] text-[#303e59] dark:text-[#e8eef9] hover:bg-[#cbd5e8] dark:hover:bg-[#2c313a]'
                 }`}
               >
                 <span className="inline-flex items-center gap-0.5">
@@ -4343,7 +4343,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
             </>
           )}
 
-          <div className="flex items-center gap-0.5 p-0.5 bg-[#e5dccb] dark:bg-[#23272e] rounded-md border border-[#c4b8a1]/35 dark:border-[#383d46] shrink-0">
+          <div className="flex items-center gap-0.5 p-0.5 bg-[#d2dcf0] dark:bg-[#23272e] rounded-md border border-[#b7c3d9]/35 dark:border-[#383d46] shrink-0">
             {([0.5, 1, 2] as const).map((spd) => (
               <button
                 key={spd}
@@ -4351,8 +4351,8 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                 onClick={() => setPlaySpeed(spd)}
                 className={`px-2 py-0.5 text-[11px] font-mono rounded cursor-pointer transition-colors ${
                   playSpeed === spd
-                    ? 'bg-[#d6cab3] dark:bg-[#3a3225] text-[#252019] dark:text-[#f5deb8] font-semibold'
-                    : 'text-[#4d453a] dark:text-[#e5e2dc] hover:text-[#252019] dark:hover:text-[#ece8df]'
+                    ? 'bg-[#c5d1e6] dark:bg-[#283554] text-[#182139] dark:text-[#f5deb8] font-semibold'
+                    : 'text-[#303e59] dark:text-[#dbe4f5] hover:text-[#182139] dark:hover:text-[#ece8df]'
                 }`}
               >
                 {spd}×
@@ -4361,7 +4361,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
           </div>
 
           <div className="flex items-center gap-2.5 flex-1 min-w-[160px]">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#544c40] dark:text-[#e5e2dc] shrink-0 hidden sm:inline">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#43516a] dark:text-[#dbe4f5] shrink-0 hidden sm:inline">
               Fold
             </span>
             <input
@@ -4379,14 +4379,14 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
               style={{ '--fc-slider-pct': `${Math.max(0, Math.min(100, simProgress))}%` } as React.CSSProperties}
               className="fc-fold-slider flex-1 min-w-[100px]"
             />
-            <span className="font-mono text-xs font-bold text-[#252019] dark:text-white tabular-nums w-11 text-right shrink-0">
+            <span className="font-mono text-xs font-bold text-[#182139] dark:text-white tabular-nums w-11 text-right shrink-0">
               {Math.round(simProgress)}%
             </span>
           </div>
         </div>
 
         {/* Phase Jump Presets */}
-        <div className="flex items-center gap-0.5 p-0.5 bg-[#e5dccb] dark:bg-[#23272e] rounded-md border border-[#c4b8a1]/35 dark:border-[#383d46] max-w-full overflow-x-auto no-scrollbar shrink-0">
+        <div className="flex items-center gap-0.5 p-0.5 bg-[#d2dcf0] dark:bg-[#23272e] rounded-md border border-[#b7c3d9]/35 dark:border-[#383d46] max-w-full overflow-x-auto no-scrollbar shrink-0">
           {(params.style === 'bag'
             ? [
                 { label: '0% Blank', val: 0 },
@@ -4472,8 +4472,8 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                 }}
                 className={`px-2 py-0.5 text-[11px] font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
                   active
-                    ? 'bg-[#d6cab3] dark:bg-[#3a3225] text-[#252019] dark:text-[#f5deb8] font-semibold'
-                    : 'text-[#4d453a] dark:text-[#e5e2dc] hover:text-[#252019] dark:hover:text-[#ece8df]'
+                    ? 'bg-[#c5d1e6] dark:bg-[#283554] text-[#182139] dark:text-[#f5deb8] font-semibold'
+                    : 'text-[#303e59] dark:text-[#dbe4f5] hover:text-[#182139] dark:hover:text-[#ece8df]'
                 }`}
               >
                 {step.label}

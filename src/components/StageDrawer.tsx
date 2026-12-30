@@ -101,9 +101,9 @@ function NumberInput({
 
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="text-xs font-medium text-[#544c40] dark:text-[#f0ede6] flex items-center justify-between">
+      <span className="text-xs font-medium text-[#43516a] dark:text-[#e8eef9] flex items-center justify-between">
         <span>{label}</span>
-        <span className="font-mono text-[11px] text-[#736858] dark:text-[#d4d0c8]">{unit}</span>
+        <span className="font-mono text-[11px] text-[#596982] dark:text-[#c2cde1]">{unit}</span>
       </span>
       <input
         type="number"
@@ -131,7 +131,7 @@ function NumberInput({
         onKeyDown={(e) => {
           if (e.key === 'Enter') e.currentTarget.blur();
         }}
-        className="w-full h-10 px-3 text-sm font-mono tabular-nums font-medium text-[#252019] dark:text-white bg-[#f3eee3] dark:bg-[#141619] border border-[#d6ccb8] dark:border-[#323842] rounded-lg focus:bg-white dark:focus:bg-[#262b33] focus:border-[#5d4d38] dark:focus:border-[#c99a5b] focus:outline-none disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
+        className="w-full h-10 px-3 text-sm font-mono tabular-nums font-medium text-[#182139] dark:text-white bg-[#e9eef7] dark:bg-[#141a2b] border border-[#cbd4e5] dark:border-[#34425d] rounded-lg focus:bg-white dark:focus:bg-[#262b33] focus:border-[#304bb6] dark:focus:border-[#91a5ff] focus:outline-none disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
       />
     </label>
   );
@@ -309,7 +309,7 @@ export function StageDrawer({
       }
       className={
         embedded
-          ? `w-[336px] shrink-0 h-full bg-transparent border-l border-[#d6ccb8]/80 dark:border-[#323842] flex flex-col overflow-hidden fc-slide-drawer ${
+          ? `w-[336px] shrink-0 h-full bg-transparent border-l border-[#cbd4e5]/80 dark:border-[#34425d] flex flex-col overflow-hidden fc-slide-drawer ${
               isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
             }`
           : `fixed inset-x-0 bottom-0 w-full max-h-[74dvh] pb-[env(safe-area-inset-bottom)] z-50 studio-panel rounded-t-2xl border-b-0 flex flex-col overflow-hidden fc-slide-drawer ${
@@ -319,12 +319,12 @@ export function StageDrawer({
     >
       {!embedded && (
         <div className="pt-2 pb-1 flex justify-center shrink-0" aria-hidden="true">
-          <span className="w-10 h-1 rounded-full bg-[#d6ccb8] dark:bg-[#343a44]" />
+          <span className="w-10 h-1 rounded-full bg-[#cbd4e5] dark:bg-[#343a44]" />
         </div>
       )}
       {/* Stage Switcher Header */}
-      <div className="px-4 py-3 border-b border-[#d6ccb8] dark:border-[#323842] flex items-center justify-between gap-2 shrink-0">
-        <div className="flex items-center gap-1 p-0.5 bg-[#ebe4d5] dark:bg-[#262b33] rounded-lg" role="tablist">
+      <div className="px-4 py-3 border-b border-[#cbd4e5] dark:border-[#34425d] flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-1 p-0.5 bg-[#dce4f2] dark:bg-[#262b33] rounded-lg" role="tablist">
           {(
             [
               { id: 'define' as const, label: 'Define' },
@@ -345,8 +345,8 @@ export function StageDrawer({
                 onClick={() => onSelectStage(tab.id)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                   active
-                    ? 'bg-white dark:bg-[#1f2226] text-[#252019] dark:text-white shadow-xs'
-                    : 'text-[#544c40] dark:text-[#f0ede6] hover:text-[#252019] dark:hover:text-white'
+                    ? 'bg-white dark:bg-[#202a40] text-[#182139] dark:text-white shadow-xs'
+                    : 'text-[#43516a] dark:text-[#e8eef9] hover:text-[#182139] dark:hover:text-white'
                 }`}
               >
                 {tab.label}
@@ -359,7 +359,7 @@ export function StageDrawer({
           type="button"
           onClick={() => onSelectStage(null)}
           aria-label="Close panel"
-          className="p-1.5 rounded-lg text-[#736858] dark:text-[#d4d0c8] hover:text-[#252019] dark:hover:text-white hover:bg-[#ebe4d5] dark:hover:bg-[#2e343d] transition-colors cursor-pointer"
+          className="p-1.5 rounded-lg text-[#596982] dark:text-[#c2cde1] hover:text-[#182139] dark:hover:text-white hover:bg-[#dce4f2] dark:hover:bg-[#2e343d] transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
@@ -370,26 +370,26 @@ export function StageDrawer({
         {displayStage === 'define' && (
           <>
             <div className="space-y-1">
-              <h2 className="text-sm font-semibold text-[#252019] dark:text-white">Dimensions & structure</h2>
-              <p className="text-xs text-[#736858] dark:text-[#d4d0c8]">Internal usable cavity measurements.</p>
+              <h2 className="text-sm font-semibold text-[#182139] dark:text-white">Dimensions & structure</h2>
+              <p className="text-xs text-[#596982] dark:text-[#c2cde1]">Internal usable cavity measurements.</p>
             </div>
 
             {/* Project name right up front so saving & exports follow it */}
             <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium text-[#544c40] dark:text-[#f0ede6]">Project name</span>
+              <span className="text-xs font-medium text-[#43516a] dark:text-[#e8eef9]">Project name</span>
               <input
                 type="text"
                 value={params.partName}
                 onChange={(e) => update('partName', e.target.value)}
                 placeholder="Untitled Box"
-                className="h-9 px-3 text-sm font-medium text-[#252019] dark:text-white bg-[#f3eee3] dark:bg-[#141619] border border-[#d6ccb8] dark:border-[#323842] rounded-lg focus:bg-white dark:focus:bg-[#262b33] focus:border-[#5d4d38] dark:focus:border-[#c99a5b] focus:outline-none"
+                className="h-9 px-3 text-sm font-medium text-[#182139] dark:text-white bg-[#e9eef7] dark:bg-[#141a2b] border border-[#cbd4e5] dark:border-[#34425d] rounded-lg focus:bg-white dark:focus:bg-[#262b33] focus:border-[#304bb6] dark:focus:border-[#91a5ff] focus:outline-none"
               />
             </label>
 
             {/* Unit toggle */}
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-[#544c40] dark:text-[#f0ede6]">Units</span>
-              <div className="inline-flex p-0.5 bg-[#ebe4d5] dark:bg-[#262b33] rounded-lg">
+              <span className="text-xs font-medium text-[#43516a] dark:text-[#e8eef9]">Units</span>
+              <div className="inline-flex p-0.5 bg-[#dce4f2] dark:bg-[#262b33] rounded-lg">
                 {(['mm', 'in'] as Unit[]).map((unitOpt) => (
                   <button
                     key={unitOpt}
@@ -397,8 +397,8 @@ export function StageDrawer({
                     onClick={() => update('unit', unitOpt)}
                     className={`px-3 py-1 text-xs font-mono font-medium rounded-md transition-colors cursor-pointer ${
                       params.unit === unitOpt
-                        ? 'bg-white dark:bg-[#1f2226] text-[#252019] dark:text-white shadow-xs'
-                        : 'text-[#544c40] dark:text-[#f0ede6] hover:text-[#252019] dark:hover:text-white'
+                        ? 'bg-white dark:bg-[#202a40] text-[#182139] dark:text-white shadow-xs'
+                        : 'text-[#43516a] dark:text-[#e8eef9] hover:text-[#182139] dark:hover:text-white'
                     }`}
                   >
                     {unitOpt}
@@ -440,11 +440,11 @@ export function StageDrawer({
 
             {/* Style selector — compact select to avoid Pacdora card grids */}
             <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium text-[#544c40] dark:text-[#f0ede6]">Box style</span>
+              <span className="text-xs font-medium text-[#43516a] dark:text-[#e8eef9]">Box style</span>
               <select
                 value={params.style}
                 onChange={(e) => handleSelectStyle(e.target.value as BoxStyle)}
-                className="w-full h-10 px-3 text-sm font-medium text-[#252019] dark:text-white bg-[#f3eee3] dark:bg-[#141619] border border-[#d6ccb8] dark:border-[#323842] rounded-lg focus:bg-white dark:focus:bg-[#262b33] focus:border-[#5d4d38] dark:focus:border-[#c99a5b] focus:outline-none"
+                className="w-full h-10 px-3 text-sm font-medium text-[#182139] dark:text-white bg-[#e9eef7] dark:bg-[#141a2b] border border-[#cbd4e5] dark:border-[#34425d] rounded-lg focus:bg-white dark:focus:bg-[#262b33] focus:border-[#304bb6] dark:focus:border-[#91a5ff] focus:outline-none"
               >
                 {STYLE_OPTIONS.map((opt) => (
                   <option key={opt.id} value={opt.id}>
@@ -516,8 +516,8 @@ export function StageDrawer({
                   onChangeMm={(v) => update('drawerCount', Math.round(v))}
                 />
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-xs font-medium text-[#544c40] dark:text-[#f0ede6]">Layout</span>
-                  <div className="grid grid-cols-2 p-0.5 h-10 bg-[#ebe4d5] dark:bg-[#262b33] rounded-lg">
+                  <span className="text-xs font-medium text-[#43516a] dark:text-[#e8eef9]">Layout</span>
+                  <div className="grid grid-cols-2 p-0.5 h-10 bg-[#dce4f2] dark:bg-[#262b33] rounded-lg">
                     {(['vertical', 'horizontal'] as const).map((layout) => (
                       <button
                         key={layout}
@@ -525,8 +525,8 @@ export function StageDrawer({
                         onClick={() => update('drawerLayout', layout)}
                         className={`text-xs font-medium rounded-md cursor-pointer ${
                           (params.drawerLayout ?? 'vertical') === layout
-                            ? 'bg-white dark:bg-[#1f2226] text-[#252019] dark:text-white shadow-xs'
-                            : 'text-[#544c40] dark:text-[#f0ede6]'
+                            ? 'bg-white dark:bg-[#202a40] text-[#182139] dark:text-white shadow-xs'
+                            : 'text-[#43516a] dark:text-[#e8eef9]'
                         }`}
                       >
                         {layout === 'vertical' ? 'Stack' : 'Side'}
@@ -539,8 +539,8 @@ export function StageDrawer({
 
             {params.style === 'rte' && (
               <div className="flex flex-col gap-1.5">
-                <span className="text-xs font-medium text-[#544c40] dark:text-[#f0ede6]">Bottom closure</span>
-                <div className="grid grid-cols-2 p-0.5 bg-[#ebe4d5] dark:bg-[#262b33] rounded-lg">
+                <span className="text-xs font-medium text-[#43516a] dark:text-[#e8eef9]">Bottom closure</span>
+                <div className="grid grid-cols-2 p-0.5 bg-[#dce4f2] dark:bg-[#262b33] rounded-lg">
                   {[
                     { id: 'tuck' as const, label: 'Tuck end' },
                     { id: 'glued' as const, label: 'Glued seal' },
@@ -551,8 +551,8 @@ export function StageDrawer({
                       onClick={() => update('rteBottomSeal', opt.id)}
                       className={`py-2 text-xs font-medium rounded-md cursor-pointer ${
                         (params.rteBottomSeal ?? 'tuck') === opt.id
-                          ? 'bg-white dark:bg-[#1f2226] text-[#252019] dark:text-white shadow-xs'
-                          : 'text-[#544c40] dark:text-[#f0ede6]'
+                          ? 'bg-white dark:bg-[#202a40] text-[#182139] dark:text-white shadow-xs'
+                          : 'text-[#43516a] dark:text-[#e8eef9]'
                       }`}
                     >
                       {opt.label}
@@ -564,8 +564,8 @@ export function StageDrawer({
 
             {params.style === 'reft' && (
               <div className="flex flex-col gap-1.5">
-                <span className="text-xs font-medium text-[#544c40] dark:text-[#f0ede6]">Front lock style</span>
-                <div className="grid grid-cols-2 p-0.5 bg-[#ebe4d5] dark:bg-[#262b33] rounded-lg">
+                <span className="text-xs font-medium text-[#43516a] dark:text-[#e8eef9]">Front lock style</span>
+                <div className="grid grid-cols-2 p-0.5 bg-[#dce4f2] dark:bg-[#262b33] rounded-lg">
                   {[
                     { id: 'tabs' as const, label: 'Lock tabs' },
                     { id: 'cherry' as const, label: 'Cherry locks' },
@@ -576,8 +576,8 @@ export function StageDrawer({
                       onClick={() => update('reftLockType', opt.id)}
                       className={`py-2 text-xs font-medium rounded-md cursor-pointer ${
                         (params.reftLockType ?? 'tabs') === opt.id
-                          ? 'bg-white dark:bg-[#1f2226] text-[#252019] dark:text-white shadow-xs'
-                          : 'text-[#544c40] dark:text-[#f0ede6]'
+                          ? 'bg-white dark:bg-[#202a40] text-[#182139] dark:text-white shadow-xs'
+                          : 'text-[#43516a] dark:text-[#e8eef9]'
                       }`}
                     >
                       {opt.label}
@@ -588,16 +588,16 @@ export function StageDrawer({
             )}
 
             {params.style === 'rsc' && (
-              <div className="flex flex-col gap-3 p-3 rounded-lg bg-[#ebe4d5]/55 dark:bg-[#23272e] border border-[#d6ccb8] dark:border-[#323842]">
+              <div className="flex flex-col gap-3 p-3 rounded-lg bg-[#dce4f2]/55 dark:bg-[#23272e] border border-[#cbd4e5] dark:border-[#34425d]">
                 <label className="flex items-center justify-between gap-2 cursor-pointer">
-                  <span className="text-xs font-medium text-[#252019] dark:text-white">
+                  <span className="text-xs font-medium text-[#182139] dark:text-white">
                     Two-hand carry slots (short sides)
                   </span>
                   <input
                     type="checkbox"
                     checked={params.rscHandHoldsEnabled !== false}
                     onChange={(e) => update('rscHandHoldsEnabled', e.target.checked)}
-                    className="w-4 h-4 accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+                    className="w-4 h-4 accent-[#304bb6] dark:accent-[#91a5ff] cursor-pointer"
                   />
                 </label>
                 {params.rscHandHoldsEnabled !== false && (
@@ -632,26 +632,26 @@ export function StageDrawer({
                   </div>
                 )}
                 <label className="flex items-center justify-between gap-2 cursor-pointer">
-                  <span className="text-xs font-medium text-[#252019] dark:text-white">
+                  <span className="text-xs font-medium text-[#182139] dark:text-white">
                     Top inner flap carry slots
                   </span>
                   <input
                     type="checkbox"
                     checked={params.rscFlapHandlesEnabled !== false}
                     onChange={(e) => update('rscFlapHandlesEnabled', e.target.checked)}
-                    className="w-4 h-4 accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+                    className="w-4 h-4 accent-[#304bb6] dark:accent-[#91a5ff] cursor-pointer"
                   />
                 </label>
-                <div className="pt-2 border-t border-[#d6ccb8]/70 dark:border-[#323842] flex flex-col gap-2.5">
+                <div className="pt-2 border-t border-[#cbd4e5]/70 dark:border-[#34425d] flex flex-col gap-2.5">
                   <label className="flex items-center justify-between gap-2 cursor-pointer">
-                    <span className="text-xs font-medium text-[#252019] dark:text-white">
+                    <span className="text-xs font-medium text-[#182139] dark:text-white">
                       Bottom corner slots (long faces)
                     </span>
                     <input
                       type="checkbox"
                       checked={params.rscCornerSlotsEnabled !== false}
                       onChange={(e) => update('rscCornerSlotsEnabled', e.target.checked)}
-                      className="w-4 h-4 accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+                      className="w-4 h-4 accent-[#304bb6] dark:accent-[#91a5ff] cursor-pointer"
                     />
                   </label>
                   {params.rscCornerSlotsEnabled !== false && (
@@ -695,32 +695,32 @@ export function StageDrawer({
                     </div>
                   )}
                 </div>
-                <p className="text-[11px] text-[#6b6152] dark:text-[#a8b0bc] leading-snug">
+                <p className="text-[11px] text-[#53627b] dark:text-[#a8b0bc] leading-snug">
                   Drag the amber slot gizmos directly on the 2D dieline to resize or reposition.
                 </p>
               </div>
             )}
 
             {params.style === 'crashlock' && (
-              <div className="flex flex-col gap-3 p-3 rounded-lg bg-[#ebe4d5]/55 dark:bg-[#23272e] border border-[#d6ccb8] dark:border-[#323842]">
+              <div className="flex flex-col gap-3 p-3 rounded-lg bg-[#dce4f2]/55 dark:bg-[#23272e] border border-[#cbd4e5] dark:border-[#34425d]">
                 <label className="flex items-center justify-between gap-2 cursor-pointer">
-                  <span className="text-xs font-medium text-[#252019] dark:text-white">
+                  <span className="text-xs font-medium text-[#182139] dark:text-white">
                     Hanging slot flap (peg display)
                   </span>
                   <input
                     type="checkbox"
                     checked={params.crashlockHangTab !== false}
                     onChange={(e) => update('crashlockHangTab', e.target.checked)}
-                    className="w-4 h-4 accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+                    className="w-4 h-4 accent-[#304bb6] dark:accent-[#91a5ff] cursor-pointer"
                   />
                 </label>
                 {params.crashlockHangTab !== false && (
                   <>
                     <div className="flex flex-col gap-1.5">
-                      <span className="text-xs font-medium text-[#544c40] dark:text-[#f0ede6]">
+                      <span className="text-xs font-medium text-[#43516a] dark:text-[#e8eef9]">
                         Slot cutout shape
                       </span>
-                      <div className="grid grid-cols-2 p-0.5 bg-[#dfd5c2] dark:bg-[#181b20] rounded-lg">
+                      <div className="grid grid-cols-2 p-0.5 bg-[#c7d2e8] dark:bg-[#181b20] rounded-lg">
                         {[
                           { id: 'round' as const, label: 'Round hole' },
                           { id: 'euro' as const, label: 'Euro slot' },
@@ -731,8 +731,8 @@ export function StageDrawer({
                             onClick={() => update('crashlockHangSlotShape', opt.id)}
                             className={`py-1.5 text-xs font-medium rounded-md cursor-pointer transition-colors ${
                               (params.crashlockHangSlotShape ?? 'round') === opt.id
-                                ? 'bg-white dark:bg-[#2a2f38] text-[#252019] dark:text-white shadow-xs'
-                                : 'text-[#544c40] dark:text-[#d8d4cc] hover:text-[#252019] dark:hover:text-white'
+                                ? 'bg-white dark:bg-[#2a2f38] text-[#182139] dark:text-white shadow-xs'
+                                : 'text-[#43516a] dark:text-[#c4cee2] hover:text-[#182139] dark:hover:text-white'
                             }`}
                           >
                             {opt.label}
@@ -755,12 +755,12 @@ export function StageDrawer({
             )}
 
             {/* Progressive disclosure: Advanced Define options */}
-            <div className="pt-4 border-t border-[#d6ccb8] dark:border-[#323842]">
+            <div className="pt-4 border-t border-[#cbd4e5] dark:border-[#34425d]">
               <button
                 type="button"
                 onClick={() => setDefineAdvanced((v) => !v)}
                 aria-expanded={defineAdvanced}
-                className="w-full flex items-center justify-between text-xs font-medium text-[#544c40] dark:text-[#f0ede6] hover:text-[#252019] dark:hover:text-white cursor-pointer"
+                className="w-full flex items-center justify-between text-xs font-medium text-[#43516a] dark:text-[#e8eef9] hover:text-[#182139] dark:hover:text-white cursor-pointer"
               >
                 <span>Advanced</span>
                 {defineAdvanced ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
@@ -769,26 +769,26 @@ export function StageDrawer({
               {defineAdvanced && (
                 <div className="mt-4 space-y-4">
                   <label className="flex flex-col gap-1.5">
-                    <span className="text-xs font-medium text-[#544c40] dark:text-[#f0ede6]">Drawing number</span>
+                    <span className="text-xs font-medium text-[#43516a] dark:text-[#e8eef9]">Drawing number</span>
                     <input
                       type="text"
                       value={params.partNumber}
                       onChange={(e) => update('partNumber', e.target.value)}
-                      className="h-9 px-3 text-sm font-mono text-[#252019] dark:text-white bg-[#f3eee3] dark:bg-[#141619] border border-[#d6ccb8] dark:border-[#323842] rounded-lg focus:bg-white dark:focus:bg-[#262b33] focus:border-[#5d4d38] dark:focus:border-[#c99a5b] focus:outline-none"
+                      className="h-9 px-3 text-sm font-mono text-[#182139] dark:text-white bg-[#e9eef7] dark:bg-[#141a2b] border border-[#cbd4e5] dark:border-[#34425d] rounded-lg focus:bg-white dark:focus:bg-[#262b33] focus:border-[#304bb6] dark:focus:border-[#91a5ff] focus:outline-none"
                     />
                   </label>
 
                   {scopeOptions.length > 0 && (
                     <div className="flex flex-col gap-1.5">
-                      <span className="text-xs font-medium text-[#544c40] dark:text-[#f0ede6]">Sheet scope</span>
-                      <div className="flex gap-1 p-0.5 bg-[#ebe4d5] dark:bg-[#262b33] rounded-lg">
+                      <span className="text-xs font-medium text-[#43516a] dark:text-[#e8eef9]">Sheet scope</span>
+                      <div className="flex gap-1 p-0.5 bg-[#dce4f2] dark:bg-[#262b33] rounded-lg">
                         {scopeOptions.map((opt) => (
                           <button
                             key={opt.id}
                             type="button"
                             onClick={() => onChangeScope(opt.id)}
                             className={`flex-1 py-1.5 text-xs font-medium rounded-md cursor-pointer ${
-                              scope === opt.id ? 'bg-white dark:bg-[#1f2226] text-[#252019] dark:text-white shadow-xs' : 'text-[#544c40] dark:text-[#f0ede6]'
+                              scope === opt.id ? 'bg-white dark:bg-[#202a40] text-[#182139] dark:text-white shadow-xs' : 'text-[#43516a] dark:text-[#e8eef9]'
                             }`}
                           >
                             {opt.label}
@@ -799,9 +799,9 @@ export function StageDrawer({
                   )}
 
                   {/* Die-cut window full controls (shape, target panel, size, X/Y position, film) */}
-                  <div className="space-y-3 pt-2 border-t border-[#d6ccb8] dark:border-[#323842]">
+                  <div className="space-y-3 pt-2 border-t border-[#cbd4e5] dark:border-[#34425d]">
                     <label className="flex items-center justify-between cursor-pointer">
-                      <span className="text-xs font-medium text-[#252019] dark:text-white">Die-cut window</span>
+                      <span className="text-xs font-medium text-[#182139] dark:text-white">Die-cut window</span>
                       <input
                         type="checkbox"
                         checked={Boolean(params.windowEnabled)}
@@ -827,7 +827,7 @@ export function StageDrawer({
                             update('windowEnabled', false);
                           }
                         }}
-                        className="w-4 h-4 accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+                        className="w-4 h-4 accent-[#304bb6] dark:accent-[#91a5ff] cursor-pointer"
                       />
                     </label>
                     {params.windowEnabled && (() => {
@@ -846,8 +846,8 @@ export function StageDrawer({
                         <div className="space-y-3">
                           <div className={`grid ${isBag ? 'grid-cols-1' : 'grid-cols-2'} gap-2`}>
                             <div className="space-y-1">
-                              <span className="text-[11px] font-medium text-[#544c40] dark:text-[#f0ede6] block">Shape</span>
-                              <div className="grid grid-cols-2 gap-0.5 p-0.5 bg-[#ebe4d5] dark:bg-[#262b33] rounded-lg">
+                              <span className="text-[11px] font-medium text-[#43516a] dark:text-[#e8eef9] block">Shape</span>
+                              <div className="grid grid-cols-2 gap-0.5 p-0.5 bg-[#dce4f2] dark:bg-[#262b33] rounded-lg">
                                 {(
                                   [
                                     { id: 'rect' as const, label: 'Rect' },
@@ -860,8 +860,8 @@ export function StageDrawer({
                                     onClick={() => update('windowShape', opt.id)}
                                     className={`py-1 text-xs font-medium rounded-md cursor-pointer ${
                                       activeWinShape === opt.id
-                                        ? 'bg-white dark:bg-[#1f2226] text-[#252019] dark:text-white shadow-xs'
-                                        : 'text-[#544c40] dark:text-[#f0ede6] hover:text-[#252019] dark:hover:text-white'
+                                        ? 'bg-white dark:bg-[#202a40] text-[#182139] dark:text-white shadow-xs'
+                                        : 'text-[#43516a] dark:text-[#e8eef9] hover:text-[#182139] dark:hover:text-white'
                                     }`}
                                   >
                                     {opt.label}
@@ -872,8 +872,8 @@ export function StageDrawer({
 
                             {!isBag && (
                               <div className="space-y-1">
-                                <span className="text-[11px] font-medium text-[#544c40] dark:text-[#f0ede6] block">Panel</span>
-                                <div className="grid grid-cols-2 gap-0.5 p-0.5 bg-[#ebe4d5] dark:bg-[#262b33] rounded-lg">
+                                <span className="text-[11px] font-medium text-[#43516a] dark:text-[#e8eef9] block">Panel</span>
+                                <div className="grid grid-cols-2 gap-0.5 p-0.5 bg-[#dce4f2] dark:bg-[#262b33] rounded-lg">
                                   {(
                                     [
                                       {
@@ -897,8 +897,8 @@ export function StageDrawer({
                                       onClick={() => update('windowPanel', opt.id)}
                                       className={`py-1 text-xs font-medium rounded-md cursor-pointer ${
                                         winBounds.panel === opt.id
-                                          ? 'bg-white dark:bg-[#1f2226] text-[#252019] dark:text-white shadow-xs'
-                                          : 'text-[#544c40] dark:text-[#f0ede6] hover:text-[#252019] dark:hover:text-white'
+                                          ? 'bg-white dark:bg-[#202a40] text-[#182139] dark:text-white shadow-xs'
+                                          : 'text-[#43516a] dark:text-[#e8eef9] hover:text-[#182139] dark:hover:text-white'
                                       }`}
                                     >
                                       {opt.label}
@@ -963,12 +963,12 @@ export function StageDrawer({
                           </div>
 
                           <div className="flex items-center justify-between gap-2">
-                            <label className="inline-flex items-center gap-2 text-xs text-[#544c40] dark:text-[#f0ede6] cursor-pointer">
+                            <label className="inline-flex items-center gap-2 text-xs text-[#43516a] dark:text-[#e8eef9] cursor-pointer">
                               <input
                                 type="checkbox"
                                 checked={params.windowFilm !== false}
                                 onChange={(e) => update('windowFilm', e.target.checked)}
-                                className="w-3.5 h-3.5 accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+                                className="w-3.5 h-3.5 accent-[#304bb6] dark:accent-[#91a5ff] cursor-pointer"
                               />
                               <span>Clear PET film</span>
                             </label>
@@ -981,13 +981,13 @@ export function StageDrawer({
                                   windowOffsetY: 0,
                                 })
                               }
-                              className="text-xs font-medium text-[#5d4d38] dark:text-[#f0c78c] hover:underline cursor-pointer"
+                              className="text-xs font-medium text-[#304bb6] dark:text-[#c2ceff] hover:underline cursor-pointer"
                             >
                               Center
                             </button>
                           </div>
 
-                          <div className="text-[11px] font-mono text-[#736858] dark:text-[#d4d0c8] bg-[#ebe4d5]/70 dark:bg-[#252a32]/85 border border-[#d6ccb8] dark:border-[#323842] rounded-md px-2.5 py-1.5 tabular-nums">
+                          <div className="text-[11px] font-mono text-[#596982] dark:text-[#c2cde1] bg-[#dce4f2]/70 dark:bg-[#252a32]/85 border border-[#cbd4e5] dark:border-[#34425d] rounded-md px-2.5 py-1.5 tabular-nums">
                             Max cutout: {formatDim(winMaxL, u, 1)} × {formatDim(winMaxW, u, 1)} {u}
                           </div>
                         </div>
@@ -997,7 +997,7 @@ export function StageDrawer({
 
                   {/* Destructive delete tucked safely inside Advanced + 2-step confirmation */}
                   {onDeleteProject && (
-                    <div className="pt-3 border-t border-[#d6ccb8] dark:border-[#323842]">
+                    <div className="pt-3 border-t border-[#cbd4e5] dark:border-[#34425d]">
                       {confirmDelete ? (
                         <div className="flex items-center justify-between gap-2 text-xs">
                           <span className="text-[#b91c1c] dark:text-[#ff9c9c] font-medium">Remove this box?</span>
@@ -1005,7 +1005,7 @@ export function StageDrawer({
                             <button
                               type="button"
                               onClick={() => setConfirmDelete(false)}
-                              className="px-2.5 py-1 rounded bg-[#ebe4d5] dark:bg-[#262b33] text-[#544c40] dark:text-[#f0ede6] cursor-pointer"
+                              className="px-2.5 py-1 rounded bg-[#dce4f2] dark:bg-[#262b33] text-[#43516a] dark:text-[#e8eef9] cursor-pointer"
                             >
                               Cancel
                             </button>
@@ -1025,7 +1025,7 @@ export function StageDrawer({
                         <button
                           type="button"
                           onClick={() => setConfirmDelete(true)}
-                          className="inline-flex items-center gap-1.5 text-xs text-[#736858] dark:text-[#d4d0c8] hover:text-[#b91c1c] cursor-pointer"
+                          className="inline-flex items-center gap-1.5 text-xs text-[#596982] dark:text-[#c2cde1] hover:text-[#b91c1c] cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           Delete project
@@ -1042,16 +1042,16 @@ export function StageDrawer({
         {displayStage === 'engineer' && (
           <>
             <div className="space-y-1">
-              <h2 className="text-sm font-semibold text-[#252019] dark:text-white">Board & crease engineering</h2>
-              <p className="text-xs text-[#736858] dark:text-[#d4d0c8]">
+              <h2 className="text-sm font-semibold text-[#182139] dark:text-white">Board & crease engineering</h2>
+              <p className="text-xs text-[#596982] dark:text-[#c2cde1]">
                 Compensation updates live on every fold line.
               </p>
             </div>
 
             {/* Prominent Crease Compensation Readout (Trust Signal) */}
-            <div className="rounded-lg bg-[#efe8db] dark:bg-[#262b33] border border-[#d6c8b0] dark:border-[#383e48] p-3.5 space-y-2">
+            <div className="rounded-lg bg-[#e2e9fa] dark:bg-[#262b33] border border-[#b7c3d9] dark:border-[#383e48] p-3.5 space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-[#493c2b] dark:text-[#f5f2ec]">
+                <span className="font-medium text-[#263b94] dark:text-[#edf2fb]">
                   {comp.method === 'v-groove' ? 'V-groove kerf' : 'Double-crease gap'}
                 </span>
                 <span className="font-mono font-semibold tabular-nums text-[#3d3122] dark:text-white">
@@ -1063,7 +1063,7 @@ export function StageDrawer({
                   {u}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-xs text-[#493c2b]/90 dark:text-[#f5f2ec]/90">
+              <div className="flex items-center justify-between text-xs text-[#263b94]/90 dark:text-[#edf2fb]/90">
                 <span>{comp.method === 'v-groove' ? 'Cut depth' : '90° bend allowance'}</span>
                 <span className="font-mono font-medium tabular-nums">
                   {formatDim(
@@ -1078,7 +1078,7 @@ export function StageDrawer({
 
             {/* Stock Grade */}
             <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium text-[#544c40] dark:text-[#f0ede6]">Stock grade</span>
+              <span className="text-xs font-medium text-[#43516a] dark:text-[#e8eef9]">Stock grade</span>
               <select
                 value={
                   activeGrades.some((g) => Math.abs(g.thickness - params.boardThickness) < 0.01)
@@ -1097,7 +1097,7 @@ export function StageDrawer({
                     materialLabel: grade?.label ?? params.materialLabel,
                   });
                 }}
-                className="w-full h-10 px-3 text-sm font-medium text-[#252019] dark:text-white bg-[#f3eee3] dark:bg-[#141619] border border-[#d6ccb8] dark:border-[#323842] rounded-lg focus:bg-white dark:focus:bg-[#262b33] focus:border-[#5d4d38] dark:focus:border-[#c99a5b] focus:outline-none"
+                className="w-full h-10 px-3 text-sm font-medium text-[#182139] dark:text-white bg-[#e9eef7] dark:bg-[#141a2b] border border-[#cbd4e5] dark:border-[#34425d] rounded-lg focus:bg-white dark:focus:bg-[#262b33] focus:border-[#304bb6] dark:focus:border-[#91a5ff] focus:outline-none"
               >
                 {activeGrades.map((g) => (
                   <option key={g.thickness} value={String(g.thickness)}>
@@ -1113,8 +1113,8 @@ export function StageDrawer({
             {/* Board Thickness Slider + Exact Input */}
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-[#544c40] dark:text-[#f0ede6]">Board thickness</span>
-                <span className="font-mono font-semibold tabular-nums text-[#252019] dark:text-white">
+                <span className="font-medium text-[#43516a] dark:text-[#e8eef9]">Board thickness</span>
+                <span className="font-mono font-semibold tabular-nums text-[#182139] dark:text-white">
                   {formatDim(params.boardThickness, u, 2)} {u}
                 </span>
               </div>
@@ -1132,15 +1132,15 @@ export function StageDrawer({
                     vGrooveWeb: Math.min(params.vGrooveWeb, Math.max(0.15, nextT - 0.2)),
                   });
                 }}
-                className="w-full accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+                className="w-full accent-[#304bb6] dark:accent-[#91a5ff] cursor-pointer"
                 aria-label="Board thickness"
               />
             </div>
 
             {/* Fold method */}
             <div className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium text-[#544c40] dark:text-[#f0ede6]">Fold method</span>
-              <div className="grid grid-cols-2 p-0.5 bg-[#ebe4d5] dark:bg-[#262b33] rounded-lg">
+              <span className="text-xs font-medium text-[#43516a] dark:text-[#e8eef9]">Fold method</span>
+              <div className="grid grid-cols-2 p-0.5 bg-[#dce4f2] dark:bg-[#262b33] rounded-lg">
                 {(
                   [
                     { id: 'v-groove', label: 'V-groove' },
@@ -1153,8 +1153,8 @@ export function StageDrawer({
                     onClick={() => update('creaseMethod', m.id)}
                     className={`py-2 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                       params.creaseMethod === m.id
-                        ? 'bg-white dark:bg-[#1f2226] text-[#252019] dark:text-white shadow-xs'
-                        : 'text-[#544c40] dark:text-[#f0ede6] hover:text-[#252019] dark:hover:text-white'
+                        ? 'bg-white dark:bg-[#202a40] text-[#182139] dark:text-white shadow-xs'
+                        : 'text-[#43516a] dark:text-[#e8eef9] hover:text-[#182139] dark:hover:text-white'
                     }`}
                   >
                     {m.label}
@@ -1164,14 +1164,14 @@ export function StageDrawer({
             </div>
 
             {/* Glue Flaps */}
-            <div className="space-y-3 pt-2 border-t border-[#d6ccb8] dark:border-[#323842]">
+            <div className="space-y-3 pt-2 border-t border-[#cbd4e5] dark:border-[#34425d]">
               <label className="flex items-center justify-between cursor-pointer">
-                <span className="text-xs font-medium text-[#252019] dark:text-white">Include glue flaps</span>
+                <span className="text-xs font-medium text-[#182139] dark:text-white">Include glue flaps</span>
                 <input
                   type="checkbox"
                   checked={params.includeGlueFlaps !== false}
                   onChange={(e) => update('includeGlueFlaps', e.target.checked)}
-                  className="w-4 h-4 accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+                  className="w-4 h-4 accent-[#304bb6] dark:accent-[#91a5ff] cursor-pointer"
                 />
               </label>
               {params.includeGlueFlaps !== false && (
@@ -1188,12 +1188,12 @@ export function StageDrawer({
             </div>
 
             {/* Advanced Engineering Values */}
-            <div className="pt-4 border-t border-[#d6ccb8] dark:border-[#323842]">
+            <div className="pt-4 border-t border-[#cbd4e5] dark:border-[#34425d]">
               <button
                 type="button"
                 onClick={() => setEngineerAdvanced((v) => !v)}
                 aria-expanded={engineerAdvanced}
-                className="w-full flex items-center justify-between text-xs font-medium text-[#544c40] dark:text-[#f0ede6] hover:text-[#252019] dark:hover:text-white cursor-pointer"
+                className="w-full flex items-center justify-between text-xs font-medium text-[#43516a] dark:text-[#e8eef9] hover:text-[#182139] dark:hover:text-white cursor-pointer"
               >
                 <span>Advanced</span>
                 {engineerAdvanced ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
@@ -1204,11 +1204,11 @@ export function StageDrawer({
                   {params.creaseMethod === 'v-groove' ? (
                     <div className="grid grid-cols-2 gap-2.5">
                       <label className="flex flex-col gap-1.5">
-                        <span className="text-xs font-medium text-[#544c40] dark:text-[#f0ede6]">Groove angle</span>
+                        <span className="text-xs font-medium text-[#43516a] dark:text-[#e8eef9]">Groove angle</span>
                         <select
                           value={params.vGrooveAngle}
                           onChange={(e) => update('vGrooveAngle', parseFloat(e.target.value))}
-                          className="h-10 px-2.5 text-sm font-mono text-[#252019] dark:text-white bg-[#f3eee3] dark:bg-[#141619] border border-[#d6ccb8] dark:border-[#323842] rounded-lg focus:outline-none focus:border-[#5d4d38] dark:focus:border-[#c99a5b]"
+                          className="h-10 px-2.5 text-sm font-mono text-[#182139] dark:text-white bg-[#e9eef7] dark:bg-[#141a2b] border border-[#cbd4e5] dark:border-[#34425d] rounded-lg focus:outline-none focus:border-[#304bb6] dark:focus:border-[#91a5ff]"
                         >
                           <option value={90}>90°</option>
                           <option value={100}>100°</option>
@@ -1262,14 +1262,14 @@ export function StageDrawer({
                   </div>
 
                   {!isSheetStock && (
-                    <div className="space-y-3 pt-2 border-t border-[#d6ccb8] dark:border-[#323842]">
+                    <div className="space-y-3 pt-2 border-t border-[#cbd4e5] dark:border-[#34425d]">
                       <label className="flex items-center justify-between cursor-pointer">
-                        <span className="text-xs font-medium text-[#252019] dark:text-white">Include wrap sheet</span>
+                        <span className="text-xs font-medium text-[#182139] dark:text-white">Include wrap sheet</span>
                         <input
                           type="checkbox"
                           checked={params.includeWrap}
                           onChange={(e) => update('includeWrap', e.target.checked)}
-                          className="w-4 h-4 accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+                          className="w-4 h-4 accent-[#304bb6] dark:accent-[#91a5ff] cursor-pointer"
                         />
                       </label>
                       {params.includeWrap && (
@@ -1306,8 +1306,8 @@ export function StageDrawer({
         {displayStage === 'check' && (
           <>
             <div className="space-y-1">
-              <h2 className="text-sm font-semibold text-[#252019] dark:text-white">Production check</h2>
-              <p className="text-xs text-[#736858] dark:text-[#d4d0c8]">
+              <h2 className="text-sm font-semibold text-[#182139] dark:text-white">Production check</h2>
+              <p className="text-xs text-[#596982] dark:text-[#c2cde1]">
                 Each warning maps to a marker directly on the dieline.
               </p>
             </div>
@@ -1354,8 +1354,8 @@ export function StageDrawer({
                           aria-hidden="true"
                         />
                         <div className="space-y-0.5">
-                          <div className="text-xs font-semibold text-[#252019] dark:text-white">{issue.title}</div>
-                          <div className="text-xs text-[#544c40] dark:text-[#f0ede6] leading-relaxed">{issue.detail}</div>
+                          <div className="text-xs font-semibold text-[#182139] dark:text-white">{issue.title}</div>
+                          <div className="text-xs text-[#43516a] dark:text-[#e8eef9] leading-relaxed">{issue.detail}</div>
                         </div>
                       </button>
                       {issue.fixLabel && issue.fixPatch && (
@@ -1363,7 +1363,7 @@ export function StageDrawer({
                           <button
                             type="button"
                             onClick={() => onChangeParams({ ...params, ...issue.fixPatch })}
-                            className="px-2.5 py-1 text-xs font-medium rounded-md bg-white dark:bg-[#1f2226] border border-[#cbc0ab] dark:border-[#3f4550] text-[#252019] dark:text-white hover:border-[#5d4d38] dark:hover:border-[#c99a5b] hover:text-[#5d4d38] dark:hover:text-[#f0c78c] transition-colors cursor-pointer"
+                            className="px-2.5 py-1 text-xs font-medium rounded-md bg-white dark:bg-[#202a40] border border-[#b5c3de] dark:border-[#445471] text-[#182139] dark:text-white hover:border-[#304bb6] dark:hover:border-[#91a5ff] hover:text-[#304bb6] dark:hover:text-[#c2ceff] transition-colors cursor-pointer"
                           >
                             {issue.fixLabel}
                           </button>
@@ -1376,16 +1376,16 @@ export function StageDrawer({
             )}
 
             {/* Compact sheet summary */}
-            <div className="pt-4 border-t border-[#d6ccb8] dark:border-[#323842] space-y-2.5 text-xs">
-              <div className="flex items-center justify-between text-[#544c40] dark:text-[#f0ede6]">
+            <div className="pt-4 border-t border-[#cbd4e5] dark:border-[#34425d] space-y-2.5 text-xs">
+              <div className="flex items-center justify-between text-[#43516a] dark:text-[#e8eef9]">
                 <span>Sheet size</span>
-                <span className="font-mono font-medium tabular-nums text-[#252019] dark:text-white">
+                <span className="font-mono font-medium tabular-nums text-[#182139] dark:text-white">
                   {formatDim(dieline.bounds.width, u, 1)} × {formatDim(dieline.bounds.height, u, 1)} {u}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-[#544c40] dark:text-[#f0ede6]">
+              <div className="flex items-center justify-between text-[#43516a] dark:text-[#e8eef9]">
                 <span>Cut rule</span>
-                <span className="font-mono font-medium tabular-nums text-[#252019] dark:text-white">
+                <span className="font-mono font-medium tabular-nums text-[#182139] dark:text-white">
                   {formatDim(
                     dieline.components.reduce((acc, c) => acc + c.cutLengthMm, 0),
                     u,
@@ -1394,9 +1394,9 @@ export function StageDrawer({
                   {u}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-[#544c40] dark:text-[#f0ede6]">
+              <div className="flex items-center justify-between text-[#43516a] dark:text-[#e8eef9]">
                 <span>Crease / groove</span>
-                <span className="font-mono font-medium tabular-nums text-[#252019] dark:text-white">
+                <span className="font-mono font-medium tabular-nums text-[#182139] dark:text-white">
                   {formatDim(
                     dieline.components.reduce((acc, c) => acc + c.creaseLengthMm, 0),
                     u,
@@ -1411,12 +1411,12 @@ export function StageDrawer({
       </div>
 
       {/* Stage Footer Action */}
-      <div className="px-5 py-3.5 border-t border-[#d6ccb8] dark:border-[#323842] bg-[#faf6ed] dark:bg-[#181a1d] flex items-center justify-between gap-2 shrink-0">
+      <div className="px-5 py-3.5 border-t border-[#cbd4e5] dark:border-[#34425d] bg-[#f3f6fc] dark:bg-[#192136] flex items-center justify-between gap-2 shrink-0">
         {displayStage === 'define' ? (
           <button
             type="button"
             onClick={() => onSelectStage('engineer')}
-            className="w-full py-2 text-xs font-medium text-[#252019] dark:text-white bg-white dark:bg-[#1f2226] hover:bg-[#ebe4d5] dark:hover:bg-[#2e343d] border border-[#cbc0ab] dark:border-[#3f4550] rounded-lg transition-colors cursor-pointer"
+            className="w-full py-2 text-xs font-medium text-[#182139] dark:text-white bg-white dark:bg-[#202a40] hover:bg-[#dce4f2] dark:hover:bg-[#2e343d] border border-[#b5c3de] dark:border-[#445471] rounded-lg transition-colors cursor-pointer"
           >
             Continue to Engineer
           </button>
@@ -1424,7 +1424,7 @@ export function StageDrawer({
           <button
             type="button"
             onClick={() => onSelectStage('check')}
-            className="w-full py-2 text-xs font-medium text-[#252019] dark:text-white bg-white dark:bg-[#1f2226] hover:bg-[#ebe4d5] dark:hover:bg-[#2e343d] border border-[#cbc0ab] dark:border-[#3f4550] rounded-lg transition-colors cursor-pointer"
+            className="w-full py-2 text-xs font-medium text-[#182139] dark:text-white bg-white dark:bg-[#202a40] hover:bg-[#dce4f2] dark:hover:bg-[#2e343d] border border-[#b5c3de] dark:border-[#445471] rounded-lg transition-colors cursor-pointer"
           >
             Run fold check
           </button>
@@ -1432,7 +1432,7 @@ export function StageDrawer({
           <button
             type="button"
             onClick={onOpenExport}
-            className="w-full py-2 text-xs font-semibold text-white bg-[#5d4d38] dark:bg-[#8a6534] hover:bg-[#493c2b] dark:hover:bg-[#9f753e] rounded-lg transition-colors cursor-pointer"
+            className="w-full py-2 text-xs font-semibold text-white bg-[#304bb6] dark:bg-[#344ec0] hover:bg-[#263b94] dark:hover:bg-[#405bd0] rounded-lg transition-colors cursor-pointer"
           >
             Open Export
           </button>

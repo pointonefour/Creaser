@@ -399,9 +399,9 @@ export function WrapColorPicker({
     <div className="space-y-2">
       {label && (
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-semibold text-[#4d453a] dark:text-[#f2f0ec]">{label}</span>
+          <span className="text-[11px] font-semibold text-[#303e59] dark:text-[#f2f0ec]">{label}</span>
           {allowGradients && mode !== 'solid' && (
-            <span className="text-[10px] font-mono text-[#6b6152] dark:text-[#d8d4cc] uppercase">
+            <span className="text-[10px] font-mono text-[#53627b] dark:text-[#c4cee2] uppercase">
               {mode}
             </span>
           )}
@@ -410,8 +410,8 @@ export function WrapColorPicker({
 
       {/* Compact Dropdown Trigger Row (matches reference top #hex dropdown bar) */}
       <div
-        className={`flex items-center gap-2 rounded-lg border bg-white dark:bg-[#1f2226] transition-colors ${
-          open ? 'border-[#5d4d38] dark:border-[#c99a5b] ring-2 ring-[#5d4d38]/15' : 'border-[#c4b8a1]/55 dark:border-[#3f4550] hover:border-[#8e7f68] dark:hover:border-[#626b7a]'
+        className={`flex items-center gap-2 rounded-lg border bg-white dark:bg-[#202a40] transition-colors ${
+          open ? 'border-[#304bb6] dark:border-[#91a5ff] ring-2 ring-[#304bb6]/15' : 'border-[#b7c3d9]/55 dark:border-[#445471] hover:border-[#8e7f68] dark:hover:border-[#626b7a]'
         } ${compact ? 'h-8 px-2' : 'h-9 px-2.5'}`}
       >
         <button
@@ -440,13 +440,13 @@ export function WrapColorPicker({
               if (clean !== activeHex) handleWheelOrSliderColor(clean);
             }}
             aria-label="Hex color code"
-            className="flex-1 min-w-0 bg-transparent text-xs font-mono text-[#252019] dark:text-white focus:outline-none"
+            className="flex-1 min-w-0 bg-transparent text-xs font-mono text-[#182139] dark:text-white focus:outline-none"
           />
         ) : (
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
-            className="flex-1 min-w-0 text-left text-xs font-mono text-[#252019] dark:text-white truncate cursor-pointer"
+            className="flex-1 min-w-0 text-left text-xs font-mono text-[#182139] dark:text-white truncate cursor-pointer"
           >
             {summaryLabel}
           </button>
@@ -460,8 +460,8 @@ export function WrapColorPicker({
             aria-label={isSamplingThisPicker ? 'Cancel color sampling' : 'Sample color from wrap sheet'}
             className={`w-6 h-6 inline-flex items-center justify-center rounded cursor-pointer shrink-0 transition-colors ${
               isSamplingThisPicker
-                ? 'bg-[#5d4d38] dark:bg-[#8a6534] text-white ring-2 ring-[#5d4d38]/30'
-                : 'hover:bg-[#f3eee3] dark:hover:bg-[#262b33] text-[#544c40] dark:text-[#f0ede6]'
+                ? 'bg-[#304bb6] dark:bg-[#344ec0] text-white ring-2 ring-[#304bb6]/30'
+                : 'hover:bg-[#e9eef7] dark:hover:bg-[#262b33] text-[#43516a] dark:text-[#e8eef9]'
             }`}
           >
             {isSamplingThisPicker ? (
@@ -476,7 +476,7 @@ export function WrapColorPicker({
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-label={open ? 'Collapse color picker' : 'Expand color picker'}
-          className="w-6 h-6 inline-flex items-center justify-center rounded hover:bg-[#f3eee3] dark:hover:bg-[#262b33] text-[#544c40] dark:text-[#f0ede6] cursor-pointer shrink-0"
+          className="w-6 h-6 inline-flex items-center justify-center rounded hover:bg-[#e9eef7] dark:hover:bg-[#262b33] text-[#43516a] dark:text-[#e8eef9] cursor-pointer shrink-0"
         >
           <ChevronDown
             className={`w-3.5 h-3.5 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
@@ -487,10 +487,10 @@ export function WrapColorPicker({
 
       {/* Expanded Color Wheel + Gradient / Progressive Bezier Card */}
       {open && (
-        <div className="rounded-2xl bg-white dark:bg-[#1f2226] border border-[#d1c6b2] shadow-[0_16px_38px_-14px_rgba(37,32,25,0.26)] p-3.5 space-y-3.5">
+        <div className="rounded-2xl bg-white dark:bg-[#202a40] border border-[#d1c6b2] shadow-[0_16px_38px_-14px_rgba(37,32,25,0.26)] p-3.5 space-y-3.5">
           {/* Fill Mode Selector (Solid / Normal Gradient / Progressive Bezier Spline) */}
           {allowGradients && onChangeFill && (
-            <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#f3eee3] dark:bg-[#141619] border border-[#d6ccb8] dark:border-[#323842]">
+            <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#e9eef7] dark:bg-[#141a2b] border border-[#cbd4e5] dark:border-[#34425d]">
               {(
                 [
                   { id: 'solid', label: 'Solid' },
@@ -504,8 +504,8 @@ export function WrapColorPicker({
                   onClick={() => handleSetMode(tab.id)}
                   className={`py-1.5 text-[11px] font-semibold rounded-lg transition-colors cursor-pointer ${
                     mode === tab.id
-                      ? 'bg-white dark:bg-[#1f2226] text-[#252019] dark:text-white shadow-xs'
-                      : 'text-[#6b6152] dark:text-[#d8d4cc] hover:text-[#252019] dark:hover:text-white'
+                      ? 'bg-white dark:bg-[#202a40] text-[#182139] dark:text-white shadow-xs'
+                      : 'text-[#53627b] dark:text-[#c4cee2] hover:text-[#182139] dark:hover:text-white'
                   }`}
                 >
                   {tab.label}
@@ -516,9 +516,9 @@ export function WrapColorPicker({
 
           {/* Normal Gradient Editor */}
           {allowGradients && mode === 'gradient' && (
-            <div className="space-y-2.5 pb-2.5 border-b border-[#ebe4d5] dark:border-[#2d3138]">
+            <div className="space-y-2.5 pb-2.5 border-b border-[#dce4f2] dark:border-[#303d56]">
               <div className="flex items-center gap-1.5">
-                <div className="grid grid-cols-2 gap-1 p-0.5 bg-[#f3eee3] dark:bg-[#141619] rounded-lg border border-[#d6ccb8] dark:border-[#323842] flex-1">
+                <div className="grid grid-cols-2 gap-1 p-0.5 bg-[#e9eef7] dark:bg-[#141a2b] rounded-lg border border-[#cbd4e5] dark:border-[#34425d] flex-1">
                   {(['linear', 'radial'] as const).map((k) => (
                     <button
                       key={k}
@@ -526,8 +526,8 @@ export function WrapColorPicker({
                       onClick={() => commitFill({ ...resolved, mode: 'gradient', gradientKind: k })}
                       className={`py-1 text-[11px] font-medium capitalize rounded-md cursor-pointer ${
                         (resolved.gradientKind ?? 'linear') === k
-                          ? 'bg-white dark:bg-[#1f2226] text-[#252019] dark:text-white shadow-xs'
-                          : 'text-[#6b6152] dark:text-[#d8d4cc]'
+                          ? 'bg-white dark:bg-[#202a40] text-[#182139] dark:text-white shadow-xs'
+                          : 'text-[#53627b] dark:text-[#c4cee2]'
                       }`}
                     >
                       {k}
@@ -535,7 +535,7 @@ export function WrapColorPicker({
                   ))}
                 </div>
                 {(resolved.gradientKind ?? 'linear') === 'linear' && (
-                  <label className="flex items-center gap-1.5 text-[11px] font-mono text-[#4d453a] dark:text-[#f2f0ec] bg-[#f3eee3] dark:bg-[#141619] px-2 py-1 rounded-lg border border-[#d6ccb8] dark:border-[#323842]">
+                  <label className="flex items-center gap-1.5 text-[11px] font-mono text-[#303e59] dark:text-[#f2f0ec] bg-[#e9eef7] dark:bg-[#141a2b] px-2 py-1 rounded-lg border border-[#cbd4e5] dark:border-[#34425d]">
                     <span>Angle</span>
                     <input
                       type="number"
@@ -558,7 +558,7 @@ export function WrapColorPicker({
 
               {/* Multi-Stop Track */}
               <div>
-                <div className="flex items-center justify-between text-[10px] text-[#6b6152] dark:text-[#d8d4cc] mb-1">
+                <div className="flex items-center justify-between text-[10px] text-[#53627b] dark:text-[#c4cee2] mb-1">
                   <span>Color Stops (click dot to edit)</span>
                   <div className="flex items-center gap-1.5">
                     <button
@@ -576,7 +576,7 @@ export function WrapColorPicker({
                         setSelectedStopId(nextId);
                         commitFill({ ...resolved, mode: 'gradient', gradientStops: nextStops });
                       }}
-                      className="inline-flex items-center gap-0.5 font-semibold text-[#5d4d38] dark:text-[#f0c78c] hover:text-[#252019] dark:hover:text-white cursor-pointer"
+                      className="inline-flex items-center gap-0.5 font-semibold text-[#304bb6] dark:text-[#c2ceff] hover:text-[#182139] dark:hover:text-white cursor-pointer"
                     >
                       <Plus className="w-3 h-3" />
                       <span>Stop</span>
@@ -655,7 +655,7 @@ export function WrapColorPicker({
                           backgroundColor: st.color,
                         }}
                         className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-2 border-white shadow cursor-grab active:cursor-grabbing ${
-                          selected ? 'ring-2 ring-[#252019] scale-115 z-10' : 'ring-1 ring-black/40'
+                          selected ? 'ring-2 ring-[#182139] scale-115 z-10' : 'ring-1 ring-black/40'
                         }`}
                       />
                     );
@@ -667,10 +667,10 @@ export function WrapColorPicker({
 
           {/* Progressive Bezier Spline Gradient Editor */}
           {allowGradients && mode === 'progressive' && (
-            <div className="space-y-2.5 pb-2.5 border-b border-[#ebe4d5] dark:border-[#2d3138]">
+            <div className="space-y-2.5 pb-2.5 border-b border-[#dce4f2] dark:border-[#303d56]">
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#574e41] dark:text-[#ece8e0]">
-                  <Spline className="w-3 h-3 text-[#5d4d38] dark:text-[#f0c78c]" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#46546e] dark:text-[#e0e7f4]">
+                  <Spline className="w-3 h-3 text-[#304bb6] dark:text-[#c2ceff]" aria-hidden="true" />
                   <span>Bézier Spline Control Points</span>
                 </span>
                 <div className="flex items-center gap-2">
@@ -694,7 +694,7 @@ export function WrapColorPicker({
                         progressivePoints: nextPts,
                       });
                     }}
-                    className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#5d4d38] dark:text-[#f0c78c] hover:text-[#252019] dark:hover:text-white cursor-pointer"
+                    className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#304bb6] dark:text-[#c2ceff] hover:text-[#182139] dark:hover:text-white cursor-pointer"
                   >
                     <Plus className="w-3 h-3" />
                     <span>Point</span>
@@ -723,7 +723,7 @@ export function WrapColorPicker({
               {/* 2D Interactive Bezier Spline Gradient Surface */}
               <div
                 ref={splineBoxRef}
-                className="relative w-full h-36 rounded-xl border border-[#c4b8a1]/60 overflow-hidden touch-none select-none shadow-inner"
+                className="relative w-full h-36 rounded-xl border border-[#b7c3d9]/60 overflow-hidden touch-none select-none shadow-inner"
               >
                 <canvas
                   ref={splinePreviewCanvasRef}
@@ -816,7 +816,7 @@ export function WrapColorPicker({
                       left: `${activePointHandles.inX * 100}%`,
                       top: `${activePointHandles.inY * 100}%`,
                     }}
-                    className="absolute -translate-x-1/2 -translate-y-1/2 w-3 h-3 rotate-45 bg-white dark:bg-[#1f2226] border border-[#252019] dark:border-white shadow cursor-grab active:cursor-grabbing z-10"
+                    className="absolute -translate-x-1/2 -translate-y-1/2 w-3 h-3 rotate-45 bg-white dark:bg-[#202a40] border border-[#182139] dark:border-white shadow cursor-grab active:cursor-grabbing z-10"
                   />
                 )}
 
@@ -857,7 +857,7 @@ export function WrapColorPicker({
                       left: `${activePointHandles.outX * 100}%`,
                       top: `${activePointHandles.outY * 100}%`,
                     }}
-                    className="absolute -translate-x-1/2 -translate-y-1/2 w-3 h-3 rotate-45 bg-white dark:bg-[#1f2226] border border-[#252019] dark:border-white shadow cursor-grab active:cursor-grabbing z-10"
+                    className="absolute -translate-x-1/2 -translate-y-1/2 w-3 h-3 rotate-45 bg-white dark:bg-[#202a40] border border-[#182139] dark:border-white shadow cursor-grab active:cursor-grabbing z-10"
                   />
                 )}
 
@@ -905,7 +905,7 @@ export function WrapColorPicker({
                         backgroundColor: pt.color,
                       }}
                       className={`absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full border-2 border-white flex items-center justify-center shadow-md cursor-grab active:cursor-grabbing z-20 ${
-                        selected ? 'ring-2 ring-[#252019] scale-115' : 'ring-1 ring-black/45'
+                        selected ? 'ring-2 ring-[#182139] scale-115' : 'ring-1 ring-black/45'
                       }`}
                     />
                   );
@@ -913,7 +913,7 @@ export function WrapColorPicker({
               </div>
 
               {/* Spline Point Readout & Diffusion Softness */}
-              <div className="flex items-center justify-between gap-2 text-[10px] text-[#574e41] dark:text-[#ece8e0]">
+              <div className="flex items-center justify-between gap-2 text-[10px] text-[#46546e] dark:text-[#e0e7f4]">
                 <span className="font-mono">
                   Pt {activePointIdx + 1} · {Math.round((activePoint?.x ?? 0.5) * 100)}%,{' '}
                   {Math.round((activePoint?.y ?? 0.5) * 100)}%
@@ -933,7 +933,7 @@ export function WrapColorPicker({
                         progressiveSmoothness: parseFloat(e.target.value),
                       })
                     }
-                    className="flex-1 accent-[#5d4d38] dark:accent-[#c99a5b] cursor-pointer"
+                    className="flex-1 accent-[#304bb6] dark:accent-[#91a5ff] cursor-pointer"
                   />
                 </label>
               </div>
@@ -1008,7 +1008,7 @@ export function WrapColorPicker({
           </div>
 
           {/* Selected Color Readouts (hex / rgb / hsl matching reference) */}
-          <div className="space-y-1 text-[11px] text-[#252019] dark:text-white pt-0.5">
+          <div className="space-y-1 text-[11px] text-[#182139] dark:text-white pt-0.5">
             <div className="flex items-center justify-between gap-2">
               <div className="font-semibold text-xs">
                 {mode === 'gradient'
@@ -1023,8 +1023,8 @@ export function WrapColorPicker({
                   onClick={handleSampleClick}
                   className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[11px] font-semibold transition-colors cursor-pointer ${
                     isSamplingThisPicker
-                      ? 'bg-[#5d4d38] dark:bg-[#8a6534] border-[#493c2b] text-white'
-                      : 'bg-[#f3eee3] dark:bg-[#141619] border-[#d6ccb8] dark:border-[#323842] text-[#3d352a] dark:text-white hover:bg-[#e7dfd0] dark:hover:bg-[#2e343d]'
+                      ? 'bg-[#304bb6] dark:bg-[#344ec0] border-[#263b94] text-white'
+                      : 'bg-[#e9eef7] dark:bg-[#141a2b] border-[#cbd4e5] dark:border-[#34425d] text-[#3d352a] dark:text-white hover:bg-[#e7dfd0] dark:hover:bg-[#2e343d]'
                   }`}
                 >
                   {isSamplingThisPicker ? (
@@ -1041,9 +1041,9 @@ export function WrapColorPicker({
                 </button>
               )}
             </div>
-            <div className="font-mono text-[#544c40] dark:text-[#f0ede6] space-y-0.5 tabular-nums">
+            <div className="font-mono text-[#43516a] dark:text-[#e8eef9] space-y-0.5 tabular-nums">
               <div className="flex items-center gap-1.5">
-                <span className="text-[#736858] dark:text-[#d4d0c8]">hex:</span>
+                <span className="text-[#596982] dark:text-[#c2cde1]">hex:</span>
                 <input
                   type="text"
                   value={hexDraft}
@@ -1059,20 +1059,20 @@ export function WrapColorPicker({
                     setHexDraft(clean);
                     if (clean !== activeHex) handleWheelOrSliderColor(clean);
                   }}
-                  className="bg-[#f3eee3] dark:bg-[#141619] px-1.5 py-0.5 rounded text-[#252019] dark:text-white w-20 focus:outline-none focus:ring-1 focus:ring-[#5d4d38]"
+                  className="bg-[#e9eef7] dark:bg-[#141a2b] px-1.5 py-0.5 rounded text-[#182139] dark:text-white w-20 focus:outline-none focus:ring-1 focus:ring-[#304bb6]"
                 />
               </div>
               <div>
-                <span className="text-[#736858] dark:text-[#d4d0c8]">rgb:</span> rgb({rgbR}, {rgbG}, {rgbB})
+                <span className="text-[#596982] dark:text-[#c2cde1]">rgb:</span> rgb({rgbR}, {rgbG}, {rgbB})
               </div>
               <div>
-                <span className="text-[#736858] dark:text-[#d4d0c8]">hsl:</span> hsl({hslH}, {hslS}%, {hslL}%)
+                <span className="text-[#596982] dark:text-[#c2cde1]">hsl:</span> hsl({hslH}, {hslS}%, {hslL}%)
               </div>
             </div>
           </div>
 
           {quickSwatches && quickSwatches.length > 0 && (
-            <div className="pt-2 border-t border-[#ebe4d5] dark:border-[#2d3138] flex items-center gap-1.5 flex-wrap">
+            <div className="pt-2 border-t border-[#dce4f2] dark:border-[#303d56] flex items-center gap-1.5 flex-wrap">
               {quickSwatches.map((hex) => (
                 <button
                   key={hex}
@@ -1081,8 +1081,8 @@ export function WrapColorPicker({
                   aria-label={`Use swatch ${hex}`}
                   className={`w-5 h-5 rounded-md border cursor-pointer transition-transform ${
                     activeHex.toLowerCase() === hex.toLowerCase()
-                      ? 'border-[#252019] dark:border-white ring-2 ring-[#5d4d38]/30 scale-105'
-                      : 'border-[#c4b8a1]/50 dark:border-[#3f4550] hover:scale-105'
+                      ? 'border-[#182139] dark:border-white ring-2 ring-[#304bb6]/30 scale-105'
+                      : 'border-[#b7c3d9]/50 dark:border-[#445471] hover:scale-105'
                   }`}
                   style={{ backgroundColor: hex }}
                 />
