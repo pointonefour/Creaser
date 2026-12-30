@@ -996,3 +996,142 @@ html.dark .fold-stitches g { stroke: #899fff; }
 html.fc-reduce-motion .fold-stitches g,
 html.fc-reduce-motion .guide-red,
 html.fc-reduce-motion .guide-green { animation: none; }
+
+/* Figma-inspired flat sharp-edge Wrap Studio panels (zero rounded squares) */
+.wrap-figma-panel {
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #f5f7fc;
+  color: #182139;
+}
+html.dark .wrap-figma-panel {
+  background: #141b2d;
+  color: #edf2fb;
+}
+.wrap-figma-panel button:not(.rounded-full),
+.wrap-figma-panel input,
+.wrap-figma-panel select,
+.wrap-figma-panel textarea,
+.wrap-figma-panel section,
+.wrap-figma-panel article {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.wrap-figma-panel section {
+  background: transparent !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 1px solid #d5ddec !important;
+  margin: 0 !important;
+}
+html.dark .wrap-figma-panel section {
+  border-bottom-color: #26314c !important;
+}
+.wrap-figma-panel section > [role="button"] {
+  background: transparent !important;
+  padding: 10px 14px !important;
+  border: 0 !important;
+}
+.wrap-figma-panel section > [role="button"]:hover {
+  background: rgba(48, 75, 182, 0.045) !important;
+}
+html.dark .wrap-figma-panel section > [role="button"]:hover {
+  background: rgba(145, 165, 255, 0.06) !important;
+}
+.wrap-figma-panel input:not([type="range"]):not([type="checkbox"]):not([type="color"]),
+.wrap-figma-panel select,
+.wrap-figma-panel textarea {
+  background: transparent !important;
+  border-color: #cbd4e5 !important;
+}
+.wrap-figma-panel input:not([type="range"]):not([type="checkbox"]):not([type="color"]):hover,
+.wrap-figma-panel select:hover,
+.wrap-figma-panel textarea:hover {
+  border-color: #8ea0c7 !important;
+}
+.wrap-figma-panel input:not([type="range"]):not([type="checkbox"]):not([type="color"]):focus,
+.wrap-figma-panel select:focus,
+.wrap-figma-panel textarea:focus {
+  border-color: #304bb6 !important;
+  outline: none !important;
+}
+html.dark .wrap-figma-panel input:not([type="range"]):not([type="checkbox"]):not([type="color"]),
+html.dark .wrap-figma-panel select,
+html.dark .wrap-figma-panel textarea {
+  border-color: #2d3b59 !important;
+}
+html.dark .wrap-figma-panel input:not([type="range"]):not([type="checkbox"]):not([type="color"]):hover,
+html.dark .wrap-figma-panel select:hover,
+html.dark .wrap-figma-panel textarea:hover {
+  border-color: #4f6493 !important;
+}
+html.dark .wrap-figma-panel input:not([type="range"]):not([type="checkbox"]):not([type="color"]):focus,
+html.dark .wrap-figma-panel select:focus,
+html.dark .wrap-figma-panel textarea:focus {
+  border-color: #91a5ff !important;
+}
+.wrap-figma-toolbar {
+  background: #f5f7fc !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border-bottom: 1px solid #d5ddec !important;
+}
+html.dark .wrap-figma-toolbar {
+  background: #141b2d !important;
+  border-bottom-color: #26314c !important;
+}
+.wrap-figma-toolbar button,
+.wrap-figma-toolbar > div > div {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.wrap-layer-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 10px 0 8px;
+  font-size: 12px;
+  line-height: 1.25;
+  color: #2c3a57;
+  cursor: pointer;
+  user-select: none;
+  border-left: 2px solid transparent;
+  transition: background-color 110ms ease, color 110ms ease;
+}
+.wrap-layer-row:hover {
+  background: rgba(48, 75, 182, 0.06);
+  color: #182139;
+}
+.wrap-layer-row.is-selected {
+  background: #e1e8fa;
+  border-left-color: #304bb6;
+  color: #182139;
+  font-weight: 500;
+}
+html.dark .wrap-layer-row {
+  color: #cbd5ec;
+}
+html.dark .wrap-layer-row:hover {
+  background: rgba(145, 165, 255, 0.09);
+  color: #ffffff;
+}
+html.dark .wrap-layer-row.is-selected {
+  background: #223055;
+  border-left-color: #91a5ff;
+  color: #ffffff;
+}
+.wrap-layer-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.wrap-layer-row:hover .wrap-layer-actions,
+.wrap-layer-row:focus-within .wrap-layer-actions,
+.wrap-layer-row.is-selected .wrap-layer-actions,
+.wrap-layer-actions.always-show {
+  opacity: 1;
+}

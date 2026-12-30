@@ -3599,7 +3599,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
           : simProgress < 53
             ? 'Phase 2 · Rolling Side Wings & Locking Dust Flaps'
             : simProgress < 64
-              ? 'Phase 3 · Seating Compartment Insert'
+              ? 'Phase 3 · Seating Insert'
               : simProgress < 82
                 ? (params.reftLockType ?? 'tabs') === 'cherry'
                   ? 'Phase 4 · Folding Cherry Locks & Lid Dust Flaps'
@@ -3615,7 +3615,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
             : simProgress < 48
               ? 'Phase 2 · Standing Upright & Crash-Locking Bottom'
               : simProgress < 60
-                ? 'Phase 3 · Seating Compartment Insert'
+                ? 'Phase 3 · Seating Insert'
                 : simProgress < 78
                   ? 'Phase 4 · Closing Roof & Meeting Carry Handles'
                   : simProgress < 100
@@ -3657,7 +3657,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                     : simProgress < 58
                       ? 'Phase 2 · Tucking Dust Flaps'
                       : simProgress < 74
-                        ? 'Phase 3 · Seating Compartment & Bottom Closure'
+                        ? 'Phase 3 · Seating Insert & Bottom Closure'
                         : simProgress < 100
                           ? 'Phase 4 · Closing Top Tuck Lid'
                           : params.rteBottomSeal === 'glued'
@@ -3667,7 +3667,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
               ? simProgress < 48
                 ? 'Phase 1 · Folding Drawer & Rigid Sleeve'
                 : simProgress < 64
-                  ? 'Phase 2 · Staged Lift & Seat Compartment'
+                  ? 'Phase 2 · Staged Lift & Seat Insert'
                   : simProgress < 82
                     ? 'Phase 3 · Exiting & Aligning Normal to Opening'
                     : simProgress < 100
@@ -3677,7 +3677,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                 ? simProgress < 50
                   ? 'Phase 1 · Folding Inner Tray & Spine Hinges'
                   : simProgress < 78
-                    ? 'Phase 2 · Seating Tray & Compartment'
+                    ? 'Phase 2 · Seating Tray & Insert'
                     : simProgress < 100
                       ? 'Phase 3 · Closing Book Cover & Magnetic Flap'
                       : 'Assembled Magnetic Book Box'
@@ -3826,7 +3826,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Compartment</span>
+                <span>Insert</span>
               </button>
 
               <button
@@ -4259,7 +4259,7 @@ material.specularColorBlended = mix(material.specularColor, material.diffuseColo
           {compartmentMode === 'paper' && showCompartment && paperBodies && paperBodies.length > 1 && (
             <CollapsiblePanel
               panelId="assembly3d.legend"
-              title="Compartment Assembly"
+              title="Insert Assembly"
               priority="high"
               summary={`${paperBodies.filter((b) => b.visible).length}/${paperBodies.length}`}
             >

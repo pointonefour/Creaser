@@ -12,7 +12,6 @@ import {
   Maximize2,
   Minus,
   Plus,
-  Sparkles,
   Box,
   Download,
   FileDown,
@@ -44,6 +43,9 @@ import {
   Table2,
   ClipboardList,
   Info,
+  ChevronDown,
+  ChevronRight,
+  Frame,
 } from 'lucide-react';
 import {
   BoxParams,
@@ -216,6 +218,10 @@ export function WrapDesignView({
   const [redoStack, setRedoStack] = useState<WrapSurfaceDesign[]>([]);
   const [dragLayerIdx, setDragLayerIdx] = useState<number | null>(null);
   const [dropLayerSlot, setDropLayerSlot] = useState<number | null>(null);
+  const [editingLayerId, setEditingLayerId] = useState<string | null>(null);
+  const [editingLayerDraft, setEditingLayerDraft] = useState('');
+  const [panelsExpanded, setPanelsExpanded] = useState(true);
+  const [layersExpanded, setLayersExpanded] = useState(true);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [mobileTab, setMobileTab] = useState<'stock' | 'add' | 'templates' | 'edit' | 'layers'>('add');
   const [viewBox, setViewBox] = useState<{ x: number; y: number; w: number; h: number }>({
@@ -245,7 +251,8 @@ export function WrapDesignView({
   const svgInputRef = useRef<HTMLInputElement>(null);
   const fontInputRef = useRef<HTMLInputElement>(null);
   const txtInputRef = useRef<HTMLInputElement>(null);
-  const layerListRef = useRef<HTMLDivElement>(null);
+  const desktopLayerListRef = useRef<HTMLDivElement>(null);
+  const mobileLayerListRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragMode | null>(null);
   const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
   const pinchStateRef = useRef<{
@@ -1260,14 +1267,14 @@ export function WrapDesignView({
     });
   };
 
-  const startLayerDrag = (displayIdx: number, e: React.PointerEvent<HTMLButtonElement>) => {
+  const startLayerDrag = (displayIdx: number, e: React.PointerEvent<HTMLButtonElement>, forMobile: boolean) => {
     e.stopPropagation();
     e.preventDefault();
     setDragLayerIdx(displayIdx);
     setDropLayerSlot(displayIdx);
 
     const resolveSlot = (clientY: number) => {
-      const container = layerListRef.current;
+      const container = forMobile ? mobileLayerListRef.current : desktopLayerListRef.current;
       if (!container) return displayIdx;
       const rows = Array.from(container.querySelectorAll<HTMLElement>('[data-layer-row]'));
       for (let i = 0; i < rows.length; i++) {
@@ -1340,11 +1347,168 @@ export function WrapDesignView({
     },
   ];
 
+  const renderLayerIcon = (el: WrapElement) => {
+    const cls = 'w-3.5 h-3.5 shrink-0 opacity-75';
+    if (el.codeMeta) {
+      return el.codeMeta.kind === 'barcode'
+        ? <ScanBarcode className={cls} aria-hidden="true" />
+        : <QrCode className={cls} aria-hidden="true" />;
+    }
+    if (el.contentBlock) {
+      if (el.contentBlock.kind === 'ingredients') return <Table2 className={cls} aria-hidden="true" />;
+      if (el.contentBlock.kind === 'directions') return <ClipboardList className={cls} aria-hidden="true" />;
+      return <Info className={cls} aria-hidden="true" />;
+    }
+    if (el.kind === 'text') return <Type className={cls} aria-hidden="true" />;
+    if (el.kind === 'image') return <ImageIcon className={cls} aria-hidden="true" />;
+    if (el.kind === 'ellipse') return <Circle className={cls} aria-hidden="true" />;
+    if (el.kind === 'line') return <Minus className={cls} aria-hidden="true" />;
+    return <Square className={cls} aria-hidden="true" />;
+  };
+
+  const renderLayerRowList = (forMobile: boolean) => {
+    if (design.elements.length === 0) {
+      return (
+        <div className="px-3.5 py-4 space-y-2">
+          <p className="text-[11px] leading-relaxed text-[#596982] dark:text-[#98a8c7]">
+            No layers on {layout.partCode} yet. Use Tools on the left to add artwork, or start with a sample layout.
+          </p>
+          <button
+            type="button"
+            onClick={handleApplySample}
+            className="text-[11px] font-medium text-[#304bb6] dark:text-[#a5b5ff] hover:underline cursor-pointer"
+          >
+            Load sample artwork
+          </button>
+        </div>
+      );
+    }
+    return (
+      <div ref={forMobile ? mobileLayerListRef : desktopLayerListRef} className="py-1">
+        {[...design.elements].reverse().map((el, displayIdx) => {
+          const displayName =
+            el.kind === 'text'
+              ? (el.label || el.text?.split('\n')[0] || 'Text')
+              : (el.label || el.kind);
+          const isSelected = selectedId === el.id;
+          const isEditing = editingLayerId === el.id;
+          const keepActions = Boolean(el.locked || el.hidden || isSelected);
+          return (
+            <React.Fragment key={el.id}>
+              {dragLayerIdx !== null && dropLayerSlot === displayIdx && dragLayerIdx !== displayIdx && (
+                <div className="h-[2px] bg-[#304bb6] dark:bg-[#91a5ff] mx-2" />
+              )}
+              <div
+                data-layer-row={displayIdx}
+                onClick={() => setSelectedId(el.id)}
+                className={`wrap-layer-row ${isSelected ? 'is-selected' : ''} ${el.hidden ? 'opacity-45' : ''} ${dragLayerIdx === displayIdx ? 'opacity-40' : ''}`}
+              >
+                <button
+                  type="button"
+                  onPointerDown={(e) => startLayerDrag(displayIdx, e, forMobile)}
+                  aria-label="Drag to reorder layer"
+                  title="Drag to reorder"
+                  className="p-0.5 -ml-0.5 text-[#7a89a8] dark:text-[#7c8eb2] hover:text-[#182139] dark:hover:text-white cursor-grab active:cursor-grabbing touch-none shrink-0"
+                >
+                  <GripVertical className="w-3 h-3" />
+                </button>
+                <span className={isSelected ? 'text-[#304bb6] dark:text-[#a5b5ff]' : 'text-[#596982] dark:text-[#8ea0c7]'}>
+                  {renderLayerIcon(el)}
+                </span>
+                {isEditing ? (
+                  <input
+                    type="text"
+                    autoFocus
+                    value={editingLayerDraft}
+                    onClick={(e) => e.stopPropagation()}
+                    onChange={(e) => setEditingLayerDraft(e.target.value)}
+                    onBlur={() => {
+                      const trimmed = editingLayerDraft.trim();
+                      if (trimmed) updateElement(el.id, { label: trimmed });
+                      setEditingLayerId(null);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        const trimmed = editingLayerDraft.trim();
+                        if (trimmed) updateElement(el.id, { label: trimmed });
+                        setEditingLayerId(null);
+                      } else if (e.key === 'Escape') {
+                        setEditingLayerId(null);
+                      }
+                    }}
+                    className="flex-1 min-w-0 h-5 px-1 text-[12px] text-[#182139] dark:text-white bg-white dark:bg-[#1e2945] border border-[#304bb6] dark:border-[#91a5ff] focus:outline-none"
+                  />
+                ) : (
+                  <span
+                    onDoubleClick={(e) => {
+                      e.stopPropagation();
+                      setEditingLayerId(el.id);
+                      setEditingLayerDraft(displayName);
+                    }}
+                    title={`${displayName} (double-click to rename)`}
+                    className="truncate flex-1"
+                  >
+                    {displayName}
+                  </span>
+                )}
+                <div className={`wrap-layer-actions ${keepActions ? 'always-show' : ''}`}>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      updateElement(el.id, { locked: !el.locked });
+                    }}
+                    title={el.locked ? 'Unlock layer' : 'Lock layer'}
+                    aria-label={el.locked ? 'Unlock layer' : 'Lock layer'}
+                    className="p-0.5 text-[#596982] dark:text-[#98a8c7] hover:text-[#182139] dark:hover:text-white cursor-pointer"
+                  >
+                    {el.locked ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      updateElement(el.id, { hidden: !el.hidden });
+                    }}
+                    title={el.hidden ? 'Show layer' : 'Hide layer'}
+                    aria-label={el.hidden ? 'Show layer' : 'Hide layer'}
+                    className="p-0.5 text-[#596982] dark:text-[#98a8c7] hover:text-[#182139] dark:hover:text-white cursor-pointer"
+                  >
+                    {el.hidden ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      updateDesign((prev) => ({
+                        ...prev,
+                        elements: prev.elements.filter((it) => it.id !== el.id),
+                      }), true);
+                      if (selectedId === el.id) setSelectedId(null);
+                    }}
+                    title="Delete layer"
+                    aria-label="Delete layer"
+                    className="p-0.5 text-[#596982] dark:text-[#98a8c7] hover:text-[#dc2626] dark:hover:text-[#f87171] cursor-pointer"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                  </button>
+                </div>
+              </div>
+            </React.Fragment>
+          );
+        })}
+        {dragLayerIdx !== null && dropLayerSlot === design.elements.length && (
+          <div className="h-[2px] bg-[#304bb6] dark:bg-[#91a5ff] mx-2" />
+        )}
+      </div>
+    );
+  };
+
   const activeMobileTabMeta = mobileTabs.find((t) => t.id === mobileTab) ?? mobileTabs[1];
 
   return (
     <WrapSampleColorContext.Provider value={sampleContextValue}>
-    <div className="flex-1 flex flex-col lg:flex-row gap-2 lg:gap-0 min-w-0 min-h-0 h-full overflow-hidden relative">
+    <div className="flex-1 flex flex-col md:flex-row gap-0 min-w-0 min-h-0 h-full overflow-hidden relative">
       {/* Mobile Bottom Sheet Backdrop */}
       {mobileSheetOpen && (
         <div
@@ -1354,18 +1518,18 @@ export function WrapDesignView({
         />
       )}
 
-      {/* Design Bench Inspector — Left sidebar on lg+, focused slide-up bottom sheet on phones */}
+      {/* Left Rail — Flat Sharp Tools, Stock & Selected Properties (Figma-inspired) */}
       <aside
         data-silhouette-region="wrap-sidebar"
-        className={`order-2 lg:order-1 fixed inset-x-0 bottom-0 z-50 w-full max-h-[68dvh] rounded-t-2xl border-t border-x border-[#b7c3d9] dark:border-[#3d4450] shadow-[0_-12px_36px_rgba(37,32,25,0.22)] pb-[env(safe-area-inset-bottom)] flex flex-col pdf-panel transition-transform duration-200 ease-out lg:static lg:inset-auto lg:z-auto lg:w-[296px] xl:w-[344px] lg:max-h-none lg:shrink-0 lg:rounded-none lg:border-0 lg:border-r lg:border-[#cbd4e5]/70 lg:dark:border-[#303d56] lg:shadow-none lg:bg-transparent lg:pb-0 lg:translate-y-0 lg:pointer-events-auto lg:visible ${
+        className={`wrap-figma-panel order-2 lg:order-1 fixed inset-x-0 bottom-0 z-50 w-full max-h-[68dvh] border-t border-[#cbd4e5] dark:border-[#26314c] pb-[env(safe-area-inset-bottom)] flex flex-col transition-transform duration-200 ease-out lg:static lg:inset-auto lg:z-auto lg:w-[272px] xl:w-[296px] lg:max-h-none lg:shrink-0 lg:border-t-0 lg:border-r lg:border-[#cbd4e5] lg:dark:border-[#26314c] lg:pb-0 lg:translate-y-0 lg:pointer-events-auto lg:visible ${
           mobileSheetOpen
             ? 'translate-y-0 pointer-events-auto visible'
             : 'translate-y-full pointer-events-none invisible lg:pointer-events-auto lg:visible'
         }`}
       >
         {/* Mobile Sheet Grab Handle & Quick Tab Header */}
-        <div className="lg:hidden shrink-0 px-3 pt-2 pb-2 border-b border-[#b7c3d9]/30 dark:border-[#34425d] bg-[#dce4f2]/95 dark:bg-[#262b33]/95 rounded-t-2xl">
-          <div className="mx-auto w-10 h-1 rounded-full bg-[#b7c3d9] dark:bg-[#4a515e] mb-2" />
+        <div className="lg:hidden shrink-0 px-3 pt-2 pb-2 border-b border-[#d5ddec] dark:border-[#26314c] bg-[#eef2fa] dark:bg-[#192136]">
+          <div className="mx-auto w-10 h-[2px] bg-[#a8b6d0] dark:bg-[#445471] mb-2" />
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
               {mobileTabs.map((t) => {
@@ -1413,28 +1577,28 @@ export function WrapDesignView({
           </div>
         </div>
 
-        {/* Scrollable Inspector Content */}
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain divide-y divide-[#b7c3d9]/22">
+        {/* Scrollable Left Tools Content */}
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
         {/* Target UV Sheet & Stock */}
         <div className={mobileTab === 'stock' ? '' : 'hidden lg:block'}>
         <CollapsiblePanel
           panelId="wrap.sheetStock"
-          title="UV Sheet & Paper Stock"
+          title="Page & Stock"
           priority="high"
           autoReveal={mobileSheetOpen && mobileTab === 'stock'}
           summary={`${formatDim(layout.sheetWidth, params.unit, 0)}×${formatDim(layout.sheetHeight, params.unit, 0)} ${params.unit}`}
         >
-          <div className="space-y-3">
-            <div className="flex flex-wrap gap-1 p-1 bg-[#c7d2e8] dark:bg-[#313742] rounded-lg border border-[#b7c3d9]/38 dark:border-[#343a44]">
+          <div className="space-y-3.5">
+            <div className="flex border-b border-[#d5ddec] dark:border-[#26314c]">
               {availableTargets.map((t) => (
                 <button
                   key={t.id}
                   type="button"
                   onClick={() => onChangeTarget(t.id)}
-                  className={`flex-1 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`flex-1 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap cursor-pointer border-b-2 -mb-px ${
                     activeTarget === t.id
-                      ? 'bg-[#e3e9f5] dark:bg-[#23272e] text-[#182139] dark:text-white shadow-xs'
-                      : 'text-[#53627b] dark:text-[#c4cee2] hover:text-[#182139] dark:hover:text-white'
+                      ? 'border-[#304bb6] dark:border-[#91a5ff] text-[#182139] dark:text-white'
+                      : 'border-transparent text-[#596982] dark:text-[#98a8c7] hover:text-[#182139] dark:hover:text-white'
                   }`}
                 >
                   {t.partCode}
@@ -1442,9 +1606,9 @@ export function WrapDesignView({
               ))}
             </div>
 
-            <div className="space-y-2.5 pt-1">
+            <div className="space-y-3">
               <WrapColorPicker
-                label="Wrap Paper Stock"
+                label="Paper Fill"
                 color={design.paperColor}
                 fill={design.paperFill}
                 allowGradients={true}
@@ -1468,35 +1632,42 @@ export function WrapDesignView({
               />
 
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[10px] font-medium text-[#53627b] dark:text-[#c4cee2] px-0.5">
-                  <span>Surface Finish</span>
-                  <span className="text-[#182139] dark:text-white font-semibold">
-                    {SURFACE_FINISH_LIST.find((s) => s.id === design.paperFinish)?.label ?? design.paperFinish}
-                  </span>
-                </div>
-                <div className="grid grid-cols-3 gap-1 p-1 bg-[#c7d2e8] dark:bg-[#313742] rounded-lg border border-[#b7c3d9]/38 dark:border-[#343a44]">
-                  {SURFACE_FINISH_LIST.map((spec) => {
-                    const active = design.paperFinish === spec.id;
-                    return (
-                      <button
+                <label
+                  htmlFor="wrap-paper-finish-select"
+                  className="block text-[11px] text-[#596982] dark:text-[#98a8c7]"
+                >
+                  Finish
+                </label>
+                <div className="flex items-center gap-2">
+                  <span
+                    className="w-4 h-4 border border-black/20 dark:border-white/25 shrink-0"
+                    style={{
+                      backgroundColor:
+                        SURFACE_FINISH_LIST.find((s) => s.id === design.paperFinish)?.swatchHex ?? '#e5e7eb',
+                    }}
+                    aria-hidden="true"
+                  />
+                  <select
+                    id="wrap-paper-finish-select"
+                    value={design.paperFinish}
+                    onChange={(e) =>
+                      updateDesign((prev) => ({
+                        ...prev,
+                        paperFinish: e.target.value as WrapSurfaceDesign['paperFinish'],
+                      }))
+                    }
+                    className="flex-1 min-w-0 h-7 px-2 text-[12px] text-[#182139] dark:text-white border border-[#cbd4e5] dark:border-[#2d3b59] bg-transparent cursor-pointer"
+                  >
+                    {SURFACE_FINISH_LIST.map((spec) => (
+                      <option
                         key={spec.id}
-                        type="button"
-                        title={spec.label}
-                        onClick={() => updateDesign((prev) => ({ ...prev, paperFinish: spec.id }))}
-                        className={`flex items-center gap-1.5 px-1.5 py-1 text-[10.5px] font-medium rounded-md cursor-pointer transition-colors ${
-                          active
-                            ? 'bg-[#e3e9f5] dark:bg-[#1e2229] text-[#182139] dark:text-white font-semibold shadow-xs ring-1 ring-[#303e59]/30 dark:ring-[#a5b5ff]/50'
-                            : 'text-[#5b5244] dark:text-[#dbe4f5] hover:bg-[#e8dfcf]/70 dark:hover:bg-[#3b4250] hover:text-[#182139] dark:hover:text-white'
-                        }`}
+                        value={spec.id}
+                        className="bg-[#f5f7fc] dark:bg-[#141b2d] text-[#182139] dark:text-white"
                       >
-                        <span
-                          className="w-2.5 h-2.5 rounded-[3px] border border-black/25 dark:border-white/25 shrink-0"
-                          style={{ backgroundColor: spec.swatchHex }}
-                        />
-                        <span className="truncate">{spec.shortLabel}</span>
-                      </button>
-                    );
-                  })}
+                        {spec.label}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
             </div>
@@ -1504,138 +1675,95 @@ export function WrapDesignView({
         </CollapsiblePanel>
         </div>
 
-        {/* Add Elements */}
+        {/* Tools */}
         <div className={mobileTab === 'add' ? '' : 'hidden lg:block'}>
         <CollapsiblePanel
           panelId="wrap.addArtwork"
-          title="Place Artwork on UV"
+          title="Tools"
           priority="high"
           autoReveal={mobileSheetOpen && mobileTab === 'add'}
           headerActions={
             <button
               type="button"
               onClick={handleApplySample}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#283b88] dark:text-[#edf2fb] hover:text-[#182139] dark:hover:text-white cursor-pointer"
+              className="text-[11px] font-medium text-[#304bb6] dark:text-[#a5b5ff] hover:underline cursor-pointer"
             >
-              <Sparkles className="w-3 h-3" />
-              <span>Sample Brand</span>
+              Sample
             </button>
           }
         >
-          <div className="grid grid-cols-4 gap-1.5">
-            <button
-              type="button"
-              onClick={() => handleAddText()}
-              className="flex flex-col items-center justify-center gap-1 py-2 px-1 text-[11px] font-medium text-[#222d49] dark:text-white bg-[#e9eef9]/90 dark:bg-[#1f2329]/92 hover:bg-[#cbd5e8] dark:hover:bg-[#343a44] border border-[#b7c3d9]/38 dark:border-[#343a44] rounded-lg cursor-pointer transition-colors"
-            >
-              <Type className="w-4 h-4 text-[#283b88] dark:text-[#edf2fb]" />
-              <span>Text</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="flex flex-col items-center justify-center gap-1 py-2 px-1 text-[11px] font-medium text-[#222d49] dark:text-white bg-[#e9eef9]/90 dark:bg-[#1f2329]/92 hover:bg-[#cbd5e8] dark:hover:bg-[#343a44] border border-[#b7c3d9]/38 dark:border-[#343a44] rounded-lg cursor-pointer transition-colors"
-            >
-              <ImageIcon className="w-4 h-4 text-[#283b88] dark:text-[#edf2fb]" />
-              <span>Image</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => svgInputRef.current?.click()}
-              className="flex flex-col items-center justify-center gap-1 py-2 px-1 text-[11px] font-medium text-[#222d49] dark:text-white bg-[#e9eef9]/90 dark:bg-[#1f2329]/92 hover:bg-[#cbd5e8] dark:hover:bg-[#343a44] border border-[#b7c3d9]/38 dark:border-[#343a44] rounded-lg cursor-pointer transition-colors"
-            >
-              <FileCode2 className="w-4 h-4 text-[#283b88] dark:text-[#edf2fb]" />
-              <span>SVG</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleAddRect}
-              className="flex flex-col items-center justify-center gap-1 py-2 px-1 text-[11px] font-medium text-[#222d49] dark:text-white bg-[#e9eef9]/90 dark:bg-[#1f2329]/92 hover:bg-[#cbd5e8] dark:hover:bg-[#343a44] border border-[#b7c3d9]/38 dark:border-[#343a44] rounded-lg cursor-pointer transition-colors"
-            >
-              <Square className="w-4 h-4 text-amber-600 dark:text-amber-300" />
-              <span>Rect</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleAddEllipse}
-              className="flex flex-col items-center justify-center gap-1 py-2 px-1 text-[11px] font-medium text-[#222d49] dark:text-white bg-[#e9eef9]/90 dark:bg-[#1f2329]/92 hover:bg-[#cbd5e8] dark:hover:bg-[#343a44] border border-[#b7c3d9]/38 dark:border-[#343a44] rounded-lg cursor-pointer transition-colors"
-            >
-              <Circle className="w-4 h-4 text-[#304bb6] dark:text-[#c2ceff]" />
-              <span>Circle</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleAddLine}
-              className="flex flex-col items-center justify-center gap-1 py-2 px-1 text-[11px] font-medium text-[#222d49] dark:text-white bg-[#e9eef9]/90 dark:bg-[#1f2329]/92 hover:bg-[#cbd5e8] dark:hover:bg-[#343a44] border border-[#b7c3d9]/38 dark:border-[#343a44] rounded-lg cursor-pointer transition-colors"
-            >
-              <Minus className="w-4 h-4 text-[#304bb6] dark:text-[#c2ceff]" />
-              <span>Line</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAddCodeElement('qr')}
-              title="Generate scannable QR code for any URL or text"
-              className="flex flex-col items-center justify-center gap-1 py-2 px-1 text-[11px] font-medium text-[#222d49] dark:text-white bg-[#e9eef9]/90 dark:bg-[#1f2329]/92 hover:bg-[#cbd5e8] dark:hover:bg-[#343a44] border border-[#b7c3d9]/38 dark:border-[#343a44] rounded-lg cursor-pointer transition-colors"
-            >
-              <QrCode className="w-4 h-4 text-[#182139] dark:text-white" />
-              <span>QR</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAddCodeElement('barcode')}
-              title="Generate scannable Barcode (Code128 / EAN-13 / UPC)"
-              className="flex flex-col items-center justify-center gap-1 py-2 px-1 text-[11px] font-medium text-[#222d49] dark:text-white bg-[#e9eef9]/90 dark:bg-[#1f2329]/92 hover:bg-[#cbd5e8] dark:hover:bg-[#343a44] border border-[#b7c3d9]/38 dark:border-[#343a44] rounded-lg cursor-pointer transition-colors"
-            >
-              <ScanBarcode className="w-4 h-4 text-[#182139] dark:text-white" />
-              <span>Barcode</span>
-            </button>
+          <div className="grid grid-cols-2 border-y border-[#d5ddec] dark:border-[#26314c]">
+            {[
+              { label: 'Text', icon: <Type className="w-3.5 h-3.5" />, onClick: () => handleAddText() },
+              { label: 'Image', icon: <ImageIcon className="w-3.5 h-3.5" />, onClick: () => fileInputRef.current?.click() },
+              { label: 'SVG', icon: <FileCode2 className="w-3.5 h-3.5" />, onClick: () => svgInputRef.current?.click() },
+              { label: 'Rectangle', icon: <Square className="w-3.5 h-3.5" />, onClick: handleAddRect },
+              { label: 'Circle', icon: <Circle className="w-3.5 h-3.5" />, onClick: handleAddEllipse },
+              { label: 'Line', icon: <Minus className="w-3.5 h-3.5" />, onClick: handleAddLine },
+              { label: 'QR Code', icon: <QrCode className="w-3.5 h-3.5" />, onClick: () => handleAddCodeElement('qr') },
+              { label: 'Barcode', icon: <ScanBarcode className="w-3.5 h-3.5" />, onClick: () => handleAddCodeElement('barcode') },
+            ].map((tool, i) => (
+              <button
+                key={tool.label}
+                type="button"
+                onClick={tool.onClick}
+                className={`flex items-center gap-2 px-2.5 py-2 text-[12px] text-[#2c3a57] dark:text-[#dce4f7] hover:bg-[#e1e8fa] dark:hover:bg-[#223055] hover:text-[#182139] dark:hover:text-white cursor-pointer transition-colors border-b border-[#e3e8f2] dark:border-[#202b44] ${
+                  i % 2 === 0 ? 'border-r border-r-[#e3e8f2] dark:border-r-[#202b44]' : ''
+                }`}
+              >
+                <span className="text-[#304bb6] dark:text-[#91a5ff] shrink-0">{tool.icon}</span>
+                <span className="truncate">{tool.label}</span>
+              </button>
+            ))}
           </div>
-          <div className="mt-2 pt-2 border-t border-[#b7c3d9]/28">
-            <span className="block text-[10px] font-semibold uppercase tracking-[0.06em] text-[#7a6f5f] dark:text-[#d0ccc4] mb-1.5">
-              Packaging Containers
-            </span>
-            <div className="grid grid-cols-3 gap-1.5">
+
+          <div className="mt-3">
+            <div className="text-[11px] font-medium text-[#596982] dark:text-[#98a8c7] mb-1">
+              Content Blocks
+            </div>
+            <div className="divide-y divide-[#e3e8f2] dark:divide-[#202b44] border-y border-[#d5ddec] dark:border-[#26314c]">
               <button
                 type="button"
                 onClick={() => handleAddContentBlock('ingredients')}
-                className="flex flex-col items-center justify-center gap-1 py-1.5 px-1 text-[10px] font-medium text-[#222d49] dark:text-white bg-[#e9eef9]/90 dark:bg-[#1f2329]/92 hover:bg-[#cbd5e8] dark:hover:bg-[#343a44] border border-[#b7c3d9]/38 dark:border-[#343a44] rounded-lg cursor-pointer transition-colors"
+                className="w-full flex items-center gap-2 px-2.5 py-1.5 text-[12px] text-[#2c3a57] dark:text-[#dce4f7] hover:bg-[#e1e8fa] dark:hover:bg-[#223055] cursor-pointer"
               >
-                <Table2 className="w-3.5 h-3.5 text-[#304bb6] dark:text-[#c2ceff]" />
-                <span>Ingredients</span>
+                <Table2 className="w-3.5 h-3.5 text-[#304bb6] dark:text-[#91a5ff]" />
+                <span>Ingredients Table</span>
               </button>
               <button
                 type="button"
                 onClick={() => handleAddContentBlock('directions')}
-                className="flex flex-col items-center justify-center gap-1 py-1.5 px-1 text-[10px] font-medium text-[#222d49] dark:text-white bg-[#e9eef9]/90 dark:bg-[#1f2329]/92 hover:bg-[#cbd5e8] dark:hover:bg-[#343a44] border border-[#b7c3d9]/38 dark:border-[#343a44] rounded-lg cursor-pointer transition-colors"
+                className="w-full flex items-center gap-2 px-2.5 py-1.5 text-[12px] text-[#2c3a57] dark:text-[#dce4f7] hover:bg-[#e1e8fa] dark:hover:bg-[#223055] cursor-pointer"
               >
-                <ClipboardList className="w-3.5 h-3.5 text-[#304bb6] dark:text-[#c2ceff]" />
+                <ClipboardList className="w-3.5 h-3.5 text-[#304bb6] dark:text-[#91a5ff]" />
                 <span>Directions</span>
               </button>
               <button
                 type="button"
                 onClick={() => handleAddContentBlock('about')}
-                className="flex flex-col items-center justify-center gap-1 py-1.5 px-1 text-[10px] font-medium text-[#222d49] dark:text-white bg-[#e9eef9]/90 dark:bg-[#1f2329]/92 hover:bg-[#cbd5e8] dark:hover:bg-[#343a44] border border-[#b7c3d9]/38 dark:border-[#343a44] rounded-lg cursor-pointer transition-colors"
+                className="w-full flex items-center gap-2 px-2.5 py-1.5 text-[12px] text-[#2c3a57] dark:text-[#dce4f7] hover:bg-[#e1e8fa] dark:hover:bg-[#223055] cursor-pointer"
               >
-                <Info className="w-3.5 h-3.5 text-[#304bb6] dark:text-[#c2ceff]" />
-                <span>About</span>
+                <Info className="w-3.5 h-3.5 text-[#304bb6] dark:text-[#91a5ff]" />
+                <span>About Copy</span>
               </button>
             </div>
           </div>
-          <div className="mt-2 grid grid-cols-2 gap-1.5">
+
+          <div className="mt-3 flex items-center justify-between gap-2 text-[11px] pt-2 border-t border-[#d5ddec] dark:border-[#26314c]">
             <button
               type="button"
               onClick={() => fontInputRef.current?.click()}
-              className="inline-flex items-center justify-center gap-1.5 py-1.5 px-2 text-[11px] font-medium text-[#222d49] dark:text-white bg-[#e2e9fa] dark:bg-[#262b33] hover:bg-[#e1d6c1] dark:hover:bg-[#343a44] border border-[#b7c3d9]/45 dark:border-[#3a404a] rounded-lg cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-[#304bb6] dark:text-[#a5b5ff] hover:underline cursor-pointer"
             >
-              <Upload className="w-3.5 h-3.5" />
+              <Upload className="w-3 h-3" />
               <span>Local Font</span>
             </button>
             <button
               type="button"
               onClick={() => txtInputRef.current?.click()}
-              className="inline-flex items-center justify-center gap-1.5 py-1.5 px-2 text-[11px] font-medium text-[#222d49] dark:text-white bg-[#e2e9fa] dark:bg-[#262b33] hover:bg-[#e1d6c1] dark:hover:bg-[#343a44] border border-[#b7c3d9]/45 dark:border-[#3a404a] rounded-lg cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-[#304bb6] dark:text-[#a5b5ff] hover:underline cursor-pointer"
             >
-              <FileText className="w-3.5 h-3.5" />
+              <FileText className="w-3 h-3" />
               <span>Import .TXT</span>
             </button>
           </div>
@@ -1694,14 +1822,14 @@ export function WrapDesignView({
                   setSelectedId(null);
                   closeSheetOnMobile();
                 }}
-                className="group text-left rounded-lg border border-[#cbd4e5] dark:border-[#34425d] hover:border-[#304bb6] dark:hover:border-[#91a5ff] overflow-hidden bg-[#f5f7fc] dark:bg-[#192136] cursor-pointer transition-all"
+                className="group text-left border border-[#cbd4e5] dark:border-[#34425d] hover:border-[#304bb6] dark:hover:border-[#91a5ff] overflow-hidden bg-[#f5f7fc] dark:bg-[#192136] cursor-pointer transition-all"
               >
                 <div
                   className="h-11 px-2 flex flex-col justify-center relative"
                   style={{ backgroundColor: tpl.previewBg }}
                 >
                   <span
-                    className="w-6 h-1 rounded-full mb-1"
+                    className="w-6 h-[3px] mb-1"
                     style={{ backgroundColor: tpl.previewAccent }}
                   />
                   <span
@@ -2743,103 +2871,64 @@ export function WrapDesignView({
         )}
         </div>
 
-        {/* Artwork Layers (Low Priority Dropdown) */}
-        <div className={mobileTab === 'layers' ? '' : 'hidden lg:block'}>
-        <CollapsiblePanel
-          panelId="wrap.layers"
-          title="Placed Artwork"
-          priority="low"
-          autoReveal={mobileSheetOpen && mobileTab === 'layers'}
-          summary={`${design.elements.length}`}
-          headerActions={
-            design.elements.length > 0 ? (
+        {/* Mobile Layers Tab (mirrors right desktop Layers rail) */}
+        <div className={mobileTab === 'layers' ? 'lg:hidden' : 'hidden'}>
+          <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-[#d5ddec] dark:border-[#26314c]">
+            <span className="text-xs font-semibold text-[#182139] dark:text-white">
+              Layers <span className="ml-1 font-normal text-[#596982] dark:text-[#98a8c7]">{design.elements.length}</span>
+            </span>
+            {design.elements.length > 0 && (
               <button
                 type="button"
                 onClick={() => {
                   updateDesign((prev) => ({ ...prev, elements: [] }));
                   setSelectedId(null);
                 }}
-                className="text-[11px] text-[#53627b] dark:text-[#c4cee2] hover:text-red-600 cursor-pointer"
+                className="text-[11px] text-[#596982] dark:text-[#98a8c7] hover:text-[#dc2626] cursor-pointer"
               >
-                Clear All
+                Clear
               </button>
-            ) : undefined
-          }
-        >
-          {design.elements.length === 0 ? (
-            <p className="text-[11px] text-[#53627b] dark:text-[#c4cee2]">
-              No artwork placed on {layout.partCode} yet. Add text, upload a logo, or load a sample brand layout.
-            </p>
-          ) : (
-            <div ref={layerListRef} className="space-y-1">
-              {[...design.elements].reverse().map((el, displayIdx) => (
-                <React.Fragment key={el.id}>
-                  {dragLayerIdx !== null && dropLayerSlot === displayIdx && dragLayerIdx !== displayIdx && (
-                    <div className="h-0.5 rounded-full bg-[#304bb6] dark:bg-[#344ec0] mx-1" />
-                  )}
-                  <div
-                    data-layer-row={displayIdx}
-                    onClick={() => setSelectedId(el.id)}
-                    className={`w-full px-1.5 py-1.5 rounded-lg border text-left text-xs flex items-center justify-between gap-1 cursor-pointer select-none transition-opacity ${
-                      selectedId === el.id
-                        ? 'bg-[#e3e9f5] dark:bg-[#23272e] border-[#303e59]/55 dark:border-[#91a5ff]/70 text-[#182139] dark:text-white'
-                        : 'bg-[#e9eef9]/90 dark:bg-[#1f2329]/92 border-[#b7c3d9]/38 dark:border-[#343a44] text-[#303e59] dark:text-[#f2f0ec] hover:bg-[#cbd5e8] dark:hover:bg-[#343a44]'
-                    } ${el.hidden ? 'opacity-50' : ''} ${dragLayerIdx === displayIdx ? 'opacity-45 ring-1 ring-[#304bb6]' : ''}`}
-                  >
-                    <button
-                      type="button"
-                      onPointerDown={(e) => startLayerDrag(displayIdx, e)}
-                      aria-label="Drag to reorder layer"
-                      title="Drag to reorder"
-                      className="p-0.5 text-[#8a7d6a] dark:text-[#c8c4bc] hover:text-[#182139] dark:hover:text-white cursor-grab active:cursor-grabbing touch-none shrink-0"
-                    >
-                      <GripVertical className="w-3.5 h-3.5" />
-                    </button>
-                    <span className="truncate font-medium flex-1">
-                      {el.kind === 'text' ? el.text?.split('\n')[0] : el.label || el.kind}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        updateElement(el.id, { locked: !el.locked });
-                      }}
-                      title={el.locked ? 'Unlock layer' : 'Lock layer'}
-                      className="p-0.5 text-[#596982] dark:text-[#c2cde1] hover:text-[#182139] dark:hover:text-white cursor-pointer"
-                    >
-                      {el.locked ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3 opacity-50" />}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        updateElement(el.id, { hidden: !el.hidden });
-                      }}
-                      title={el.hidden ? 'Show layer' : 'Hide layer'}
-                      className="p-0.5 text-[#596982] dark:text-[#c2cde1] hover:text-[#182139] dark:hover:text-white cursor-pointer"
-                    >
-                      {el.hidden ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3 opacity-60" />}
-                    </button>
-                  </div>
-                </React.Fragment>
-              ))}
-              {dragLayerIdx !== null && dropLayerSlot === design.elements.length && (
-                <div className="h-0.5 rounded-full bg-[#304bb6] dark:bg-[#344ec0] mx-1" />
-              )}
-            </div>
-          )}
-        </CollapsiblePanel>
+            )}
+          </div>
+          {renderLayerRowList(true)}
+          <div className="flex items-center justify-between px-3.5 py-2 border-y border-[#d5ddec] dark:border-[#26314c]">
+            <span className="text-xs font-semibold text-[#182139] dark:text-white">UV Panels</span>
+            <span className="text-[11px] text-[#596982] dark:text-[#98a8c7] tabular-nums">{layout.panels.length}</span>
+          </div>
+          <div className="py-1">
+            {layout.panels.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => {
+                  if (selectedEl) {
+                    updateElement(selectedEl.id, {
+                      x: Number((p.x + p.w / 2).toFixed(2)),
+                      y: Number((p.y + p.h / 2).toFixed(2)),
+                    });
+                  }
+                }}
+                className={`wrap-layer-row w-full text-left ${selectedEl ? 'cursor-pointer' : 'cursor-default opacity-80'}`}
+              >
+                <Frame className="w-3.5 h-3.5 shrink-0 text-[#304bb6] dark:text-[#91a5ff] opacity-80" aria-hidden="true" />
+                <span className="truncate flex-1">{p.label}</span>
+                <span className="text-[10px] font-mono tabular-nums text-[#596982] dark:text-[#8ea0c7] shrink-0">
+                  {formatDim(p.w, params.unit, 0)}×{formatDim(p.h, params.unit, 0)}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
         </div>
       </aside>
 
-      {/* Main UV Map Artboard Viewport — Hero first on phones! */}
+      {/* Main UV Map Artboard Viewport — Hero center column */}
       <div
         data-silhouette-region="wrap-canvas"
-        className="order-1 lg:order-2 flex-1 flex flex-col gap-1.5 lg:gap-0 min-w-0 min-h-0"
+        className="order-1 md:order-2 flex-1 flex flex-col gap-0 min-w-0 min-h-0"
       >
-        {/* Toolbar */}
-        <div className="pdf-mint-pill rounded-[14px] lg:rounded-none lg:border-0 lg:border-b lg:border-[#cbd4e5]/70 lg:dark:border-[#303d56] lg:shadow-none px-2.5 sm:px-3.5 py-1.5 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5 shrink-0 w-full max-w-full min-w-0">
+        {/* Flat Sharp Toolbar */}
+        <div className="wrap-figma-toolbar px-2.5 sm:px-3.5 py-1.5 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5 shrink-0 w-full max-w-full min-w-0">
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0">
             <span className="hidden sm:inline text-xs font-semibold text-[#182139] dark:text-white truncate max-w-[160px] 2xl:max-w-none">
               {layout.title}
@@ -2992,10 +3081,10 @@ export function WrapDesignView({
         {/* Interactive UV SVG Artboard */}
         <div
           ref={containerRef}
-          className="flex-1 min-h-0 relative overflow-hidden bg-[#202a42] rounded-xl lg:rounded-none select-none touch-none"
+          className="flex-1 min-h-0 relative overflow-hidden bg-[#202a42] select-none touch-none"
         >
           {isSamplingColor && (
-            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-[#f5f7fc]/95 dark:bg-[#192136]/95 backdrop-blur-sm border border-[#304bb6] dark:border-[#91a5ff] shadow-lg text-xs text-[#182139] dark:text-white">
+            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2.5 px-3 py-1.5 bg-[#f5f7fc]/95 dark:bg-[#192136]/95 backdrop-blur-sm border border-[#304bb6] dark:border-[#91a5ff] text-xs text-[#182139] dark:text-white">
               <Pipette className="w-3.5 h-3.5 text-[#304bb6] dark:text-[#c2ceff]" aria-hidden="true" />
               <span className="font-semibold">Click wrap artwork to sample color</span>
               {hoveredSampleHex && (
@@ -4044,11 +4133,11 @@ export function WrapDesignView({
 
           {/* Mobile Quick Floating Actions Pill when an element is selected */}
           {selectedEl && !mobileSheetOpen && (
-            <div className="lg:hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 px-2 py-1 rounded-full bg-[#f5f7fc]/95 dark:bg-[#192136]/95 backdrop-blur-sm border border-[#b7c3d9] dark:border-[#3d4450] shadow-[0_8px_24px_rgba(37,32,25,0.28)]">
+            <div className="lg:hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 px-1.5 py-1 bg-[#f5f7fc]/95 dark:bg-[#141b2d]/95 backdrop-blur-sm border border-[#cbd4e5] dark:border-[#2d3b59]">
               <button
                 type="button"
                 onClick={() => openMobileTab('edit')}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#304bb6] dark:bg-[#344ec0] text-[#f3f6fc] cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold bg-[#304bb6] dark:bg-[#344ec0] text-[#f3f6fc] cursor-pointer whitespace-nowrap"
               >
                 <SlidersHorizontal className="w-3 h-3" />
                 <span>Edit</span>
@@ -4067,7 +4156,7 @@ export function WrapDesignView({
                   setSelectedId(dup.id);
                 }}
                 aria-label="Duplicate selected element"
-                className="p-1.5 rounded-full text-[#303e59] dark:text-[#f2f0ec] hover:bg-[#cbd5e8] dark:hover:bg-[#343a44] cursor-pointer"
+                className="p-1.5 text-[#303e59] dark:text-[#f2f0ec] hover:bg-[#dce4f2] dark:hover:bg-[#223055] cursor-pointer"
               >
                 <Copy className="w-3.5 h-3.5" />
               </button>
@@ -4075,7 +4164,7 @@ export function WrapDesignView({
                 type="button"
                 onClick={() => updateElement(selectedEl.id, { locked: !selectedEl.locked })}
                 aria-label={selectedEl.locked ? 'Unlock element' : 'Lock element'}
-                className="p-1.5 rounded-full text-[#303e59] dark:text-[#f2f0ec] hover:bg-[#cbd5e8] dark:hover:bg-[#343a44] cursor-pointer"
+                className="p-1.5 text-[#303e59] dark:text-[#f2f0ec] hover:bg-[#dce4f2] dark:hover:bg-[#223055] cursor-pointer"
               >
                 {selectedEl.locked ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
               </button>
@@ -4092,7 +4181,7 @@ export function WrapDesignView({
                   setSelectedId(null);
                 }}
                 aria-label="Delete selected element"
-                className="p-1.5 rounded-full text-[#9b2c2c] dark:text-[#ff9c9c] hover:bg-[#fee2e2] dark:hover:bg-[#522020] cursor-pointer"
+                className="p-1.5 text-[#dc2626] dark:text-[#f87171] hover:bg-[#fee2e2] dark:hover:bg-[#4a1c1c] cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
@@ -4103,7 +4192,7 @@ export function WrapDesignView({
         {/* Thumb-Reachable Mobile Studio Bar (cleared above bottom hamburger menu) */}
         <nav
           aria-label="Wrap Studio tools"
-          className="lg:hidden shrink-0 mb-14 grid grid-cols-5 gap-1 p-1 rounded-xl bg-[#dce4f2]/95 dark:bg-[#262b33]/95 border border-[#b7c3d9] dark:border-[#3d4450] shadow-[0_2px_10px_rgba(37,32,25,0.08)]"
+          className="lg:hidden shrink-0 mb-14 grid grid-cols-5 border-t border-[#cbd4e5] dark:border-[#26314c] bg-[#f5f7fc] dark:bg-[#141b2d]"
         >
           {mobileTabs.map((t) => {
             const active = mobileSheetOpen && mobileTab === t.id;
@@ -4113,12 +4202,12 @@ export function WrapDesignView({
                 key={t.id}
                 type="button"
                 onClick={() => openMobileTab(t.id)}
-                className={`relative flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-lg text-[10px] font-semibold transition-colors cursor-pointer ${
+                className={`relative flex flex-col items-center justify-center gap-0.5 py-2 px-1 text-[10px] font-medium transition-colors cursor-pointer border-t-2 ${
                   active
-                    ? 'bg-[#304bb6] dark:bg-[#344ec0] text-[#f3f6fc] shadow-xs'
+                    ? 'border-[#304bb6] dark:border-[#91a5ff] bg-[#e1e8fa] dark:bg-[#223055] text-[#182139] dark:text-white'
                     : highlightEdit
-                      ? 'bg-[#c7d2e8] dark:bg-[#313742] text-[#182139] dark:text-white ring-1 ring-[#b7791f]/45'
-                      : 'text-[#5b5246] dark:text-[#e8e5de] hover:bg-[#cbd5e8]/70 dark:hover:bg-[#343a44]/80 hover:text-[#182139] dark:hover:text-white'
+                      ? 'border-[#304bb6]/50 dark:border-[#91a5ff]/50 bg-[#eef2fa] dark:bg-[#1b2642] text-[#182139] dark:text-white'
+                      : 'border-transparent text-[#53627b] dark:text-[#c4cee2] hover:bg-[#eef2fa] dark:hover:bg-[#1d2740] hover:text-[#182139] dark:hover:text-white'
                 }`}
               >
                 <span className="relative flex items-center justify-center">
@@ -4146,6 +4235,88 @@ export function WrapDesignView({
           })}
         </nav>
       </div>
+
+      {/* Right Rail — Figma-Inspired Draggable Layers & Panel Frames (md+ / desktop) */}
+      <aside
+        aria-label="Layers"
+        data-silhouette-region="wrap-layers"
+        className="wrap-figma-panel hidden md:flex md:flex-col md:order-3 md:w-[216px] lg:w-[244px] xl:w-[264px] shrink-0 border-l border-[#cbd4e5] dark:border-[#26314c] min-h-0 h-full overflow-hidden"
+      >
+        <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-[#d5ddec] dark:border-[#26314c] shrink-0">
+          <button
+            type="button"
+            onClick={() => setLayersExpanded((v) => !v)}
+            className="flex items-center gap-1.5 text-[12px] font-semibold text-[#182139] dark:text-white cursor-pointer"
+          >
+            {layersExpanded ? <ChevronDown className="w-3.5 h-3.5 opacity-60" /> : <ChevronRight className="w-3.5 h-3.5 opacity-60" />}
+            <span>Layers</span>
+            <span className="font-normal text-[#596982] dark:text-[#98a8c7] ml-0.5 tabular-nums">
+              {design.elements.length}
+            </span>
+          </button>
+          {design.elements.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                updateDesign((prev) => ({ ...prev, elements: [] }));
+                setSelectedId(null);
+              }}
+              className="text-[11px] text-[#596982] dark:text-[#98a8c7] hover:text-[#dc2626] dark:hover:text-[#f87171] cursor-pointer"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+          {layersExpanded && (
+            <div className="border-b border-[#d5ddec] dark:border-[#26314c]">
+              {renderLayerRowList(false)}
+            </div>
+          )}
+
+          {/* Panel Frames — Mirrors Figma frame hierarchy, click to snap selected element */}
+          <div className="flex items-center justify-between px-3.5 py-2 border-b border-[#e3e8f2] dark:border-[#202b44]">
+            <button
+              type="button"
+              onClick={() => setPanelsExpanded((v) => !v)}
+              className="flex items-center gap-1.5 text-[12px] font-semibold text-[#182139] dark:text-white cursor-pointer"
+            >
+              {panelsExpanded ? <ChevronDown className="w-3.5 h-3.5 opacity-60" /> : <ChevronRight className="w-3.5 h-3.5 opacity-60" />}
+              <span>UV Panels</span>
+            </button>
+            <span className="text-[11px] text-[#596982] dark:text-[#98a8c7] tabular-nums">
+              {layout.panels.length}
+            </span>
+          </div>
+          {panelsExpanded && (
+            <div className="py-1">
+              {layout.panels.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => {
+                    if (selectedEl) {
+                      updateElement(selectedEl.id, {
+                        x: Number((p.x + p.w / 2).toFixed(2)),
+                        y: Number((p.y + p.h / 2).toFixed(2)),
+                      });
+                    }
+                  }}
+                  title={selectedEl ? `Center "${selectedEl.label || selectedEl.kind}" on ${p.label}` : `${p.label} (${formatDim(p.w, params.unit, 0)}×${formatDim(p.h, params.unit, 0)} ${params.unit})`}
+                  className={`wrap-layer-row w-full text-left ${selectedEl ? 'cursor-pointer' : 'cursor-default opacity-80'}`}
+                >
+                  <Frame className="w-3.5 h-3.5 shrink-0 text-[#304bb6] dark:text-[#91a5ff] opacity-80" aria-hidden="true" />
+                  <span className="truncate flex-1">{p.label}</span>
+                  <span className="text-[10px] font-mono tabular-nums text-[#596982] dark:text-[#8ea0c7] shrink-0">
+                    {formatDim(p.w, params.unit, 0)}×{formatDim(p.h, params.unit, 0)}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </aside>
     </div>
     </WrapSampleColorContext.Provider>
   );

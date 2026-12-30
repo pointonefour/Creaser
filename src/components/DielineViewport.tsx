@@ -68,15 +68,15 @@ const LAYER_META: Array<{
   strokeLight: string;
   strokeDark: string;
 }> = [
-  { id: 'CUT', label: 'Cut', dot: 'bg-[#dc2626]', strokeLight: '#111315', strokeDark: '#f4f4f5' },
+  { id: 'CUT', label: 'Cut', dot: 'bg-[#dc2626]', strokeLight: '#dc2626', strokeDark: '#f87171' },
   { id: 'CREASE', label: 'Crease', dot: 'bg-[#1d4ed8]', strokeLight: '#1d4ed8', strokeDark: '#60a5fa' },
-  { id: 'FOLD', label: 'Fold', dot: 'bg-[#7c3aed]', strokeLight: '#6d28d9', strokeDark: '#a78bfa' },
-  { id: 'V_GROOVE', label: 'V-Groove', dot: 'bg-[#0891b2]', strokeLight: '#0e7490', strokeDark: '#22d3ee' },
-  { id: 'WRAP_CUT', label: 'Wrap', dot: 'bg-[#d97706]', strokeLight: '#b45309', strokeDark: '#fbbf24' },
+  { id: 'FOLD', label: 'Fold', dot: 'bg-[#2563eb]', strokeLight: '#2563eb', strokeDark: '#93c5fd' },
+  { id: 'V_GROOVE', label: 'V-Groove', dot: 'bg-[#1e40af]', strokeLight: '#1e40af', strokeDark: '#93c5fd' },
+  { id: 'WRAP_CUT', label: 'Wrap', dot: 'bg-[#b91c1c]', strokeLight: '#b91c1c', strokeDark: '#fca5a5' },
   { id: 'ADVERT_ZONE', label: 'Safe Zone', dot: 'bg-[#16a34a]', strokeLight: '#15803d', strokeDark: '#4ade80' },
-  { id: 'BLEED', label: 'Bleed', dot: 'bg-[#db2777]', strokeLight: '#be185d', strokeDark: '#f472b6' },
-  { id: 'DIMENSIONS', label: 'Dimensions', dot: 'bg-[#64748b]', strokeLight: '#6c737b', strokeDark: '#94a3b8' },
-  { id: 'TITLE_BLOCK', label: 'Title Block', dot: 'bg-[#475569]', strokeLight: '#4a5056', strokeDark: '#cbd5e1' },
+  { id: 'BLEED', label: 'Bleed', dot: 'bg-[#22c55e]', strokeLight: '#16a34a', strokeDark: '#86efac' },
+  { id: 'DIMENSIONS', label: 'Dimensions', dot: 'bg-[#1d4ed8]', strokeLight: '#1d4ed8', strokeDark: '#60a5fa' },
+  { id: 'TITLE_BLOCK', label: 'Title Block', dot: 'bg-[#1e3a8a]', strokeLight: '#1e3a8a', strokeDark: '#93c5fd' },
 ];
 
 export function DielineViewport({
@@ -783,7 +783,7 @@ export function DielineViewport({
   const strokeColorFor = (layer: LayerName) => {
     const meta = LAYER_META.find((m) => m.id === layer);
     if (isPreviewing && layer === 'CUT') return '#1d4ed8';
-    return darkCanvas ? meta?.strokeDark ?? '#e2e8f0' : meta?.strokeLight ?? '#111315';
+    return darkCanvas ? meta?.strokeDark ?? '#93c5fd' : meta?.strokeLight ?? '#dc2626';
   };
 
   const dashFor = (layer: LayerName) => {
@@ -1258,6 +1258,77 @@ export function DielineViewport({
     });
   }, [wrapDesigns, dieline.wrapPlacements, visibleLayers, defaultWrapDesigns]);
 
+  // Subtle red/blue/green drafting zone fills on the white 2D sheet
+  const dielineZonesLayer = useMemo(() => {
+    const computeLayerBox = (layer: LayerName) => {
+      if (!visibleLayers.has(layer)) return null;
+      let minX = Infinity;
+      let minY = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+      let count = 0;
+      for (const e of dieline.entities) {
+        if (e.layer !== layer) continue;
+        if (e.kind === 'line') {
+          minX = Math.min(minX, e.x1, e.x2);
+          minY = Math.min(minY, e.y1, e.y2);
+          maxX = Math.max(maxX, e.x1, e.x2);
+          maxY = Math.max(maxY, e.y1, e.y2);
+          count++;
+        }
+      }
+      if (count < 3 || !Number.isFinite(minX) || maxX <= minX || maxY <= minY) return null;
+      return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+    };
+
+    const bleedBox = computeLayerBox('BLEED');
+    const safeBox = computeLayerBox('ADVERT_ZONE');
+    const showCutTint = visibleLayers.has('CUT') || visibleLayers.has('WRAP_CUT');
+    const showPanelTint = visibleLayers.has('CREASE') || visibleLayers.has('FOLD');
+
+    return (
+      <g pointerEvents="none">
+        {bleedBox && (
+          <rect
+            x={bleedBox.x}
+            y={bleedBox.y}
+            width={bleedBox.w}
+            height={bleedBox.h}
+            fill={darkCanvas ? '#22c55e' : '#16a34a'}
+            fillOpacity={darkCanvas ? 0.08 : 0.045}
+          />
+        )}
+        {safeBox && (
+          <rect
+            x={safeBox.x}
+            y={safeBox.y}
+            width={safeBox.w}
+            height={safeBox.h}
+            fill={darkCanvas ? '#4ade80' : '#16a34a'}
+            fillOpacity={darkCanvas ? 0.11 : 0.065}
+          />
+        )}
+        {dieline.wrapPlacements.map((p, idx) => {
+          const pts = p.outline.map(([px, py]) => `${px},${py}`).join(' ');
+          return (
+            <polygon
+              key={`zone-poly-${p.targetId}-${idx}`}
+              points={pts}
+              fill={
+                showCutTint && p.targetId !== 'carton'
+                  ? darkCanvas ? '#ef4444' : '#dc2626'
+                  : showPanelTint
+                    ? darkCanvas ? '#3b82f6' : '#1d4ed8'
+                    : 'none'
+              }
+              fillOpacity={showCutTint && p.targetId !== 'carton' ? (darkCanvas ? 0.06 : 0.03) : (darkCanvas ? 0.06 : 0.03)}
+            />
+          );
+        })}
+      </g>
+    );
+  }, [dieline.entities, dieline.wrapPlacements, visibleLayers, darkCanvas]);
+
   // Memoize primary CAD dieline entities so snap & hover state updates stay 60fps
   const cadEntitiesLayer = useMemo(() => {
     return dieline.entities.map((e, idx) => {
@@ -1328,7 +1399,7 @@ export function DielineViewport({
             key={idx}
             x={e.x}
             y={e.y}
-            fill={darkCanvas ? '#cbd5e1' : '#4a5056'}
+            fill={darkCanvas ? '#93c5fd' : '#1e40af'}
             fontFamily="IBM Plex Mono, monospace"
             fontSize={e.size}
             textAnchor={anchor}
@@ -1351,7 +1422,7 @@ export function DielineViewport({
     <div
       ref={containerRef}
       className={`relative flex-1 min-w-0 min-h-0 h-full overflow-hidden select-none touch-none ${
-        darkCanvas ? 'bg-[#1c1915]' : 'bg-[#e9eef7] dark:bg-[#141a2b]'
+        darkCanvas ? 'bg-[#0f172a]' : 'bg-[#e9eef7] dark:bg-[#141a2b]'
       } ${isPreviewing ? 'ring-2 ring-inset ring-[#304bb6]/60' : ''}`}
     >
       {/* Hero Full-Viewport SVG Canvas */}
@@ -1380,7 +1451,7 @@ export function DielineViewport({
             <path
               d="M 10 0 L 0 0 0 10"
               fill="none"
-              stroke={darkCanvas ? '#29241e' : '#eee8db'}
+              stroke={darkCanvas ? '#24304a' : '#eef2f6'}
               strokeWidth={baseStroke * 0.4}
             />
           </pattern>
@@ -1389,7 +1460,7 @@ export function DielineViewport({
             <path
               d="M 50 0 L 0 0 0 50"
               fill="none"
-              stroke={darkCanvas ? '#3b342b' : '#ddd4c3'}
+              stroke={darkCanvas ? '#33415c' : '#dce4ee'}
               strokeWidth={baseStroke * 0.65}
             />
           </pattern>
@@ -1408,14 +1479,14 @@ export function DielineViewport({
             })}
         </defs>
 
-        {/* Sheet paper backdrop */}
+        {/* Sheet paper backdrop — pure white sheet on 2D bench */}
         <rect
           x={activeBounds.minX}
           y={activeBounds.minY}
           width={activeBounds.width}
           height={activeBounds.height}
-          fill={darkCanvas ? '#231f1a' : '#fbfcff'}
-          stroke={darkCanvas ? '#3f382f' : '#d1c6b2'}
+          fill={darkCanvas ? '#111827' : '#ffffff'}
+          stroke={darkCanvas ? '#334155' : '#cbd5e1'}
           strokeWidth={baseStroke * 0.75}
         />
 
@@ -1429,6 +1500,9 @@ export function DielineViewport({
             pointerEvents="none"
           />
         )}
+
+        {/* Red / Blue / Green drafting zones */}
+        {dielineZonesLayer}
 
         {/* Embedded Wrap Artwork (memoized) */}
         {wrapArtworkLayer}
@@ -1495,8 +1569,8 @@ export function DielineViewport({
         {!validation.isInvalidGeometry &&
           validation.issues.map((issue) => {
             const isErr = issue.severity === 'error';
-            const stroke = isErr ? '#b91c1c' : '#b45309';
-            const fillBg = isErr ? '#fef2f2' : '#fffbeb';
+            const stroke = isErr ? '#dc2626' : '#15803d';
+            const fillBg = isErr ? '#fef2f2' : '#f0fdf4';
             const r = 7.5 * badgeScale * 0.55;
             const isActive = activeIssueId === issue.id;
             const calloutW = Math.min(200, Math.max(96, issue.title.length * 4.2)) * badgeScale * 0.55;
@@ -1760,7 +1834,7 @@ export function DielineViewport({
                   const isActive = activeGizmoId === gizmoId;
                   const isHovered = hoveredGizmoId === gizmoId;
                   const hot = isActive || isHovered;
-                  const strokeCol = hot ? '#b45309' : '#304bb6';
+                  const strokeCol = hot ? '#dc2626' : '#1d4ed8';
                   const currentVal =
                     d.id === 'length'
                       ? params.length
@@ -1909,7 +1983,7 @@ export function DielineViewport({
                         width={win.panelW}
                         height={win.panelH}
                         fill="none"
-                        stroke="#b45309"
+                        stroke="#dc2626"
                         strokeOpacity={0.5}
                         strokeWidth={baseStroke * 0.9}
                         strokeDasharray={`${baseStroke * 4} ${baseStroke * 3}`}
@@ -1986,7 +2060,7 @@ export function DielineViewport({
                         cy={win.cy}
                         r={handleR * (activeGizmoId === 'win-move' || hoveredGizmoId === 'win-move' ? 1.2 : 0.95)}
                         fill={activeGizmoId === 'win-move' || hoveredGizmoId === 'win-move' ? '#b45309' : '#fbfcff'}
-                        stroke="#b45309"
+                        stroke="#dc2626"
                         strokeWidth={baseStroke * 1.2}
                       />
                       <path
@@ -2038,7 +2112,7 @@ export function DielineViewport({
                                 cy={h.y}
                                 r={handleR * (hot ? 0.95 : 0.72)}
                                 fill={hot ? '#b45309' : '#fbfcff'}
-                                stroke="#b45309"
+                                stroke="#dc2626"
                                 strokeWidth={baseStroke * 1.15}
                               />
                             </g>
@@ -2091,7 +2165,7 @@ export function DielineViewport({
                                   height={s}
                                   rx={s * 0.22}
                                   fill={hot ? '#b45309' : '#fbfcff'}
-                                  stroke="#b45309"
+                                  stroke="#dc2626"
                                   strokeWidth={baseStroke * 1.2}
                                 />
                               ) : (
@@ -2100,7 +2174,7 @@ export function DielineViewport({
                                   cy={h.y}
                                   r={handleR * (hot ? 0.92 : 0.7)}
                                   fill={hot ? '#b45309' : '#fbfcff'}
-                                  stroke="#b45309"
+                                  stroke="#dc2626"
                                   strokeWidth={baseStroke * 1.15}
                                 />
                               )}
@@ -2127,7 +2201,7 @@ export function DielineViewport({
                           width={rh.panelW}
                           height={rh.panelH}
                           fill="none"
-                          stroke="#b45309"
+                          stroke="#dc2626"
                           strokeOpacity={0.5}
                           strokeWidth={baseStroke * 0.9}
                           strokeDasharray={`${baseStroke * 4} ${baseStroke * 3}`}
@@ -2200,7 +2274,7 @@ export function DielineViewport({
                           cy={rh.cy}
                           r={handleR * (activeGizmoId === 'rsc-handle-move' || hoveredGizmoId === 'rsc-handle-move' ? 1.15 : 0.86)}
                           fill={activeGizmoId === 'rsc-handle-move' || hoveredGizmoId === 'rsc-handle-move' ? '#b45309' : '#fbfcff'}
-                          stroke="#b45309"
+                          stroke="#dc2626"
                           strokeWidth={baseStroke * 1.15}
                         />
                         <path
@@ -2254,7 +2328,7 @@ export function DielineViewport({
                               cy={h.y}
                               r={handleR * (hot ? 0.88 : 0.62)}
                               fill={hot ? '#b45309' : '#fbfcff'}
-                              stroke="#b45309"
+                              stroke="#dc2626"
                               strokeWidth={baseStroke * 1.1}
                             />
                           </g>
@@ -2279,7 +2353,7 @@ export function DielineViewport({
                           width={cs.panelW}
                           height={cs.panelH}
                           fill="none"
-                          stroke="#b45309"
+                          stroke="#dc2626"
                           strokeOpacity={0.45}
                           strokeWidth={baseStroke * 0.9}
                           strokeDasharray={`${baseStroke * 4} ${baseStroke * 3}`}
@@ -2353,7 +2427,7 @@ export function DielineViewport({
                           cy={cs.cy}
                           r={handleR * (activeGizmoId === 'rsc-corner-move' || hoveredGizmoId === 'rsc-corner-move' ? 1.12 : 0.78)}
                           fill={activeGizmoId === 'rsc-corner-move' || hoveredGizmoId === 'rsc-corner-move' ? '#b45309' : '#fbfcff'}
-                          stroke="#b45309"
+                          stroke="#dc2626"
                           strokeWidth={baseStroke * 1.1}
                         />
                         <path
@@ -2404,7 +2478,7 @@ export function DielineViewport({
                               cy={h.y}
                               r={handleR * (hot ? 0.85 : 0.58)}
                               fill={hot ? '#b45309' : '#fbfcff'}
-                              stroke="#b45309"
+                              stroke="#dc2626"
                               strokeWidth={baseStroke * 1.1}
                             />
                           </g>
@@ -2676,7 +2750,7 @@ export function DielineViewport({
               {validation.issues.length > 0 && (
                 <>
                   <span className="text-[#a8b6d0] dark:text-[#8c929e]" aria-hidden="true">·</span>
-                  <span className="inline-flex items-center gap-1 text-[#b45309] dark:text-[#fcd34d] font-medium">
+                  <span className="inline-flex items-center gap-1 text-[#15803d] dark:text-[#86efac] font-medium">
                     <AlertTriangle className="w-3 h-3" aria-hidden="true" />
                     {validation.issues.length} {validation.issues.length === 1 ? 'check' : 'checks'}
                   </span>
