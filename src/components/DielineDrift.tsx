@@ -59,7 +59,7 @@ function createDrawing(progress: number): Drawing | null {
         progress, duration: random(36, 64),
         y: random(0.08, 0.94), size: random(0.75, 1.3),
         angle: random(-0.35, 0.35), phase: random(0, Math.PI * 2),
-        opacity: random(0.09, 0.17),
+        opacity: random(0.16, 0.27),
       };
     } catch {
       // Retry with a different random template/dimension set.
@@ -122,12 +122,12 @@ export function DielineDrift() {
         ctx.rotate(d.angle + Math.sin(d.progress * Math.PI * 2 + d.phase) * 0.09);
         ctx.scale(scale, scale);
         ctx.translate(-d.cx, -d.cy);
-        ctx.strokeStyle = dark ? '#9cb2ff' : '#294a9d';
-        ctx.globalAlpha = d.opacity * fade * (dark ? 1.35 : 1);
-        ctx.lineWidth = 0.85 / scale;
+        ctx.strokeStyle = dark ? '#c7d6ff' : '#17347f';
+        ctx.globalAlpha = d.opacity * fade * (dark ? 1.25 : 1);
+        ctx.lineWidth = 1.05 / scale;
         ctx.lineJoin = 'round';
         ctx.stroke(d.cut);
-        ctx.globalAlpha *= 0.72;
+        ctx.globalAlpha *= 0.78;
         ctx.setLineDash([4 / scale, 4 / scale]);
         ctx.stroke(d.crease);
         ctx.restore();
