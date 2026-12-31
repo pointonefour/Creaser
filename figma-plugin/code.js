@@ -9321,7 +9321,7 @@
   var PLUGIN_KEY_PANEL_META = "creaserPanelMeta";
   var PLUGIN_KEY_HANDOFF = "creaserHandoffMeta";
   var STORAGE_KEY_APP_URL = "creaserAppUrl";
-  var DEFAULT_APP_URL = "https://formacad-rigid-box.vercel.app";
+  var DEFAULT_APP_URL = "https://creaser-rigid-box.vercel.app";
   function normalizeAppUrl(raw) {
     const trimmed = String(raw || "").trim().replace(/\/+$/, "");
     const m = trimmed.match(/^(https:\/\/[a-zA-Z0-9.-]+(?::\d+)?|http:\/\/localhost(?::\d+)?)(?:\/.*)?$/);

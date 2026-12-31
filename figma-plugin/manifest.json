@@ -7,8 +7,7 @@
   "editorType": ["figma"],
   "networkAccess": {
     "allowedDomains": [
-      "https://creaser.vercel.app",
-      "https://formacad-rigid-box.vercel.app"
+      "https://creaser-rigid-box.vercel.app"
     ],
     "devAllowedDomains": [
       "http://localhost:3000"

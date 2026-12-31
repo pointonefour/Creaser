@@ -35,7 +35,7 @@ const PLUGIN_KEY_PANEL_ID = 'creaserPanelId';
 const PLUGIN_KEY_PANEL_META = 'creaserPanelMeta';
 const PLUGIN_KEY_HANDOFF = 'creaserHandoffMeta';
 const STORAGE_KEY_APP_URL = 'creaserAppUrl';
-const DEFAULT_APP_URL = 'https://formacad-rigid-box.vercel.app';
+const DEFAULT_APP_URL = 'https://creaser-rigid-box.vercel.app';
 
 interface HandoffMeta {
   id: string;
