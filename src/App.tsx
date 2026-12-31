@@ -2027,6 +2027,16 @@ export default function App() {
                 setExportPreset('print');
                 setExportOpen(true);
               }}
+              onImportFigmaProject={(project, warning) => {
+                setImportError(null);
+                setProjects((prev) => [...prev, project]);
+                hydrateProject(project, 'wrap');
+                showToast(
+                  warning
+                    ? `Imported ${project.fileName} from Figma — ${warning}`
+                    : `Imported ${project.fileName} from Figma`
+                );
+              }}
             />
           </div>
         )}

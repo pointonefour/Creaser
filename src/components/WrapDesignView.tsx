@@ -7,6 +7,7 @@ import {
   Copy,
   ArrowUp,
   ArrowDown,
+  ArrowLeftRight,
   Eye,
   EyeOff,
   Maximize2,
@@ -100,6 +101,9 @@ import {
   SURFACE_FINISH_LIST,
 } from '../engine/surfaceTextures';
 
+import type { ProjectDocument } from '../engine/projectFile';
+import { FigmaBridgeModal } from './FigmaBridgeModal';
+
 interface WrapDesignViewProps {
   params: BoxParams;
   wrapDesigns: WrapDesignMap;
@@ -108,6 +112,7 @@ interface WrapDesignViewProps {
   onChangeWrapDesigns: React.Dispatch<React.SetStateAction<WrapDesignMap>>;
   onOpen3DPreview: () => void;
   onExportWrapPdf?: () => void;
+  onImportFigmaProject?: (project: ProjectDocument, warning?: string) => void;
 }
 
 const PAPER_SWATCHES = [
@@ -187,6 +192,7 @@ export function WrapDesignView({
   onChangeWrapDesigns,
   onOpen3DPreview,
   onExportWrapPdf,
+  onImportFigmaProject,
 }: WrapDesignViewProps) {
   const availableTargets = useMemo(
     () => getAvailableWrapTargets(params.style),
@@ -208,6 +214,7 @@ export function WrapDesignView({
   const design: WrapSurfaceDesign = wrapDesigns[activeTarget] ?? EMPTY_WRAP_DESIGN;
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [figmaBridgeOpen, setFigmaBridgeOpen] = useState(false);
   const [showGuides, setShowGuides] = useState(true);
   const [showShadowZones, setShowShadowZones] = useState(true);
   const [, setMaskRev] = useState(0);
@@ -3104,6 +3111,19 @@ export function WrapDesignView({
               </button>
             )}
 
+            {onImportFigmaProject && (
+              <button
+                type="button"
+                onClick={() => setFigmaBridgeOpen(true)}
+                title="Figma Bridge — Export dieline or import design"
+                className="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium text-[#222d49] dark:text-white bg-[#e9eef9]/90 dark:bg-[#1f2329]/92 hover:bg-[#cbd5e8] dark:hover:bg-[#343a44] border border-[#b7c3d9]/42 dark:border-[#383e48] cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <ArrowLeftRight className="w-3.5 h-3.5 text-[#304bb6] dark:text-[#91a5ff]" />
+                <span className="hidden 2xl:inline">Figma Bridge</span>
+                <span className="2xl:hidden">Figma</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={onOpen3DPreview}
@@ -4390,6 +4410,15 @@ export function WrapDesignView({
           )}
         </div>
       </aside>
+      {onImportFigmaProject && (
+        <FigmaBridgeModal
+          open={figmaBridgeOpen}
+          onClose={() => setFigmaBridgeOpen(false)}
+          params={params}
+          wrapTarget={activeTarget}
+          onImportProject={onImportFigmaProject}
+        />
+      )}
     </div>
     </WrapSampleColorContext.Provider>
   );
