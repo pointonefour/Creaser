@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { ArrowDownToLine, ArrowUpFromLine, Link2, Upload, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpFromLine, ExternalLink, Link2, Upload, X } from 'lucide-react';
 import { buildCreaserDocument, generateRigidBoxDieline } from '../engine/core';
 import {
   getBoxStyleDisplayLabel,
@@ -9,6 +9,8 @@ import {
 import { getWrapTemplateLayout } from '../engine/wrapUvEngine';
 import { BoxParams, WrapTargetId } from '../types/dieline';
 import { saveBlobWithLocation } from '../utils/fileLocationManager';
+
+const FIGMA_PLUGIN_URL = 'https://www.figma.com/community/plugin/1720447007933645502';
 
 interface FigmaBridgeModalProps {
   open: boolean;
@@ -256,6 +258,20 @@ export const FigmaBridgeModal: React.FC<FigmaBridgeModalProps> = ({
               {status.text}
             </div>
           )}
+        </div>
+
+        {/* Footer */}
+        <div className="px-4 py-2.5 border-t border-[#d5ddec] dark:border-[#2a3652] bg-[#edf1fa] dark:bg-[#101626] flex items-center justify-between gap-2 text-[11px]">
+          <span className="text-[#596982] dark:text-[#98a9cb]">Need the plugin?</span>
+          <a
+            href={FIGMA_PLUGIN_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 font-medium text-[#304bb6] dark:text-[#8ea5ff] hover:underline"
+          >
+            Open Creaser on Figma Community
+            <ExternalLink className="w-3 h-3" />
+          </a>
         </div>
       </div>
     </div>
