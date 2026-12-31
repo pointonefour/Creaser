@@ -18,3 +18,5 @@ export * from './compartmentMeshEngine';
 export * from './foamBooleanEngine';
 export * from './insertAddonsEngine';
 export * from './wrapBlockGeometry';
+export * from './wrapUvLayout';
+export * from './creaserFormat';

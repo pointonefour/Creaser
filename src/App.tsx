@@ -786,8 +786,12 @@ export default function App() {
         }
         setImportError(null);
         setProjects((prev) => [...prev, result.project]);
-        hydrateProject(result.project, 'dieline');
-        showToast(`Opened ${result.project.fileName}`);
+        hydrateProject(result.project, result.recommendedView ?? 'dieline');
+        showToast(
+          result.warning
+            ? `Opened ${result.project.fileName} — ${result.warning}`
+            : `Opened ${result.project.fileName}`
+        );
       } catch {
         setImportError('Could not read the selected .json file.');
         setActiveView('home');
@@ -795,6 +799,69 @@ export default function App() {
     },
     [hydrateProject, showToast]
   );
+
+  const handledImportParamRef = useRef(false);
+  useEffect(() => {
+    if (handledImportParamRef.current) return;
+    const url = new URL(window.location.href);
+    const importId = (url.searchParams.get('import') || '').trim().toLowerCase();
+    if (!importId) return;
+    handledImportParamRef.current = true;
+
+    // Strip ?import= so refreshing later does not overwrite local edits
+    url.searchParams.delete('import');
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+
+    if (!/^[a-z0-9]{8,24}$/.test(importId)) {
+      setImportError('Invalid Figma preview link.');
+      setActiveView('home');
+      return;
+    }
+
+    let cancelled = false;
+    (async () => {
+      try {
+        showToast('Loading design from Figma...');
+        const res = await fetch(`/api/handoff?id=${encodeURIComponent(importId)}`, {
+          cache: 'no-store',
+        });
+        if (!res.ok) {
+          const payload = (await res.json().catch(() => null)) as { error?: string } | null;
+          if (!cancelled) {
+            setImportError(payload?.error || 'Could not load Figma preview link.');
+            setActiveView('home');
+          }
+          return;
+        }
+        const text = await res.text();
+        const fileName = res.headers.get('X-Creaser-Filename') || 'figma-design.creaser.json';
+        const result = parseProjectJson(text, fileName);
+        if (cancelled) return;
+        if (!result.ok) {
+          setImportError(result.error);
+          setActiveView('home');
+          return;
+        }
+        setImportError(null);
+        setProjects((prev) => [...prev, result.project]);
+        hydrateProject(result.project, result.recommendedView ?? 'assembly3d');
+        showToast(
+          result.warning
+            ? `Loaded ${result.project.fileName} from Figma — ${result.warning}`
+            : `Loaded ${result.project.fileName} from Figma`
+        );
+      } catch {
+        if (!cancelled) {
+          setImportError('Network error while loading Figma preview.');
+          setActiveView('home');
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [hydrateProject, showToast]);
 
   // Sync params + keep drawerSlots aligned + detect board thickness changes
   const handleChangeParams = useCallback(
@@ -1678,7 +1745,7 @@ export default function App() {
       <input
         ref={fileInputRef}
         type="file"
-        accept=".json,application/json"
+        accept=".json,.creaser.json,application/json"
         onChange={handleJsonFileChange}
         className="hidden"
         aria-hidden="true"

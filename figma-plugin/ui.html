@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Creaser</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12px;
+      color: #182139;
+      background: #f5f7fc;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid #d5ddec;
+      background: linear-gradient(108deg, #eef2fc 0%, #dbe5fb 60%, #cfdcf8 100%);
+    }
+    .brand { font-size: 13px; font-weight: 600; letter-spacing: -0.02em; color: #182139; }
+    .brand span { font-weight: 400; color: #43516a; font-size: 11px; margin-left: 4px; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid #d5ddec;
+      background: #f5f7fc;
+    }
+    .tab {
+      border: 0;
+      background: transparent;
+      padding: 9px 6px;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      color: #596982;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .tab:hover { color: #182139; }
+    .tab.active {
+      color: #182139;
+      font-weight: 600;
+      border-bottom-color: #304bb6;
+      background: #eef2fb;
+    }
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px;
+    }
+    .section {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .section.active { display: flex; }
+    .group-title {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #596982;
+      margin-bottom: 4px;
+    }
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+      color: #43516a;
+    }
+    input[type="number"], input[type="url"], input[type="text"], select {
+      width: 100%;
+      height: 28px;
+      padding: 0 7px;
+      border: 1px solid #cbd4e5;
+      background: #ffffff;
+      color: #182139;
+      font: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+    input[type="number"]:focus, input[type="url"]:focus, input[type="text"]:focus, select:focus { border-color: #304bb6; }
+    .handoff-link-box {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 9px;
+      border: 1px solid #cbd4e5;
+      background: #ffffff;
+    }
+    .handoff-url-text {
+      font-size: 10px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      color: #304bb6;
+      word-break: break-all;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      color: #2c3a57;
+      cursor: pointer;
+    }
+    .divider { border-top: 1px solid #e1e7f2; margin: 2px 0; }
+    .btn {
+      width: 100%;
+      height: 32px;
+      border: 1px solid #304bb6;
+      background: #304bb6;
+      color: #ffffff;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: #263b94; }
+    .btn.secondary {
+      background: transparent;
+      color: #182139;
+      border-color: #cbd4e5;
+      font-weight: 500;
+    }
+    .btn.secondary:hover { background: #e9eef9; border-color: #8ea0c7; }
+    .layer-list {
+      border-top: 1px solid #d5ddec;
+    }
+    .layer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 7px 4px;
+      border: 0;
+      border-bottom: 1px solid #e3e8f2;
+      background: transparent;
+      font: inherit;
+      font-size: 12px;
+      color: #2c3a57;
+      cursor: pointer;
+      text-align: left;
+    }
+    .layer-row:hover { background: #e9eef9; color: #182139; }
+    .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 7px;
+    }
+    .note {
+      font-size: 11px;
+      line-height: 1.45;
+      color: #43516a;
+      padding: 8px 10px;
+      border-left: 2px solid #304bb6;
+      background: #eef2fb;
+    }
+    .note.warn {
+      border-left-color: #dc2626;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+    .badge {
+      font-size: 10px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      color: #596982;
+    }
+    .badge.ok { color: #15803d; font-weight: 600; }
+    .footer {
+      padding: 10px 14px;
+      border-top: 1px solid #d5ddec;
+      background: #f5f7fc;
+    }
+    .toast {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #15803d;
+      min-height: 15px;
+    }
+    .toast.err { color: #dc2626; }
+    .preview-box {
+      position: relative;
+      width: 100%;
+      height: 144px;
+      border: 1px solid #cbd4e5;
+      background:
+        radial-gradient(circle at 1px 1px, #dce3f0 1px, transparent 0) 0 0 / 12px 12px,
+        #ffffff;
+      overflow: hidden;
+      user-select: none;
+    }
+    .preview-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+    .preview-canvas:active { cursor: grabbing; }
+    .preview-hud-tl {
+      position: absolute;
+      top: 6px;
+      left: 7px;
+      pointer-events: none;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #43516a;
+    }
+    .preview-hud-tr {
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .preview-dims {
+      pointer-events: none;
+      font-size: 9px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      color: #304bb6;
+      font-weight: 600;
+    }
+    .preview-reset {
+      border: 1px solid #cbd4e5;
+      background: #f5f7fc;
+      color: #2c3a57;
+      font: inherit;
+      font-size: 9px;
+      font-weight: 600;
+      padding: 1px 5px;
+      cursor: pointer;
+    }
+    .preview-reset:hover { border-color: #304bb6; color: #304bb6; background: #eef2fb; }
+    .preview-hud-br {
+      position: absolute;
+      bottom: 5px;
+      right: 7px;
+      pointer-events: none;
+      font-size: 9px;
+      color: #8594ac;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">Creaser <span>for Figma</span></div>
+    <span class="badge">LOCAL v1</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="structure">Structure</button>
+    <button class="tab" data-tab="design">Design</button>
+    <button class="tab" data-tab="preview">Preview</button>
+  </div>
+
+  <div class="content">
+    <!-- STRUCTURE -->
+    <div class="section active" id="tab-structure">
+      <div class="preview-box">
+        <canvas class="preview-canvas" id="wireframe-canvas"></canvas>
+        <div class="preview-hud-tl" id="preview-style-label">RSC 0201</div>
+        <div class="preview-hud-tr">
+          <span class="preview-dims" id="preview-dims-label">180×120×55 mm</span>
+          <button type="button" class="preview-reset" id="preview-reset" title="Reset angle">Reset</button>
+        </div>
+        <div class="preview-hud-br">Drag to orbit</div>
+      </div>
+
+      <label class="field">
+        <span>Box template</span>
+        <select id="style">
+          <optgroup label="Phase 1 Primary">
+            <option value="rsc">RSC (FEFCO 0201)</option>
+            <option value="telescoping">Telescoping Lid &amp; Base</option>
+          </optgroup>
+          <optgroup label="Additional Creaser Templates">
+            <option value="shoulder">Neck / Shoulder</option>
+            <option value="magnetic">Magnetic Book</option>
+            <option value="drawer">Drawer Sleeve</option>
+            <option value="ste">Straight Tuck End (STE)</option>
+            <option value="rte">Reverse Tuck End (RTE)</option>
+            <option value="crashlock">Crash-Lock Bottom</option>
+            <option value="reft">Roll-End Front Tuck (Mailer)</option>
+            <option value="gable">Gable Box</option>
+            <option value="bag">Paper Bag</option>
+          </optgroup>
+        </select>
+      </label>
+
+      <div>
+        <div class="group-title">Dimensions</div>
+        <div class="grid-3">
+          <label class="field">L <input id="length" type="number" value="180" min="10" step="1" /></label>
+          <label class="field">W <input id="width" type="number" value="120" min="10" step="1" /></label>
+          <label class="field">H <input id="height" type="number" value="55" min="10" step="1" /></label>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <label class="field">Unit
+          <select id="unit">
+            <option value="mm">mm</option>
+            <option value="in">in</option>
+          </select>
+        </label>
+        <label class="field">Board (mm) <input id="boardThickness" type="number" value="2" min="0.2" step="0.1" /></label>
+        <label class="field">Wrap (mm) <input id="wrapThickness" type="number" value="0.2" min="0" step="0.05" /></label>
+      </div>
+
+      <label class="field">
+        <span>Crease method</span>
+        <select id="creaseMethod">
+          <option value="v-groove">V-Groove</option>
+          <option value="double-crease">Double Crease</option>
+        </select>
+      </label>
+
+      <div class="divider"></div>
+      <div class="group-title">Engineering options</div>
+      <label class="check"><input id="includeGuides" type="checkbox" checked /> Show bleed &amp; safe zone guides</label>
+      <label class="check"><input id="windowEnabled" type="checkbox" /> Add display window cutout</label>
+      <label class="check"><input id="cherryLocks" type="checkbox" /> Cherry locks (Mailer / REFT)</label>
+      <label class="check"><input id="rscHandHoldsEnabled" type="checkbox" /> Carry hand slots (RSC 0201)</label>
+
+      <button class="btn" id="btn-generate">Generate Dieline</button>
+    </div>
+
+    <!-- DESIGN -->
+    <div class="section" id="tab-design">
+      <div id="design-empty" class="note">
+        Generate or select a Creaser dieline frame to inspect its layers and artwork panels.
+      </div>
+      <div id="design-active" style="display:none; flex-direction:column; gap:10px;">
+        <div class="note" id="design-root-name">—</div>
+
+        <label class="check">
+          <input type="checkbox" id="chk-lock-structure" checked />
+          Lock structural lines (recommended while editing artwork)
+        </label>
+
+        <div>
+          <div class="group-title">Layer groups</div>
+          <div class="layer-list">
+            <button class="layer-row" data-layer="Cut Lines"><span><span class="dot" style="background:#dc2626;"></span>Cut Lines</span><span class="badge">Focus</span></button>
+            <button class="layer-row" data-layer="Crease Lines"><span><span class="dot" style="background:#1d4ed8;"></span>Crease Lines</span><span class="badge">Focus</span></button>
+            <button class="layer-row" data-layer="Bleed"><span><span class="dot" style="background:#16a34a;"></span>Bleed</span><span class="badge">Focus</span></button>
+            <button class="layer-row" data-layer="Safe Area"><span><span class="dot" style="background:#15803d;"></span>Safe Area</span><span class="badge">Focus</span></button>
+            <button class="layer-row" data-layer="Glue Areas"><span><span class="dot" style="background:#304bb6;"></span>Glue Areas</span><span class="badge">Focus</span></button>
+            <button class="layer-row" data-layer="Panel Artwork"><span><span class="dot" style="background:#6366f1;"></span>Panel Artwork</span><span class="badge">Focus</span></button>
+          </div>
+        </div>
+
+        <div>
+          <div class="group-title">Mapped UV panels</div>
+          <div class="layer-list" id="panel-checklist"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PREVIEW -->
+    <div class="section" id="tab-preview">
+      <div class="note">
+        Exports a native <strong>.creaser.json</strong> package clipped cleanly to the dieline cut contour — preserving frame fills, gradients, textures, and panel bleeds while excluding everything outside the cut line.
+      </div>
+
+      <div id="struct-warning" class="note warn" style="display:none;">
+        Cut or crease vectors were modified in Figma. Creaser will flag this design for structural review on import.
+      </div>
+
+      <label class="field">
+        <span>Artwork export format</span>
+        <select id="export-format">
+          <option value="SVG">SVG (crisp vector artwork)</option>
+          <option value="PNG">PNG (2× raster artwork)</option>
+        </select>
+      </label>
+
+      <div class="group-title">Instant 3D preview (Vercel)</div>
+      <label class="field">
+        <span>Creaser site URL</span>
+        <input id="app-url" type="url" value="https://formacad-rigid-box.vercel.app" placeholder="https://creaser.vercel.app" />
+      </label>
+
+      <button class="btn" id="btn-handoff">Send to Creaser 3D Preview</button>
+
+      <div class="handoff-link-box" id="handoff-link-box">
+        <span class="handoff-url-text" id="handoff-url-text"></span>
+        <div class="grid-2">
+          <button type="button" class="btn secondary" id="btn-open-preview">Open 3D Preview</button>
+          <button type="button" class="btn secondary" id="btn-copy-preview">Copy link</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="group-title">Local offline file</div>
+      <button class="btn secondary" id="btn-export">Export .creaser.json</button>
+      <button class="btn secondary" id="btn-refresh">Check Selected Frame</button>
+
+      <div class="divider"></div>
+      <div class="group-title">Reopen existing file</div>
+      <button class="btn secondary" id="btn-import">Import .creaser.json to Canvas</button>
+      <input type="file" id="import-file" accept=".json,.creaser.json,application/json" style="display:none;" />
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    const tabs = document.querySelectorAll('.tab');
+    const sections = document.querySelectorAll('.section');
+    const toast = document.getElementById('toast');
+
+    function showToast(text, isErr = false) {
+      toast.textContent = text;
+      toast.className = isErr ? 'toast err' : 'toast';
+    }
+
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tabs.forEach((t) => t.classList.remove('active'));
+        sections.forEach((s) => s.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        parent.postMessage({ pluginMessage: { type: 'refresh-status' } }, '*');
+      });
+    });
+
+    document.getElementById('btn-generate').addEventListener('click', () => {
+      const style = document.getElementById('style').value;
+      const unit = document.getElementById('unit').value === 'in' ? 'in' : 'mm';
+      const toMm = unit === 'in' ? 25.4 : 1;
+      const cherryLocks = document.getElementById('cherryLocks').checked;
+      const rscHandHoldsEnabled = document.getElementById('rscHandHoldsEnabled').checked;
+      const includeGuides = document.getElementById('includeGuides').checked;
+      const params = {
+        style,
+        length: Math.max(10, (Number(document.getElementById('length').value) || 180) * toMm),
+        width: Math.max(10, (Number(document.getElementById('width').value) || 120) * toMm),
+        height: Math.max(10, (Number(document.getElementById('height').value) || 55) * toMm),
+        unit,
+        boardThickness: Number(document.getElementById('boardThickness').value) || 2,
+        wrapThickness: Number(document.getElementById('wrapThickness').value) || 0.2,
+        creaseMethod: document.getElementById('creaseMethod').value,
+        windowEnabled: document.getElementById('windowEnabled').checked,
+        reftLockType: cherryLocks ? 'cherry' : 'tabs',
+        rscHandHoldsEnabled,
+      };
+      showToast('Generating dieline...');
+      parent.postMessage({ pluginMessage: { type: 'generate', params, includeGuides } }, '*');
+    });
+
+    document.querySelectorAll('[data-layer]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        parent.postMessage({ pluginMessage: { type: 'focus-layer', layerName: btn.dataset.layer } }, '*');
+      });
+    });
+
+    document.getElementById('chk-lock-structure').addEventListener('change', (e) => {
+      parent.postMessage({
+        pluginMessage: { type: 'toggle-structure-lock', locked: e.target.checked },
+      }, '*');
+    });
+
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const format = document.getElementById('export-format').value;
+      showToast('Exporting .creaser.json...');
+      parent.postMessage({ pluginMessage: { type: 'export', format } }, '*');
+    });
+
+    document.getElementById('btn-refresh').addEventListener('click', () => {
+      parent.postMessage({ pluginMessage: { type: 'refresh-status' } }, '*');
+      showToast('Checked selected frame.');
+    });
+
+    const importFile = document.getElementById('import-file');
+    document.getElementById('btn-import').addEventListener('click', () => importFile.click());
+    importFile.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      importFile.value = '';
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        const params = parsed && parsed.params ? parsed.params : parsed;
+        if (!params || !params.style) {
+          showToast('Invalid .creaser.json file.', true);
+          return;
+        }
+        parent.postMessage({
+          pluginMessage: { type: 'import-creaser', params, wrapTarget: parsed.wrapTarget },
+        }, '*');
+        showToast('Imported ' + file.name);
+      } catch {
+        showToast('Could not read JSON file.', true);
+      }
+    });
+
+    const appUrlInput = document.getElementById('app-url');
+    const handoffBtn = document.getElementById('btn-handoff');
+    const handoffBox = document.getElementById('handoff-link-box');
+    const handoffUrlText = document.getElementById('handoff-url-text');
+    let activePreviewUrl = '';
+    let appUrlEdited = false;
+
+    appUrlInput.addEventListener('input', () => { appUrlEdited = true; });
+
+    function setPreviewLink(url) {
+      activePreviewUrl = url || '';
+      if (activePreviewUrl) {
+        handoffBox.style.display = 'flex';
+        handoffUrlText.textContent = activePreviewUrl;
+        handoffBtn.textContent = 'Update Creaser 3D Preview';
+      } else {
+        handoffBox.style.display = 'none';
+        handoffUrlText.textContent = '';
+        handoffBtn.textContent = 'Send to Creaser 3D Preview';
+      }
+    }
+
+    handoffBtn.addEventListener('click', () => {
+      const format = document.getElementById('export-format').value;
+      const appUrl = appUrlInput.value.trim();
+      handoffBtn.disabled = true;
+      showToast('Preparing dieline-clipped preview...');
+      parent.postMessage({ pluginMessage: { type: 'handoff-prepare', format, appUrl } }, '*');
+    });
+
+    document.getElementById('btn-open-preview').addEventListener('click', () => {
+      if (!activePreviewUrl) return;
+      parent.postMessage({ pluginMessage: { type: 'open-external', previewUrl: activePreviewUrl } }, '*');
+    });
+
+    document.getElementById('btn-copy-preview').addEventListener('click', async () => {
+      if (!activePreviewUrl) return;
+      try {
+        await navigator.clipboard.writeText(activePreviewUrl);
+        showToast('Preview link copied.');
+      } catch {
+        const tmp = document.createElement('textarea');
+        tmp.value = activePreviewUrl;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        tmp.remove();
+        showToast('Preview link copied.');
+      }
+    });
+
+    window.onmessage = (event) => {
+      const msg = event.data && event.data.pluginMessage;
+      if (!msg) return;
+      if (msg.type === 'status') {
+        if (msg.appUrl && !appUrlEdited) {
+          appUrlInput.value = msg.appUrl;
+        }
+        const empty = document.getElementById('design-empty');
+        const active = document.getElementById('design-active');
+        const warn = document.getElementById('struct-warning');
+        if (!msg.hasRoot) {
+          empty.style.display = 'block';
+          active.style.display = 'none';
+          warn.style.display = 'none';
+          setPreviewLink('');
+          return;
+        }
+        empty.style.display = 'none';
+        active.style.display = 'flex';
+        document.getElementById('design-root-name').textContent = msg.rootName;
+        warn.style.display = msg.structureModified ? 'block' : 'none';
+        setPreviewLink(msg.handoffPreviewUrl || '');
+
+        const list = document.getElementById('panel-checklist');
+        list.innerHTML = '';
+        if (msg.hasSheetArtwork) {
+          const sheetRow = document.createElement('div');
+          sheetRow.className = 'layer-row';
+          const sheetLeft = document.createElement('span');
+          sheetLeft.textContent = 'Full Wrap Sheet (clipped to cut line)';
+          const sheetRight = document.createElement('span');
+          sheetRight.className = 'badge ok';
+          sheetRight.textContent = 'READY';
+          sheetRow.appendChild(sheetLeft);
+          sheetRow.appendChild(sheetRight);
+          list.appendChild(sheetRow);
+        }
+        for (const p of msg.panels || []) {
+          const row = document.createElement('div');
+          row.className = 'layer-row';
+          const left = document.createElement('span');
+          left.textContent = p.label + ' (' + p.w + '×' + p.h + ')';
+          const right = document.createElement('span');
+          right.className = p.hasArtwork ? 'badge ok' : 'badge';
+          right.textContent = p.hasArtwork ? 'ART' : 'empty';
+          row.appendChild(left);
+          row.appendChild(right);
+          list.appendChild(row);
+        }
+      } else if (msg.type === 'handoff-payload') {
+        (async () => {
+          try {
+            showToast('Uploading to Creaser...');
+            const res = await fetch(msg.appUrl + '/api/handoff', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                json: msg.json,
+                fileName: msg.fileName,
+                id: msg.id,
+                editToken: msg.editToken,
+              }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              throw new Error(data.error || ('Upload failed (HTTP ' + res.status + ').'));
+            }
+            const previewUrl = msg.appUrl + (data.previewPath || ('/?import=' + data.id));
+            setPreviewLink(previewUrl);
+            showToast(data.updated ? 'Updated live 3D preview!' : 'Opening Creaser 3D preview...');
+            parent.postMessage({
+              pluginMessage: {
+                type: 'handoff-saved',
+                id: data.id,
+                editToken: data.editToken,
+                appUrl: msg.appUrl,
+                previewUrl,
+                updated: Boolean(data.updated),
+              },
+            }, '*');
+          } catch (err) {
+            const text = err && err.message ? err.message : 'Upload failed — check your Creaser URL and Vercel Blob setup.';
+            showToast(text, true);
+          } finally {
+            handoffBtn.disabled = false;
+          }
+        })();
+      } else if (msg.type === 'export-ready') {
+        handoffBtn.disabled = false;
+        const blob = new Blob([msg.json], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = msg.fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(
+          msg.artworkCount > 0
+            ? 'Exported ' + msg.fileName + ' (dieline-clipped wrap artwork).'
+            : 'Exported ' + msg.fileName + ' (structure only — no artwork layers found).'
+        );
+      } else if (msg.type === 'error') {
+        handoffBtn.disabled = false;
+        showToast(msg.message, true);
+      }
+    };
+    // ── Lightweight pure-Canvas 3D line-art dimensional preview (no wrap, no insert) ──
+    const wfCanvas = document.getElementById('wireframe-canvas');
+    const wfCtx = wfCanvas.getContext('2d');
+    const wfStyleLabel = document.getElementById('preview-style-label');
+    const wfDimsLabel = document.getElementById('preview-dims-label');
+
+    const DEFAULT_YAW = -0.62;
+    const DEFAULT_PITCH = 0.44;
+    let camYaw = DEFAULT_YAW;
+    let camPitch = DEFAULT_PITCH;
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragStartYaw = DEFAULT_YAW;
+    let dragStartPitch = DEFAULT_PITCH;
+
+    const STYLE_NAMES = {
+      rsc: 'RSC 0201',
+      telescoping: 'TELESCOPING',
+      shoulder: 'SHOULDER',
+      magnetic: 'MAGNETIC',
+      drawer: 'DRAWER',
+      ste: 'STE CARTON',
+      rte: 'RTE CARTON',
+      crashlock: 'CRASH-LOCK',
+      reft: 'MAILER REFT',
+      gable: 'GABLE BOX',
+      bag: 'PAPER BAG',
+    };
+
+    // Builds an axis-aligned box volume with faces for hidden-line detection
+    function addBoxVolume(vols, x0, y0, z0, x1, y1, z1, accent = false) {
+      const verts = [
+        [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], // back (-z)
+        [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], // front (+z)
+      ];
+      // Outward-facing quads (right-handed CCW)
+      const faces = [
+        { idx: [4, 5, 6, 7], n: [0, 0, 1] },  // front
+        { idx: [1, 0, 3, 2], n: [0, 0, -1] }, // back
+        { idx: [5, 1, 2, 6], n: [1, 0, 0] },  // right
+        { idx: [0, 4, 7, 3], n: [-1, 0, 0] }, // left
+        { idx: [7, 6, 2, 3], n: [0, 1, 0] },  // top
+        { idx: [0, 1, 5, 4], n: [0, -1, 0] }, // bottom
+      ];
+      vols.push({ verts, faces, accent });
+    }
+
+    function addLine(lines, a, b, style = 'feature') {
+      lines.push({ a, b, style });
+    }
+
+    function addRectLoop(lines, pts, style = 'feature') {
+      for (let i = 0; i < pts.length; i++) {
+        addLine(lines, pts[i], pts[(i + 1) % pts.length], style);
+      }
+    }
+
+    function addWindowCutout(lines, L, W, H, onTop) {
+      const hx = L / 2;
+      const hy = H / 2;
+      const hz = W / 2;
+      if (onTop) {
+        const rx = hx * 0.56;
+        const rz = hz * 0.56;
+        addRectLoop(lines, [
+          [-rx, hy + 0.01, -rz],
+          [rx, hy + 0.01, -rz],
+          [rx, hy + 0.01, rz],
+          [-rx, hy + 0.01, rz],
+        ], 'window');
+      } else {
+        const rx = hx * 0.56;
+        const ry = hy * 0.52;
+        addRectLoop(lines, [
+          [-rx, -ry, hz + 0.01],
+          [rx, -ry, hz + 0.01],
+          [rx, ry, hz + 0.01],
+          [-rx, ry, hz + 0.01],
+        ], 'window');
+      }
+    }
+
+    function buildBoxWireframe(style, L, W, H, opts) {
+      const hx = L / 2;
+      const hy = H / 2;
+      const hz = W / 2;
+      const vols = [];
+      const lines = [];
+
+      if (style === 'telescoping') {
+        const lidDrop = H * 0.56;
+        const gap = Math.max(L, W) * 0.022;
+        addBoxVolume(vols, -hx, -hy, -hz, hx, hy, hz, false);
+        addBoxVolume(vols, -hx - gap, hy - lidDrop, -hz - gap, hx + gap, hy + gap * 0.9, hz + gap, true);
+        if (opts.windowEnabled) addWindowCutout(lines, L + gap * 2, W + gap * 2, H + gap * 1.8, true);
+      } else if (style === 'shoulder') {
+        const neckH = H * 0.18;
+        const baseH = H * 0.42;
+        const lidH = H * 0.40;
+        const inset = Math.min(L, W) * 0.045;
+        const y0 = -hy;
+        const yBase = y0 + baseH;
+        const yNeck = yBase + neckH;
+        addBoxVolume(vols, -hx, y0, -hz, hx, yBase, hz, false);
+        addBoxVolume(vols, -hx + inset, yBase, -hz + inset, hx - inset, yNeck, hz - inset, true);
+        addBoxVolume(vols, -hx, yNeck, -hz, hx, yNeck + lidH, hz, false);
+        if (opts.windowEnabled) addWindowCutout(lines, L, W, H, true);
+      } else if (style === 'drawer') {
+        const pull = L * 0.24;
+        const gap = Math.min(W, H) * 0.05;
+        addBoxVolume(vols, -hx, -hy, -hz, hx, hy, hz, false);
+        addBoxVolume(
+          vols,
+          -hx + pull,
+          -hy + gap,
+          -hz + gap,
+          hx + pull,
+          hy - gap * 0.6,
+          hz - gap,
+          true
+        );
+        // Subtle open-tray inner lip indicator
+        const innerOff = Math.min(W, H) * 0.12;
+        addRectLoop(lines, [
+          [-hx + pull + innerOff, hy - gap * 0.6, -hz + gap + innerOff],
+          [hx + pull - innerOff, hy - gap * 0.6, -hz + gap + innerOff],
+          [hx + pull - innerOff, hy - gap * 0.6, hz - gap - innerOff],
+          [-hx + pull + innerOff, hy - gap * 0.6, hz - gap - innerOff],
+        ], 'subtle');
+        if (opts.windowEnabled) addWindowCutout(lines, L, W, H, true);
+      } else if (style === 'magnetic') {
+        addBoxVolume(vols, -hx, -hy, -hz, hx, hy, hz, false);
+        const flapH = H * 0.52;
+        const lip = Math.max(0.012, W * 0.022);
+        // Hinged front magnetic flap overlapping the front face
+        addRectLoop(lines, [
+          [-hx, hy + lip, hz + lip],
+          [hx, hy + lip, hz + lip],
+          [hx, hy - flapH, hz + lip],
+          [-hx, hy - flapH, hz + lip],
+        ], 'accent');
+        // Spine hinge line along back top edge
+        addLine(lines, [-hx, hy + lip, -hz - lip], [hx, hy + lip, -hz - lip], 'accent');
+        addLine(lines, [-hx, hy + lip, -hz - lip], [-hx, hy + lip, hz + lip], 'accent');
+        addLine(lines, [hx, hy + lip, -hz - lip], [hx, hy + lip, hz + lip], 'accent');
+        if (opts.windowEnabled) addWindowCutout(lines, L, W, H, true);
+      } else if (style === 'gable') {
+        const bodyH = H * 0.68;
+        const roofH = H * 0.32;
+        const yMid = -hy + bodyH;
+        const yTop = hy;
+        const ridgeW = hx * 0.96;
+        addBoxVolume(vols, -hx, -hy, -hz, hx, yMid, hz, false);
+        // Pitched triangular roof
+        addLine(lines, [-hx, yMid, hz], [-ridgeW, yTop, 0], 'solid');
+        addLine(lines, [-hx, yMid, -hz], [-ridgeW, yTop, 0], 'solid');
+        addLine(lines, [hx, yMid, hz], [ridgeW, yTop, 0], 'solid');
+        addLine(lines, [hx, yMid, -hz], [ridgeW, yTop, 0], 'solid');
+        addLine(lines, [-ridgeW, yTop, 0], [ridgeW, yTop, 0], 'solid');
+        // Handle ridge slot silhouette
+        const slotX = ridgeW * 0.38;
+        const slotY0 = yTop - roofH * 0.42;
+        const slotY1 = yTop - roofH * 0.14;
+        addRectLoop(lines, [
+          [-slotX, slotY0, 0],
+          [slotX, slotY0, 0],
+          [slotX, slotY1, 0],
+          [-slotX, slotY1, 0],
+        ], 'accent');
+        if (opts.windowEnabled) {
+          addRectLoop(lines, [
+            [-hx * 0.56, -hy + bodyH * 0.2, hz + 0.01],
+            [hx * 0.56, -hy + bodyH * 0.2, hz + 0.01],
+            [hx * 0.56, -hy + bodyH * 0.8, hz + 0.01],
+            [-hx * 0.56, -hy + bodyH * 0.8, hz + 0.01],
+          ], 'window');
+        }
+      } else if (style === 'bag') {
+        addBoxVolume(vols, -hx, -hy, -hz, hx, hy, hz, false);
+        // Side gusset V-folds
+        addLine(lines, [-hx, -hy, 0], [-hx, hy, 0], 'subtle');
+        addLine(lines, [hx, -hy, 0], [hx, hy, 0], 'subtle');
+        addLine(lines, [-hx, -hy, 0], [-hx, -hy + hz * 0.8, hz], 'subtle');
+        addLine(lines, [-hx, -hy, 0], [-hx, -hy + hz * 0.8, -hz], 'subtle');
+        addLine(lines, [hx, -hy, 0], [hx, -hy + hz * 0.8, hz], 'subtle');
+        addLine(lines, [hx, -hy, 0], [hx, -hy + hz * 0.8, -hz], 'subtle');
+        // Front & back arched rope handles
+        const span = Math.min(hx * 0.48, H * 0.28);
+        const hRise = Math.min(H * 0.30, L * 0.26);
+        const segs = 10;
+        for (const sideZ of [hz * 0.82, -hz * 0.82]) {
+          for (let i = 0; i < segs; i++) {
+            const t0 = (i / segs) * Math.PI;
+            const t1 = ((i + 1) / segs) * Math.PI;
+            addLine(
+              lines,
+              [-Math.cos(t0) * span, hy + Math.sin(t0) * hRise, sideZ],
+              [-Math.cos(t1) * span, hy + Math.sin(t1) * hRise, sideZ],
+              'accent'
+            );
+          }
+        }
+        if (opts.windowEnabled) addWindowCutout(lines, L, W, H, false);
+      } else if (style === 'rsc') {
+        addBoxVolume(vols, -hx, -hy, -hz, hx, hy, hz, false);
+        // Center top & bottom flap meeting seams
+        addLine(lines, [-hx, hy, 0], [hx, hy, 0], 'feature');
+        addLine(lines, [-hx, -hy, 0], [hx, -hy, 0], 'subtle');
+        if (opts.rscHandHoldsEnabled) {
+          const hw = hz * 0.34;
+          const hh = hy * 0.16;
+          const cy = hy * 0.32;
+          for (const sideX of [-hx - 0.01, hx + 0.01]) {
+            addRectLoop(lines, [
+              [sideX, cy - hh, -hw],
+              [sideX, cy - hh, hw],
+              [sideX, cy + hh, hw],
+              [sideX, cy + hh, -hw],
+            ], 'accent');
+          }
+        }
+        if (opts.windowEnabled) addWindowCutout(lines, L, W, H, false);
+      } else if (style === 'reft') {
+        addBoxVolume(vols, -hx, -hy, -hz, hx, hy, hz, false);
+        // Roll-end side thickness & hinged top lid line
+        const wall = Math.max(0.018, Math.min(L, W) * 0.045);
+        addLine(lines, [-hx + wall, hy, -hz], [-hx + wall, hy, hz], 'subtle');
+        addLine(lines, [hx - wall, hy, -hz], [hx - wall, hy, hz], 'subtle');
+        if (opts.cherryLocks) {
+          const lw = hx * 0.22;
+          addLine(lines, [-lw, hy, hz], [-lw, hy - H * 0.14, hz], 'accent');
+          addLine(lines, [lw, hy, hz], [lw, hy - H * 0.14, hz], 'accent');
+        }
+        if (opts.windowEnabled) addWindowCutout(lines, L, W, H, true);
+      } else if (style === 'crashlock') {
+        addBoxVolume(vols, -hx, -hy, -hz, hx, hy, hz, false);
+        // Top tuck seam + diagonal crash-lock base creases
+        addLine(lines, [-hx, hy, hz * 0.72], [hx, hy, hz * 0.72], 'feature');
+        addLine(lines, [-hx, -hy, -hz], [hx, -hy, hz], 'subtle');
+        addLine(lines, [hx, -hy, -hz], [-hx, -hy, hz], 'subtle');
+        if (opts.windowEnabled) addWindowCutout(lines, L, W, H, false);
+      } else {
+        // ste / rte folding carton
+        addBoxVolume(vols, -hx, -hy, -hz, hx, hy, hz, false);
+        const tuckZ = style === 'ste' ? hz * 0.76 : -hz * 0.76;
+        addLine(lines, [-hx, hy, hz * 0.76], [hx, hy, hz * 0.76], 'feature');
+        addLine(lines, [-hx, -hy, tuckZ], [hx, -hy, tuckZ], 'subtle');
+        if (opts.windowEnabled) addWindowCutout(lines, L, W, H, false);
+      }
+
+      return { vols, lines };
+    }
+
+    function rotatePoint(p, cy, sy, cp, sp) {
+      const x1 = p[0] * cy + p[2] * sy;
+      const z1 = -p[0] * sy + p[2] * cy;
+      const y2 = p[1] * cp - z1 * sp;
+      const z2 = p[1] * sp + z1 * cp;
+      return [x1, y2, z2];
+    }
+
+    function renderWireframe() {
+      const rect = wfCanvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const cw = Math.round(rect.width * dpr);
+      const ch = Math.round(rect.height * dpr);
+      if (wfCanvas.width !== cw || wfCanvas.height !== ch) {
+        wfCanvas.width = cw;
+        wfCanvas.height = ch;
+      }
+
+      const style = document.getElementById('style').value;
+      const unit = document.getElementById('unit').value === 'in' ? 'in' : 'mm';
+      const rawL = Math.max(5, Number(document.getElementById('length').value) || 180);
+      const rawW = Math.max(5, Number(document.getElementById('width').value) || 120);
+      const rawH = Math.max(5, Number(document.getElementById('height').value) || 55);
+      const opts = {
+        windowEnabled: document.getElementById('windowEnabled').checked,
+        cherryLocks: document.getElementById('cherryLocks').checked,
+        rscHandHoldsEnabled: document.getElementById('rscHandHoldsEnabled').checked,
+      };
+
+      wfStyleLabel.textContent = STYLE_NAMES[style] || style.toUpperCase();
+      wfDimsLabel.textContent = `${rawL}×${rawW}×${rawH} ${unit}`;
+
+      const maxDim = Math.max(rawL, rawW, rawH, 1);
+      const nL = rawL / maxDim;
+      const nW = rawW / maxDim;
+      const nH = rawH / maxDim;
+      const { vols, lines } = buildBoxWireframe(style, nL, nW, nH, opts);
+
+      const cy = Math.cos(camYaw);
+      const sy = Math.sin(camYaw);
+      const cp = Math.cos(camPitch);
+      const sp = Math.sin(camPitch);
+      const camDist = 4.6;
+
+      const project = (pt) => {
+        const r = rotatePoint(pt, cy, sy, cp, sp);
+        const pScale = camDist / (camDist - r[2]);
+        return [r[0] * pScale, -r[1] * pScale, r[2]];
+      };
+
+      // Gather bounds (including dimension leader tips) for auto-fit framing
+      const dimOff = 0.14;
+      const dimAnchors = {
+        lA: [-nL / 2, -nH / 2, nW / 2 + dimOff],
+        lB: [nL / 2, -nH / 2, nW / 2 + dimOff],
+        wA: [nL / 2 + dimOff, -nH / 2, nW / 2],
+        wB: [nL / 2 + dimOff, -nH / 2, -nW / 2],
+        hA: [nL / 2 + dimOff, -nH / 2, nW / 2],
+        hB: [nL / 2 + dimOff, nH / 2, nW / 2],
+      };
+
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      const expandBounds = (pt) => {
+        const p = project(pt);
+        if (p[0] < minX) minX = p[0];
+        if (p[0] > maxX) maxX = p[0];
+        if (p[1] < minY) minY = p[1];
+        if (p[1] > maxY) maxY = p[1];
+      };
+      for (const v of vols) for (const pt of v.verts) expandBounds(pt);
+      for (const ln of lines) { expandBounds(ln.a); expandBounds(ln.b); }
+      for (const k of Object.keys(dimAnchors)) expandBounds(dimAnchors[k]);
+
+      const spanX = Math.max(0.2, maxX - minX);
+      const spanY = Math.max(0.2, maxY - minY);
+      const padTop = 22;
+      const padBot = 14;
+      const padSide = 18;
+      const availW = Math.max(40, rect.width - padSide * 2);
+      const availH = Math.max(40, rect.height - padTop - padBot);
+      const scale = Math.min(availW / spanX, availH / spanY);
+      const cx = (minX + maxX) / 2;
+      const cyMid = (minY + maxY) / 2;
+      const ox = rect.width / 2;
+      const oy = padTop + availH / 2;
+
+      const toScreen = (pt) => {
+        const p = project(pt);
+        return [ox + (p[0] - cx) * scale, oy + (p[1] - cyMid) * scale];
+      };
+
+      wfCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      wfCtx.clearRect(0, 0, rect.width, rect.height);
+      wfCtx.lineCap = 'round';
+      wfCtx.lineJoin = 'round';
+
+      // Subtle architectural fill on front-facing base quads so volumes read cleanly
+      for (const v of vols) {
+        const vis = v.faces.map((f) => rotatePoint(f.n, cy, sy, cp, sp)[2] > 0);
+        const edgeMap = new Map();
+        v.faces.forEach((f, fi) => {
+          for (let i = 0; i < 4; i++) {
+            const a = f.idx[i];
+            const b = f.idx[(i + 1) % 4];
+            const key = a < b ? `${a}-${b}` : `${b}-${a}`;
+            const cur = edgeMap.get(key) || { a, b, front: false };
+            if (vis[fi]) cur.front = true;
+            edgeMap.set(key, cur);
+          }
+        });
+
+        // Draw faint tint on visible faces
+        wfCtx.fillStyle = v.accent ? 'rgba(48, 75, 182, 0.055)' : 'rgba(24, 33, 57, 0.028)';
+        v.faces.forEach((f, fi) => {
+          if (!vis[fi]) return;
+          wfCtx.beginPath();
+          f.idx.forEach((vi, k) => {
+            const spPt = toScreen(v.verts[vi]);
+            if (k === 0) wfCtx.moveTo(spPt[0], spPt[1]);
+            else wfCtx.lineTo(spPt[0], spPt[1]);
+          });
+          wfCtx.closePath();
+          wfCtx.fill();
+        });
+
+        // Back/hidden edges (dashed)
+        wfCtx.save();
+        wfCtx.setLineDash([3, 3]);
+        wfCtx.strokeStyle = v.accent ? 'rgba(48, 75, 182, 0.36)' : 'rgba(133, 148, 172, 0.55)';
+        wfCtx.lineWidth = 0.85;
+        wfCtx.beginPath();
+        edgeMap.forEach((e) => {
+          if (e.front) return;
+          const p0 = toScreen(v.verts[e.a]);
+          const p1 = toScreen(v.verts[e.b]);
+          wfCtx.moveTo(p0[0], p0[1]);
+          wfCtx.lineTo(p1[0], p1[1]);
+        });
+        wfCtx.stroke();
+        wfCtx.restore();
+
+        // Front/silhouette edges (crisp solid)
+        wfCtx.save();
+        wfCtx.strokeStyle = v.accent ? '#304bb6' : '#182139';
+        wfCtx.lineWidth = v.accent ? 1.25 : 1.15;
+        wfCtx.beginPath();
+        edgeMap.forEach((e) => {
+          if (!e.front) return;
+          const p0 = toScreen(v.verts[e.a]);
+          const p1 = toScreen(v.verts[e.b]);
+          wfCtx.moveTo(p0[0], p0[1]);
+          wfCtx.lineTo(p1[0], p1[1]);
+        });
+        wfCtx.stroke();
+        wfCtx.restore();
+      }
+
+      // Template feature / seam / handle / window lines
+      for (const ln of lines) {
+        const p0 = toScreen(ln.a);
+        const p1 = toScreen(ln.b);
+        wfCtx.save();
+        if (ln.style === 'accent') {
+          wfCtx.strokeStyle = '#304bb6';
+          wfCtx.lineWidth = 1.2;
+        } else if (ln.style === 'window') {
+          wfCtx.strokeStyle = '#304bb6';
+          wfCtx.lineWidth = 1;
+          wfCtx.setLineDash([3, 2]);
+        } else if (ln.style === 'subtle') {
+          wfCtx.strokeStyle = 'rgba(89, 105, 130, 0.55)';
+          wfCtx.lineWidth = 0.85;
+          wfCtx.setLineDash([2.5, 2.5]);
+        } else if (ln.style === 'solid') {
+          wfCtx.strokeStyle = '#182139';
+          wfCtx.lineWidth = 1.15;
+        } else {
+          wfCtx.strokeStyle = '#43516a';
+          wfCtx.lineWidth = 0.9;
+        }
+        wfCtx.beginPath();
+        wfCtx.moveTo(p0[0], p0[1]);
+        wfCtx.lineTo(p1[0], p1[1]);
+        wfCtx.stroke();
+        wfCtx.restore();
+      }
+
+      // Compact L / W / H dimensional callouts
+      const drawDim = (a, b, label) => {
+        const p0 = toScreen(a);
+        const p1 = toScreen(b);
+        wfCtx.save();
+        wfCtx.strokeStyle = 'rgba(48, 75, 182, 0.45)';
+        wfCtx.lineWidth = 0.8;
+        wfCtx.beginPath();
+        wfCtx.moveTo(p0[0], p0[1]);
+        wfCtx.lineTo(p1[0], p1[1]);
+        wfCtx.stroke();
+        wfCtx.fillStyle = '#304bb6';
+        wfCtx.font = '600 8.5px ui-monospace, SFMono-Regular, monospace';
+        wfCtx.textAlign = 'center';
+        wfCtx.textBaseline = 'middle';
+        const mx = (p0[0] + p1[0]) / 2;
+        const my = (p0[1] + p1[1]) / 2;
+        const tw = wfCtx.measureText(label).width + 4;
+        wfCtx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        wfCtx.fillRect(mx - tw / 2, my - 5, tw, 10);
+        wfCtx.fillStyle = '#304bb6';
+        wfCtx.fillText(label, mx, my);
+        wfCtx.restore();
+      };
+
+      drawDim(dimAnchors.lA, dimAnchors.lB, `L ${rawL}`);
+      drawDim(dimAnchors.wA, dimAnchors.wB, `W ${rawW}`);
+      drawDim(dimAnchors.hA, dimAnchors.hB, `H ${rawH}`);
+    }
+
+    wfCanvas.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      dragStartYaw = camYaw;
+      dragStartPitch = camPitch;
+      wfCanvas.setPointerCapture(e.pointerId);
+    });
+    wfCanvas.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      camYaw = dragStartYaw + (e.clientX - dragStartX) * 0.012;
+      camPitch = Math.max(-1.25, Math.min(1.25, dragStartPitch + (e.clientY - dragStartY) * 0.012));
+      renderWireframe();
+    });
+    wfCanvas.addEventListener('pointerup', (e) => {
+      isDragging = false;
+      try { wfCanvas.releasePointerCapture(e.pointerId); } catch {}
+    });
+    wfCanvas.addEventListener('pointercancel', () => { isDragging = false; });
+    wfCanvas.addEventListener('dblclick', () => {
+      camYaw = DEFAULT_YAW;
+      camPitch = DEFAULT_PITCH;
+      renderWireframe();
+    });
+    document.getElementById('preview-reset').addEventListener('click', () => {
+      camYaw = DEFAULT_YAW;
+      camPitch = DEFAULT_PITCH;
+      renderWireframe();
+    });
+
+    ['style', 'length', 'width', 'height', 'unit', 'windowEnabled', 'cherryLocks', 'rscHandHoldsEnabled'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', renderWireframe);
+      el.addEventListener('change', renderWireframe);
+    });
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.tab === 'structure') requestAnimationFrame(renderWireframe);
+      });
+    });
+    window.addEventListener('resize', renderWireframe);
+    requestAnimationFrame(renderWireframe);
+  </script>
+</body>
+</html>

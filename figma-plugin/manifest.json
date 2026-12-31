@@ -1,0 +1,18 @@
+{
+  "name": "Creaser — Packaging Dielines",
+  "id": "creaser-packaging-dielines-local",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "networkAccess": {
+    "allowedDomains": [
+      "https://creaser.vercel.app",
+      "https://formacad-rigid-box.vercel.app"
+    ],
+    "devAllowedDomains": [
+      "http://localhost:3000"
+    ]
+  },
+  "documentAccess": "dynamic-page"
+}

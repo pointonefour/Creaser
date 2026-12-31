@@ -1,0 +1,359 @@
+ Running frontend commit b006435d514d9cca5b92621d13141a50e506d2f6
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [DEPRECATED] loadable is deprecated and will be removed in v3. Please use a userland util with the `unwrap` util: https://github.com/pmndrs/jotai/pull/3217
+(anonymous) @ vendor-core-e9fb31958cf4b4f3.min.js.br:54
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 Statsig is not ready to log exposures, will retry in 1 seconds
+(anonymous) @ vendor-core-e9fb31958cf4b4f3.min.js.br:54
+vendor-core-e9fb31958cf4b4f3.min.js.br:11 Unrecognized feature: 'local-network-access'.
+x @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 Autosave Changes not available or already claimed by another tab undefined
+browser-intake-datadoghq.com/api/v2/rum:1  Failed to load resource: the server responded with a status of 403 (Forbidden)
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 info: [LaunchDarkly] Opened LaunchDarkly stream connection
+74302-7e27e54270311be7.min.js.br:506 [Intervention] Slow network is detected. See https://www.chromestatus.com/feature/5636954674692096 for more details. Fallback font will be used while loading: https://static.figma.com/webfont/1/SourceCodePro-Medium.woff2
+76869-27b275fb3ca134da.min.js.br:12 The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+g @ 76869-27b275fb3ca134da.min.js.br:12
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [import] git: 5f1fc19880ac1cdc3828da08f977f93e36abfac8, stamp: 7CF9004D42A2A372
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [Local fonts] using agent
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [Fullscreen] Booting... (emscripten version 4.0.21)
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [GPU] graphicsAPI:"WebGPU", vendor:"Google Inc. (NVIDIA)" renderer:"ANGLE (NVIDIA, NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8) Direct3D11 vs_5_0 ps_5_0, D3D11)" deviceArchitecture:"blackwell" deviceDescription:"" webGPUDevice:"" webGPUVendor:"nvidia" bindings:"emdawnwebgpu"
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [Fullscreen] Ready in 729.9ms
+74302-7e27e54270311be7.min.js.br:1797 Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+(anonymous) @ 74302-7e27e54270311be7.min.js.br:1797
+76869-27b275fb3ca134da.min.js.br:12 The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+I @ 76869-27b275fb3ca134da.min.js.br:12
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [FullscreenApp] calling setEditorTheme and setting preference dark
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [MultiplayerSession] connecting to wss://www.figma.com/api/multiplayer/zye5fxsIe93TBI9etZ7PfT?role=editor&tracking_session_id=5zybYSPXw5BnHBJy&version=293&recentReload=0&file-load-streaming-compression=&scenegraph-queries-initial-nodes=0%3A1&user-id=1439232990548873555&client_release=b006435d514d9cca5b92621d13141a50e506d2f6&clientID=9e11898c68994a56891bf5b6b935f3a4&force-dpl-journaled-reconnect=1
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [FullscreenApp] calling setEditorTheme and setting preference dark
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 Loaded 38 scripts (767626b), 38 from cache (767626b)
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [MultiplayerSession] Joining file version 110 (initial load)
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 Migration succeeded: context: fullscreen_migrate_SceneGraphManager, version: 106, duration: 0ms.
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 Migration succeeded: context: fullscreen_migrate_SceneGraphManager, version: 110, duration: 0ms.
+compiled_wasm.js.br:2 Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+_BitmapContext_download @ compiled_wasm.js.br:2
+compiled_wasm.js.br:2 Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+_BitmapContext_download @ compiled_wasm.js.br:2
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 afterJoinEnd PageSyncing: Loaded incrementally Object
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [Fullscreen] loadtime=6.53s maxmem=10873620
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [Sprigma] Sprig SDK is ready
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [MultiplayerSession] connecting to wss://www.figma.com/api/multiplayer/zye5fxsIe93TBI9etZ7PfT?role=editor&tracking_session_id=5zybYSPXw5BnHBJy&version=293&recentReload=0&file-load-streaming-compression=&scenegraph-queries-initial-nodes=0%3A1&user-id=1439232990548873555&client_release=b006435d514d9cca5b92621d13141a50e506d2f6&clientID=9e11898c68994a56891bf5b6b935f3a4&reconnect-key=361b731f85ee90cf7a4d289d6d621ab417573678&reconnect-sequence-number=642664&initialFileVersion=110&previousLoadMode=incremental&incremental-loading-validation=0&force-dpl-journaled-reconnect=1
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [MultiplayerSession] Joining file version 110 (skip_reload reconnect)
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 afterJoinEnd PageSyncing: Loaded incrementally Object
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [Local fonts] using agent
+vendor-807d8278ea0a18c9.min.js.br:142 Error: Unable to load code: Error: Error invoking remote method 'web:getLocalFileExtensionSource': Error: ENOENT: no such file or directory, lstat 'C:\Users\adars\Downloads\dist\code.js'
+    at f (figma_app-0d8b1898b12ac79e.min.js.br:365:143522)
+    at async 74302-7e27e54270311be7.min.js.br:711:6888
+    at async Promise.all (index 0)
+    at async ew (74302-7e27e54270311be7.min.js.br:711:6859)
+    at async 74302-7e27e54270311be7.min.js.br:711:4285
+(anonymous) @ vendor-807d8278ea0a18c9.min.js.br:142
+compiled_wasm.js.br:2 Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+_BitmapContext_download @ compiled_wasm.js.br:2
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [Local fonts] using agent
+paper?node-id=0-1&p=f&viewport=-475%2C286%2C0.06&t=dTIS20vGHsujMNbQ-0:1 Blocked aria-hidden on an element because its descendant retained focus. The focus must not be hidden from assistive technology users. Avoid using aria-hidden on a focused element or its ancestor. Consider using the inert attribute instead, which will also prevent focus. For more details, see the aria-hidden section of the WAI-ARIA specification at https://w3c.github.io/aria/#aria-hidden.
+Element with focus: <input.focus-target>
+Ancestor with aria-hidden: <input.focus-target> 
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [Local fonts] using agent
+vendor-807d8278ea0a18c9.min.js.br:142 Error: Unable to load code: Error: Error invoking remote method 'web:getLocalFileExtensionSource': Error: ENOENT: no such file or directory, lstat 'C:\Users\adars\Downloads\dist\code.js'
+    at f (figma_app-0d8b1898b12ac79e.min.js.br:365:143522)
+    at async 74302-7e27e54270311be7.min.js.br:711:6888
+    at async Promise.all (index 0)
+    at async ew (74302-7e27e54270311be7.min.js.br:711:6859)
+    at async 74302-7e27e54270311be7.min.js.br:711:4285
+(anonymous) @ vendor-807d8278ea0a18c9.min.js.br:142
+h @ vendor-807d8278ea0a18c9.min.js.br:142
+(anonymous) @ vendor-807d8278ea0a18c9.min.js.br:142
+(anonymous) @ vendor-core-e9fb31958cf4b4f3.min.js.br:54
+(anonymous) @ 74302-7e27e54270311be7.min.js.br:711
+await in (anonymous)
+enqueue @ 76869-27b275fb3ca134da.min.js.br:6
+(anonymous) @ 74302-7e27e54270311be7.min.js.br:711
+handler @ 74302-7e27e54270311be7.min.js.br:485
+g @ 74302-7e27e54270311be7.min.js.br:1751
+b @ 74302-7e27e54270311be7.min.js.br:1751
+x @ 74302-7e27e54270311be7.min.js.br:1751
+er @ 74302-7e27e54270311be7.min.js.br:485
+(anonymous) @ figma_app-0d8b1898b12ac79e.min.js.br:15
+(anonymous) @ 70002-286b455b5e14e320.min.js.br:3
+push.942813.Object.assign.system @ 74302-7e27e54270311be7.min.js.br:1797
+user @ 74302-7e27e54270311be7.min.js.br:1797
+V.onSelectItem @ 70002-286b455b5e14e320.min.js.br:3
+(anonymous) @ 74302-7e27e54270311be7.min.js.br:1277
+(anonymous) @ figma_app-0d8b1898b12ac79e.min.js.br:215
+ez @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+eq @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+(anonymous) @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+fi @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+ff @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+(anonymous) @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+oP @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+eR @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+fl @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+nz @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+nI @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+u @ vendor-core-e9fb31958cf4b4f3.min.js.br:54
+vendor-807d8278ea0a18c9.min.js.br:142 Error: Unable to load code: Error: Error invoking remote method 'web:getLocalFileExtensionSource': Error: ENOENT: no such file or directory, lstat 'C:\Users\adars\Downloads\dist\code.js'
+    at f (figma_app-0d8b1898b12ac79e.min.js.br:365:143522)
+    at async 74302-7e27e54270311be7.min.js.br:711:6888
+    at async Promise.all (index 0)
+    at async ew (74302-7e27e54270311be7.min.js.br:711:6859)
+    at async 74302-7e27e54270311be7.min.js.br:711:4285
+(anonymous) @ vendor-807d8278ea0a18c9.min.js.br:142
+h @ vendor-807d8278ea0a18c9.min.js.br:142
+(anonymous) @ vendor-807d8278ea0a18c9.min.js.br:142
+(anonymous) @ vendor-core-e9fb31958cf4b4f3.min.js.br:54
+(anonymous) @ 74302-7e27e54270311be7.min.js.br:711
+await in (anonymous)
+enqueue @ 76869-27b275fb3ca134da.min.js.br:6
+er @ 74302-7e27e54270311be7.min.js.br:485
+(anonymous) @ figma_app-0d8b1898b12ac79e.min.js.br:15
+(anonymous) @ 70002-286b455b5e14e320.min.js.br:3
+push.942813.Object.assign.system @ 74302-7e27e54270311be7.min.js.br:1797
+user @ 74302-7e27e54270311be7.min.js.br:1797
+V.onSelectItem @ 70002-286b455b5e14e320.min.js.br:3
+(anonymous) @ 74302-7e27e54270311be7.min.js.br:1277
+(anonymous) @ figma_app-0d8b1898b12ac79e.min.js.br:215
+ez @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+eq @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+(anonymous) @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+fi @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+ff @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+(anonymous) @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+oP @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+eR @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+fl @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+nz @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+nI @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+u @ vendor-core-e9fb31958cf4b4f3.min.js.br:54
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [Local fonts] using agent
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [MultiplayerSession] connecting to wss://www.figma.com/api/multiplayer/zye5fxsIe93TBI9etZ7PfT?role=editor&tracking_session_id=5zybYSPXw5BnHBJy&version=293&recentReload=0&file-load-streaming-compression=&scenegraph-queries-initial-nodes=0%3A1&user-id=1439232990548873555&client_release=b006435d514d9cca5b92621d13141a50e506d2f6&clientID=9e11898c68994a56891bf5b6b935f3a4&reconnect-key=361b731f85ee90cf7a4d289d6d621ab417573678&reconnect-sequence-number=642678&initialFileVersion=110&previousLoadMode=incremental&incremental-loading-validation=0&force-dpl-journaled-reconnect=1
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [MultiplayerSession] Joining file version 110 (journaled reconnect)
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 afterJoinEnd PageSyncing: Loaded incrementally {loaded_pages: '0:1'}
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [Local fonts] using agent
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [Local fonts] using agent
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 Sentry event id: df911b1de838498d8af9c50149f6c672
+figma_app-0d8b1898b12ac79e.min.js.br:15 Uncaught (in promise) Error: Error invoking remote method 'web:createMultipleNewLocalFileExtensions': Error: Manifest must be named 'manifest.json'
+    at async Object.createMultipleNewLocalFileExtensions (VM5 C:\Users\adars\AppData\Local\Figma\app-126.13.7\resources\app.asar\web_app_binding_renderer.js:23:17099)
+f.port1.onmessage @ VM6:2
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [Local fonts] using agent
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [Local fonts] using agent
+vendor-807d8278ea0a18c9.min.js.br:142 Error: Unable to load code: Error: Error invoking remote method 'web:getLocalFileExtensionSource': Error: ENOENT: no such file or directory, open 'C:\Users\adars\Downloads\manifest.json'
+    at f (figma_app-0d8b1898b12ac79e.min.js.br:365:143522)
+    at async 74302-7e27e54270311be7.min.js.br:711:6888
+    at async Promise.all (index 0)
+    at async ew (74302-7e27e54270311be7.min.js.br:711:6859)
+    at async 74302-7e27e54270311be7.min.js.br:711:4285
+(anonymous) @ vendor-807d8278ea0a18c9.min.js.br:142
+h @ vendor-807d8278ea0a18c9.min.js.br:142
+(anonymous) @ vendor-807d8278ea0a18c9.min.js.br:142
+(anonymous) @ vendor-core-e9fb31958cf4b4f3.min.js.br:54
+(anonymous) @ 74302-7e27e54270311be7.min.js.br:711
+await in (anonymous)
+enqueue @ 76869-27b275fb3ca134da.min.js.br:6
+(anonymous) @ 74302-7e27e54270311be7.min.js.br:711
+handler @ 74302-7e27e54270311be7.min.js.br:485
+g @ 74302-7e27e54270311be7.min.js.br:1751
+b @ 74302-7e27e54270311be7.min.js.br:1751
+x @ 74302-7e27e54270311be7.min.js.br:1751
+er @ 74302-7e27e54270311be7.min.js.br:485
+(anonymous) @ figma_app-0d8b1898b12ac79e.min.js.br:15
+(anonymous) @ 70002-286b455b5e14e320.min.js.br:3
+push.942813.Object.assign.system @ 74302-7e27e54270311be7.min.js.br:1797
+user @ 74302-7e27e54270311be7.min.js.br:1797
+V.onSelectItem @ 70002-286b455b5e14e320.min.js.br:3
+(anonymous) @ 74302-7e27e54270311be7.min.js.br:1277
+(anonymous) @ figma_app-0d8b1898b12ac79e.min.js.br:215
+ez @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+eq @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+(anonymous) @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+fi @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+ff @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+(anonymous) @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+oP @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+eR @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+fl @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+nz @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+nI @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+u @ vendor-core-e9fb31958cf4b4f3.min.js.br:54
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [Local fonts] using agent
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 Sentry event id: 94aac66905bb4d44842a6476c4a72045
+figma_app-0d8b1898b12ac79e.min.js.br:15 Uncaught (in promise) Error: Error invoking remote method 'web:createMultipleNewLocalFileExtensions': Error: Manifest must be named 'manifest.json'
+    at async Object.createMultipleNewLocalFileExtensions (VM5 C:\Users\adars\AppData\Local\Figma\app-126.13.7\resources\app.asar\web_app_binding_renderer.js:23:17099)
+f.port1.onmessage @ VM6:2
+postMessage
+(anonymous) @ VM5 C:\Users\adars\AppData\Local\Figma\app-126.13.7\resources\app.asar\web_app_binding_renderer.js:23
+Promise.catch
+J @ VM5 C:\Users\adars\AppData\Local\Figma\app-126.13.7\resources\app.asar\web_app_binding_renderer.js:23
+postMessage
+(anonymous) @ VM6:2
+promiseMessage @ VM6:2
+createMultipleNewLocalFileExtensions @ 74302-7e27e54270311be7.min.js.br:1645
+createMultipleNewLocalFileExtensions @ 74302-7e27e54270311be7.min.js.br:1071
+(anonymous) @ figma_app-0d8b1898b12ac79e.min.js.br:15
+(anonymous) @ 74302-7e27e54270311be7.min.js.br:1645
+(anonymous) @ vendor-core-e9fb31958cf4b4f3.min.js.br:46
+(anonymous) @ 74302-7e27e54270311be7.min.js.br:485
+push.536124.constructor.dispatch @ 74302-7e27e54270311be7.min.js.br:506
+ee @ 74302-7e27e54270311be7.min.js.br:485
+er @ 74302-7e27e54270311be7.min.js.br:485
+(anonymous) @ figma_app-0d8b1898b12ac79e.min.js.br:15
+(anonymous) @ 70002-286b455b5e14e320.min.js.br:3
+push.942813.Object.assign.system @ 74302-7e27e54270311be7.min.js.br:1797
+user @ 74302-7e27e54270311be7.min.js.br:1797
+V.onSelectItem @ 70002-286b455b5e14e320.min.js.br:3
+(anonymous) @ 74302-7e27e54270311be7.min.js.br:1277
+(anonymous) @ figma_app-0d8b1898b12ac79e.min.js.br:215
+ez @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+eq @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+(anonymous) @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+fi @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+ff @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+(anonymous) @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+oP @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+eR @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+fl @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+nz @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+nI @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+u @ vendor-core-e9fb31958cf4b4f3.min.js.br:54
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [Local fonts] using agent
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [MultiplayerSession] connecting to wss://www.figma.com/api/multiplayer/zye5fxsIe93TBI9etZ7PfT?role=editor&tracking_session_id=5zybYSPXw5BnHBJy&version=293&recentReload=0&file-load-streaming-compression=&scenegraph-queries-initial-nodes=0%3A1&user-id=1439232990548873555&client_release=b006435d514d9cca5b92621d13141a50e506d2f6&clientID=9e11898c68994a56891bf5b6b935f3a4&reconnect-key=361b731f85ee90cf7a4d289d6d621ab417573678&reconnect-sequence-number=642679&initialFileVersion=110&previousLoadMode=incremental&incremental-loading-validation=0&force-dpl-journaled-reconnect=1
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [MultiplayerSession] Joining file version 110 (skip_reload reconnect)
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 afterJoinEnd PageSyncing: Loaded incrementally {loaded_pages: '0:1'}
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [Local fonts] using agent
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [Local fonts] using agent
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [Local fonts] using agent
+vendor-807d8278ea0a18c9.min.js.br:142 Error: Unable to load code: Error: Error invoking remote method 'web:getLocalFileExtensionSource': Error: ENOENT: no such file or directory, lstat 'D:\figma-plug-in\code.js'
+    at f (figma_app-0d8b1898b12ac79e.min.js.br:365:143522)
+    at async 74302-7e27e54270311be7.min.js.br:711:6888
+    at async Promise.all (index 0)
+    at async ew (74302-7e27e54270311be7.min.js.br:711:6859)
+    at async 74302-7e27e54270311be7.min.js.br:711:4285
+(anonymous) @ vendor-807d8278ea0a18c9.min.js.br:142
+h @ vendor-807d8278ea0a18c9.min.js.br:142
+(anonymous) @ vendor-807d8278ea0a18c9.min.js.br:142
+(anonymous) @ vendor-core-e9fb31958cf4b4f3.min.js.br:54
+(anonymous) @ 74302-7e27e54270311be7.min.js.br:711
+await in (anonymous)
+enqueue @ 76869-27b275fb3ca134da.min.js.br:6
+er @ 74302-7e27e54270311be7.min.js.br:485
+(anonymous) @ figma_app-0d8b1898b12ac79e.min.js.br:17
+(anonymous) @ 33752-48f3baaa43065ce6.min.js.br:3
+(anonymous) @ 33752-48f3baaa43065ce6.min.js.br:3
+onAction @ figma_app-0d8b1898b12ac79e.min.js.br:208
+onAction @ figma_app-0d8b1898b12ac79e.min.js.br:208
+(anonymous) @ 74302-7e27e54270311be7.min.js.br:912
+(anonymous) @ 74302-7e27e54270311be7.min.js.br:909
+ez @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+eq @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+(anonymous) @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+fi @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+ff @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+(anonymous) @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+oP @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+eR @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+fl @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+nz @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+nI @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+u @ vendor-core-e9fb31958cf4b4f3.min.js.br:54
+vendor-807d8278ea0a18c9.min.js.br:142 Error: Unable to load code: Error: Error invoking remote method 'web:getLocalFileExtensionSource': Error: ENOENT: no such file or directory, lstat 'D:\figma-plug-in\code.js'
+    at f (figma_app-0d8b1898b12ac79e.min.js.br:365:143522)
+    at async 74302-7e27e54270311be7.min.js.br:711:6888
+    at async Promise.all (index 0)
+    at async ew (74302-7e27e54270311be7.min.js.br:711:6859)
+    at async 74302-7e27e54270311be7.min.js.br:711:4285
+(anonymous) @ vendor-807d8278ea0a18c9.min.js.br:142
+h @ vendor-807d8278ea0a18c9.min.js.br:142
+(anonymous) @ vendor-807d8278ea0a18c9.min.js.br:142
+(anonymous) @ vendor-core-e9fb31958cf4b4f3.min.js.br:54
+(anonymous) @ 74302-7e27e54270311be7.min.js.br:711
+await in (anonymous)
+enqueue @ 76869-27b275fb3ca134da.min.js.br:6
+er @ 74302-7e27e54270311be7.min.js.br:485
+(anonymous) @ figma_app-0d8b1898b12ac79e.min.js.br:15
+(anonymous) @ 70002-286b455b5e14e320.min.js.br:3
+push.942813.Object.assign.system @ 74302-7e27e54270311be7.min.js.br:1797
+user @ 74302-7e27e54270311be7.min.js.br:1797
+V.onSelectItem @ 70002-286b455b5e14e320.min.js.br:3
+(anonymous) @ 74302-7e27e54270311be7.min.js.br:1277
+(anonymous) @ figma_app-0d8b1898b12ac79e.min.js.br:215
+ez @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+eq @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+(anonymous) @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+fi @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+ff @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+(anonymous) @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+oP @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+eR @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+fl @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+nz @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+nI @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+u @ vendor-core-e9fb31958cf4b4f3.min.js.br:54
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [Local fonts] using agent
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [Local fonts] using agent
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [Local fonts] using agent
+vendor-807d8278ea0a18c9.min.js.br:142 Error: Unable to load code: Error: Error invoking remote method 'web:getLocalFileExtensionSource': Error: ENOENT: no such file or directory, lstat 'D:\figma-plug-in\code.js'
+    at f (figma_app-0d8b1898b12ac79e.min.js.br:365:143522)
+    at async 74302-7e27e54270311be7.min.js.br:711:6888
+    at async Promise.all (index 0)
+    at async ew (74302-7e27e54270311be7.min.js.br:711:6859)
+    at async 74302-7e27e54270311be7.min.js.br:711:4285
+(anonymous) @ vendor-807d8278ea0a18c9.min.js.br:142
+h @ vendor-807d8278ea0a18c9.min.js.br:142
+(anonymous) @ vendor-807d8278ea0a18c9.min.js.br:142
+(anonymous) @ vendor-core-e9fb31958cf4b4f3.min.js.br:54
+(anonymous) @ 74302-7e27e54270311be7.min.js.br:711
+await in (anonymous)
+enqueue @ 76869-27b275fb3ca134da.min.js.br:6
+er @ 74302-7e27e54270311be7.min.js.br:485
+(anonymous) @ figma_app-0d8b1898b12ac79e.min.js.br:17
+(anonymous) @ 33752-48f3baaa43065ce6.min.js.br:3
+(anonymous) @ 33752-48f3baaa43065ce6.min.js.br:3
+onAction @ figma_app-0d8b1898b12ac79e.min.js.br:208
+onAction @ figma_app-0d8b1898b12ac79e.min.js.br:208
+(anonymous) @ 74302-7e27e54270311be7.min.js.br:912
+(anonymous) @ 74302-7e27e54270311be7.min.js.br:909
+ez @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+eq @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+(anonymous) @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+fi @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+ff @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+(anonymous) @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+oP @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+eR @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+fl @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+nz @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+nI @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+u @ vendor-core-e9fb31958cf4b4f3.min.js.br:54
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [Local fonts] using agent
+vendor-core-e9fb31958cf4b4f3.min.js.br:54 [Local fonts] using agent
+vendor-807d8278ea0a18c9.min.js.br:142 Error: Unable to load code: Error: Error invoking remote method 'web:getLocalFileExtensionSource': Error: ENOENT: no such file or directory, open 'D:\figma-plug-in\manifest.json'
+    at f (figma_app-0d8b1898b12ac79e.min.js.br:365:143522)
+    at async 74302-7e27e54270311be7.min.js.br:711:6888
+    at async Promise.all (index 0)
+    at async ew (74302-7e27e54270311be7.min.js.br:711:6859)
+    at async 74302-7e27e54270311be7.min.js.br:711:4285
+(anonymous) @ vendor-807d8278ea0a18c9.min.js.br:142
+h @ vendor-807d8278ea0a18c9.min.js.br:142
+(anonymous) @ vendor-807d8278ea0a18c9.min.js.br:142
+(anonymous) @ vendor-core-e9fb31958cf4b4f3.min.js.br:54
+(anonymous) @ 74302-7e27e54270311be7.min.js.br:711
+await in (anonymous)
+enqueue @ 76869-27b275fb3ca134da.min.js.br:6
+er @ 74302-7e27e54270311be7.min.js.br:485
+(anonymous) @ figma_app-0d8b1898b12ac79e.min.js.br:17
+(anonymous) @ 33752-48f3baaa43065ce6.min.js.br:3
+(anonymous) @ 33752-48f3baaa43065ce6.min.js.br:3
+onAction @ figma_app-0d8b1898b12ac79e.min.js.br:208
+onAction @ figma_app-0d8b1898b12ac79e.min.js.br:208
+(anonymous) @ 74302-7e27e54270311be7.min.js.br:912
+(anonymous) @ 74302-7e27e54270311be7.min.js.br:909
+ez @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+eq @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+(anonymous) @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+fi @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+ff @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+(anonymous) @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+oP @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+eR @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+fl @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+nz @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+nI @ vendor-core-e9fb31958cf4b4f3.min.js.br:11
+u @ vendor-core-e9fb31958cf4b4f3.min.js.br:54

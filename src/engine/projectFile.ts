@@ -5,8 +5,13 @@ import {
   ImportedMeshMeta,
   PartScope,
   WrapDesignMap,
+  WrapElement,
   WrapTargetId,
 } from '../types/dieline';
+import {
+  CREASER_DOCUMENT_FORMAT,
+  type CreaserDocumentArtworkItem,
+} from './creaserFormat';
 import { clonePaperBody, createPaperCompartmentBody } from './compartmentMeshEngine';
 import { createInitialFoamState } from './foamBooleanEngine';
 import { clonePaperTrays, cloneSubContainers } from './insertAddonsEngine';
@@ -314,7 +319,14 @@ function hydrateWrapDesigns(raw: unknown): WrapDesignMap {
 export function parseProjectJson(
   rawText: string,
   sourceFileName: string
-): { ok: true; project: ProjectDocument } | { ok: false; error: string } {
+):
+  | {
+      ok: true;
+      project: ProjectDocument;
+      recommendedView?: ProjectWorkspaceView;
+      warning?: string;
+    }
+  | { ok: false; error: string } {
   let parsed: unknown;
   try {
     parsed = JSON.parse(rawText);
@@ -327,6 +339,7 @@ export function parseProjectJson(
   }
 
   const obj = parsed as Record<string, unknown>;
+  const isCreaserDoc = obj.format === CREASER_DOCUMENT_FORMAT;
   const hasParamsObject = obj.params && typeof obj.params === 'object';
   const rawParams = hasParamsObject
     ? (obj.params as Partial<BoxParams>)
@@ -380,6 +393,48 @@ export function parseProjectJson(
     ? (obj.wrapTarget as WrapTargetId)
     : getDefaultWrapTargetForStyle(mergedParams.style);
 
+  // Hydrate embedded panel artwork exported from Creaser for Figma (.creaser.json)
+  let importedArtworkCount = 0;
+  if (isCreaserDoc && Array.isArray(obj.artwork)) {
+    for (const rawItem of obj.artwork) {
+      if (!rawItem || typeof rawItem !== 'object') continue;
+      const item = rawItem as Partial<CreaserDocumentArtworkItem>;
+      if (
+        typeof item.imageDataUrl !== 'string' ||
+        !item.imageDataUrl.startsWith('data:image/')
+      ) {
+        continue;
+      }
+      const targetId: WrapTargetId =
+        item.targetId && validTargets.includes(item.targetId) ? item.targetId : wrapTarget;
+      const w = typeof item.width === 'number' && Number.isFinite(item.width) ? Math.max(1, item.width) : 20;
+      const h = typeof item.height === 'number' && Number.isFinite(item.height) ? Math.max(1, item.height) : 20;
+      const el: WrapElement = {
+        id: typeof item.id === 'string' && item.id ? item.id : `figma-${importedArtworkCount + 1}`,
+        kind: 'image',
+        x: typeof item.x === 'number' && Number.isFinite(item.x) ? item.x : 0,
+        y: typeof item.y === 'number' && Number.isFinite(item.y) ? item.y : 0,
+        width: w,
+        height: h,
+        rotation: typeof item.rotation === 'number' && Number.isFinite(item.rotation) ? item.rotation : 0,
+        opacity:
+          typeof item.opacity === 'number' && Number.isFinite(item.opacity)
+            ? Math.max(0, Math.min(1, item.opacity))
+            : 1,
+        color: '#ffffff',
+        imageDataUrl: item.imageDataUrl,
+        imageAspect: w / h,
+        isSvg: Boolean(item.isSvg || item.imageDataUrl.startsWith('data:image/svg+xml')),
+        label: typeof item.label === 'string' && item.label ? item.label : `Figma Panel (${item.panelId ?? 'panel'})`,
+      };
+      wrapDesigns[targetId] = {
+        ...wrapDesigns[targetId],
+        elements: [...wrapDesigns[targetId].elements, el],
+      };
+      importedArtworkCount++;
+    }
+  }
+
   const drawerSlots = hydrateDrawerSlots(obj.drawerSlots, mergedParams);
   const rawDrawerIndex =
     typeof obj.activeDrawerIndex === 'number' ? Math.round(obj.activeDrawerIndex) : 0;
@@ -395,8 +450,19 @@ export function parseProjectJson(
     sourceFileName || (typeof obj.fileName === 'string' ? obj.fileName : mergedParams.partName)
   );
 
+  const recommendedView: ProjectWorkspaceView =
+    isCreaserDoc && importedArtworkCount > 0 ? 'assembly3d' : 'dieline';
+  const warning =
+    isCreaserDoc && obj.structureModified === true
+      ? typeof obj.structureNotes === 'string' && obj.structureNotes.trim()
+        ? obj.structureNotes.trim()
+        : 'Cut or crease lines were modified in Figma — review the folded structure carefully before production.'
+      : undefined;
+
   return {
     ok: true,
+    recommendedView,
+    ...(warning ? { warning } : {}),
     project: {
       id: createProjectId(),
       fileName,
@@ -404,7 +470,7 @@ export function parseProjectJson(
       savedAt,
       isDirty: false,
       isOpen: true,
-      lastActiveView: 'dieline',
+      lastActiveView: recommendedView,
       params: mergedParams,
       scope,
       wrapDesigns,
