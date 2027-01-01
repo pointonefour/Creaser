@@ -227,6 +227,7 @@ export function WrapDesignView({
   const [dropLayerSlot, setDropLayerSlot] = useState<number | null>(null);
   const [editingLayerId, setEditingLayerId] = useState<string | null>(null);
   const [editingLayerDraft, setEditingLayerDraft] = useState('');
+  const [editingTextId, setEditingTextId] = useState<string | null>(null);
   const [panelsExpanded, setPanelsExpanded] = useState(true);
   const [layersExpanded, setLayersExpanded] = useState(true);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
@@ -261,6 +262,9 @@ export function WrapDesignView({
   const desktopLayerListRef = useRef<HTMLDivElement>(null);
   const mobileLayerListRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragMode | null>(null);
+  const inlineTextareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const textClickRef = useRef<{ id: string; x: number; y: number; wasSelected: boolean } | null>(null);
+  const inlineSelectAllRef = useRef(false);
   const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
   const pinchStateRef = useRef<{
     dist: number;
@@ -592,8 +596,9 @@ export function WrapDesignView({
       }
       const target = e.target as HTMLElement | null;
       if (
-        target &&
-        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')
+        editingTextId ||
+        (target &&
+          (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT'))
       ) {
         return;
       }
@@ -695,7 +700,29 @@ export function WrapDesignView({
     };
     updateDesign((prev) => ({ ...prev, elements: [...prev.elements, newEl] }), true);
     setSelectedId(newEl.id);
+    setEditingTextId(null);
     closeSheetOnMobile();
+  };
+
+  const enterInlineTextEdit = (id: string, selectAll = false) => {
+    const el = design.elements.find((item) => item.id === id);
+    if (!el || el.kind !== 'text' || el.locked) return;
+    setUndoStack((prev) => [...prev.slice(-29), design]);
+    setRedoStack([]);
+    setSelectedId(id);
+    inlineSelectAllRef.current = selectAll;
+    setEditingTextId(id);
+    requestAnimationFrame(() => {
+      const node = inlineTextareaRef.current;
+      if (!node) return;
+      node.focus();
+      if (inlineSelectAllRef.current) {
+        node.select();
+      } else {
+        const end = node.value.length;
+        node.setSelectionRange(end, end);
+      }
+    });
   };
 
   const handleAddRect = () => {
@@ -1259,6 +1286,17 @@ export function WrapDesignView({
     }
     dragRef.current = null;
     setSnapGuide({});
+    const tc = textClickRef.current;
+    textClickRef.current = null;
+    if (e && tc && tc.wasSelected && !editingTextId) {
+      const moved = Math.hypot(e.clientX - tc.x, e.clientY - tc.y);
+      if (moved < 4) {
+        const el = design.elements.find((item) => item.id === tc.id);
+        if (el && el.kind === 'text' && !el.locked) {
+          enterInlineTextEdit(el.id, el.text === 'BRAND NAME');
+        }
+      }
+    }
   };
 
   const moveElementOrder = (id: string, dir: -1 | 1) => {
@@ -3198,6 +3236,7 @@ export function WrapDesignView({
               }
               if (e.target === svgRef.current || (e.target as HTMLElement).dataset.bg === '1') {
                 setSelectedId(null);
+                setEditingTextId(null);
                 dragRef.current = {
                   type: 'pan',
                   clientX: e.clientX,
@@ -3757,6 +3796,7 @@ export function WrapDesignView({
                 }
 
                 if (el.kind === 'text') {
+                  const isEditingThis = editingTextId === el.id && !el.locked;
                   const textFillAttr = elSvgFills.get(el.id)?.fillAttr ?? el.color;
                   const raw =
                     el.textTransform === 'uppercase'
@@ -3768,35 +3808,132 @@ export function WrapDesignView({
                           : (el.text ?? '');
                   const lines = raw.split('\n');
                   const fs = el.fontSize ?? 10;
-                  const lh = fs * (el.lineHeight ?? 1.2);
+                  const lhRatio = el.lineHeight ?? 1.2;
+                  const lh = fs * lhRatio;
                   const align = el.textAlign ?? 'center';
                   const anchor = align === 'left' ? 'start' : align === 'right' ? 'end' : 'middle';
                   const ax = align === 'left' ? -el.width / 2 : align === 'right' ? el.width / 2 : 0;
+
+                  const maxChars = Math.max(4, ...lines.map((l) => l.length));
+                  const editW = Math.max(
+                    el.width || 40,
+                    maxChars * (fs * 0.78 + Math.abs(el.letterSpacing ?? 0)) + fs * 1.6
+                  );
+                  const editH = Math.max(fs * 1.6, lines.length * lh + fs * 0.45);
+                  const editX = align === 'left' ? -el.width / 2 : align === 'right' ? el.width / 2 - editW : -editW / 2;
+                  const editY = -editH / 2;
+
                   return (
                     <g
                       key={el.id}
                       transform={transform}
                       opacity={el.opacity ?? 1}
-                      onPointerDown={startDrag}
-                      className={el.locked ? 'cursor-default' : 'cursor-move'}
+                      onPointerDown={(e) => {
+                        if (isEditingThis) {
+                          e.stopPropagation();
+                          return;
+                        }
+                        textClickRef.current = {
+                          id: el.id,
+                          x: e.clientX,
+                          y: e.clientY,
+                          wasSelected: selectedId === el.id,
+                        };
+                        startDrag(e);
+                      }}
+                      onDoubleClick={(e) => {
+                        if (el.locked) return;
+                        e.stopPropagation();
+                        textClickRef.current = null;
+                        enterInlineTextEdit(el.id, el.text === 'BRAND NAME');
+                      }}
+                      className={
+                        el.locked
+                          ? 'cursor-default'
+                          : isEditingThis || selectedId === el.id
+                            ? 'cursor-text'
+                            : 'cursor-move'
+                      }
                     >
-                      <text
-                        x={ax}
-                        y={-((lines.length - 1) * lh) / 2}
-                        fill={textFillAttr}
-                        fontSize={fs}
-                        fontFamily={el.fontFamily ?? "'Plus Jakarta Sans', sans-serif"}
-                        fontWeight={el.fontWeight ?? '700'}
-                        letterSpacing={el.letterSpacing ?? 0}
-                        textAnchor={anchor}
-                        dominantBaseline="central"
-                      >
-                        {lines.map((lineStr, li) => (
-                          <tspan key={li} x={ax} dy={li === 0 ? 0 : lh}>
-                            {lineStr || ' '}
-                          </tspan>
-                        ))}
-                      </text>
+                      {!isEditingThis ? (
+                        <text
+                          x={ax}
+                          y={-((lines.length - 1) * lh) / 2}
+                          fill={textFillAttr}
+                          fontSize={fs}
+                          fontFamily={el.fontFamily ?? "'Plus Jakarta Sans', sans-serif"}
+                          fontWeight={el.fontWeight ?? '700'}
+                          letterSpacing={el.letterSpacing ?? 0}
+                          textAnchor={anchor}
+                          dominantBaseline="central"
+                        >
+                          {lines.map((lineStr, li) => (
+                            <tspan key={li} x={ax} dy={li === 0 ? 0 : lh}>
+                              {lineStr || ' '}
+                            </tspan>
+                          ))}
+                        </text>
+                      ) : (
+                        <foreignObject
+                          x={editX}
+                          y={editY}
+                          width={editW}
+                          height={editH}
+                          className="overflow-visible"
+                        >
+                          <div
+                            className="w-full h-full flex items-center"
+                            style={{
+                              justifyContent:
+                                align === 'left'
+                                  ? 'flex-start'
+                                  : align === 'right'
+                                    ? 'flex-end'
+                                    : 'center',
+                            }}
+                          >
+                            <textarea
+                              ref={inlineTextareaRef}
+                              value={el.text ?? ''}
+                              spellCheck={false}
+                              rows={Math.max(1, lines.length)}
+                              aria-label="Edit text directly"
+                              onPointerDown={(e) => e.stopPropagation()}
+                              onMouseDown={(e) => e.stopPropagation()}
+                              onClick={(e) => e.stopPropagation()}
+                              onDoubleClick={(e) => e.stopPropagation()}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                updateElement(el.id, {
+                                  text: val,
+                                  label: val.split('\n')[0].slice(0, 18) || 'Text Label',
+                                });
+                              }}
+                              onKeyDown={(e) => {
+                                e.stopPropagation();
+                                if (e.key === 'Escape' || ((e.metaKey || e.ctrlKey) && e.key === 'Enter')) {
+                                  e.preventDefault();
+                                  e.currentTarget.blur();
+                                }
+                              }}
+                              onBlur={() => setEditingTextId((cur) => (cur === el.id ? null : cur))}
+                              className="w-full bg-transparent border-0 outline-none resize-none overflow-hidden m-0 p-0 whitespace-pre"
+                              style={{
+                                fontSize: `${fs}px`,
+                                fontFamily: el.fontFamily ?? "'Plus Jakarta Sans', sans-serif",
+                                fontWeight: el.fontWeight ?? '700',
+                                letterSpacing: `${el.letterSpacing ?? 0}px`,
+                                lineHeight: `${lh}px`,
+                                textAlign: align,
+                                textTransform: el.textTransform ?? 'none',
+                                color: el.color || '#0F172A',
+                                caretColor: '#2563EB',
+                                height: `${Math.max(1, lines.length) * lh}px`,
+                              }}
+                            />
+                          </div>
+                        </foreignObject>
+                      )}
                     </g>
                   );
                 }
@@ -4070,11 +4207,14 @@ export function WrapDesignView({
 
             {/* Active Element Selection Gizmo */}
             {selectedEl && (() => {
+              const isEditingSel = editingTextId === selectedEl.id;
+              const selLines = (selectedEl.text ?? '').split('\n');
+              const selMaxLen = Math.max(4, ...selLines.map((l) => l.length));
               const boxW =
                 selectedEl.kind === 'text'
                   ? Math.max(
                       14,
-                      (selectedEl.text?.length || 4) *
+                      selMaxLen *
                         (selectedEl.fontSize ?? 10) *
                         0.68 +
                         4
@@ -4082,7 +4222,8 @@ export function WrapDesignView({
                   : selectedEl.width;
               const boxH =
                 selectedEl.kind === 'text'
-                  ? (selectedEl.fontSize ?? 10) * 1.4
+                  ? Math.max(1, selLines.length) * (selectedEl.fontSize ?? 10) * (selectedEl.lineHeight ?? 1.2) +
+                    (selectedEl.fontSize ?? 10) * 0.25
                   : selectedEl.height;
               const handleR = Math.max(2.2, strokePx * 3.8);
               const rotDist = boxH / 2 + handleR * 3;
@@ -4100,6 +4241,7 @@ export function WrapDesignView({
                     fill="none"
                     stroke="#2563EB"
                     strokeWidth={strokePx * 1.1}
+                    strokeDasharray={isEditingSel ? `${strokePx * 2.2} ${strokePx * 1.8}` : undefined}
                     pointerEvents="none"
                   />
                   {/* Rotation stalk + handle */}
