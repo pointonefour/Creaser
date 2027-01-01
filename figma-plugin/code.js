@@ -10090,6 +10090,11 @@
         }
       } else if (msg.type === "import-creaser" && msg.params) {
         await generateDielineFrame(msg.params, msg.wrapTarget);
+        figma.ui.postMessage({
+          type: "imported",
+          params: __spreadValues(__spreadValues({}, DEFAULT_BOX_PARAMS), msg.params),
+          wrapTarget: msg.wrapTarget
+        });
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : "Unexpected plugin error.";

@@ -858,16 +858,72 @@ html.dark .home-blob-3 { background: radial-gradient(circle, rgba(54, 148, 245, 
 .home-stack { width: min(980px, 100%); display: flex; flex-direction: column; align-items: stretch; gap: 22px; }
 .home-title { text-align: center; color: #101831; }
 .home-title p { font-size: clamp(22px,2.7vw,38px); font-weight: 300; line-height: 1.2; margin: 0; will-change: transform, opacity; animation: home-text-pop 680ms 120ms cubic-bezier(.16,1,.3,1) both; }
-.home-title h1 { font-size: clamp(60px,7.4vw,108px); font-weight: 300; letter-spacing: -.065em; line-height: 1.02; margin: 0; will-change: transform, opacity; animation: home-text-pop 760ms 220ms cubic-bezier(.16,1,.3,1) both; }
+.home-title h1 {
+  font-size: clamp(60px,7.4vw,108px);
+  font-weight: 300;
+  letter-spacing: -.065em;
+  line-height: 1.04;
+  padding-bottom: 0.06em;
+  margin: 0;
+  background: linear-gradient(115deg, #101b42 0%, #2849c2 28%, #6342db 54%, #1f6ec9 78%, #101b42 100%);
+  background-size: 260% 260%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  will-change: transform, opacity, background-position;
+  animation: home-text-pop 760ms 220ms cubic-bezier(.16,1,.3,1) both, creaser-gradient-shift 10s ease-in-out infinite alternate;
+}
 html.dark .home-title { color: #f5f7ff; }
+html.dark .home-title h1 {
+  background-image: linear-gradient(115deg, #f8faff 0%, #99b4ff 28%, #c9a1ff 54%, #7ed4ff 78%, #f8faff 100%);
+}
 .home-prompt { width: 100%; will-change: transform, opacity; animation: home-text-pop 660ms 320ms cubic-bezier(.16,1,.3,1) both; }
-.home-input { display: flex; align-items: center; position: relative; min-height: 66px; border: 1px solid #7889b5; border-radius: 7px; background: #fbfcff; box-shadow: 0 6px 22px #15265118; }
-.home-input:focus-within { border-color: #304bb6; box-shadow: 0 0 0 3px #536cdd35; }
+.home-input {
+  display: flex;
+  align-items: center;
+  position: relative;
+  min-height: 66px;
+  border: 1.5px solid transparent;
+  border-radius: 7px;
+  background:
+    linear-gradient(#fbfcff, #fbfcff) padding-box,
+    linear-gradient(118deg, #4b6ee0 0%, #7d59e6 34%, #379de8 68%, #4b6ee0 100%) border-box;
+  background-size: 100% 100%, 260% 260%;
+  box-shadow: 0 8px 24px #1526511c;
+  animation: home-border-gradient-shift 11s ease-in-out infinite alternate;
+}
+.home-input:focus-within {
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    linear-gradient(118deg, #304bb6 0%, #7048e8 34%, #2089e3 68%, #304bb6 100%) border-box;
+  background-size: 100% 100%, 260% 260%;
+  box-shadow: 0 0 0 3px #536cdd38, 0 10px 28px #15265122;
+}
 .home-input-field { width: 100%; min-width: 0; min-height: 64px; padding: 0 70px 0 22px; color: #182139; background: transparent; border: 0; outline: none; font-size: clamp(15px,1.6vw,22px); }
 .home-input-field::placeholder { color: #596982; }
-.home-submit { position: absolute; right: 8px; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 5px; background: #304bb6; color: white; cursor: pointer; transition: background 160ms, transform 160ms; }
-.home-submit:disabled { background: #d5def5; color: #52659c; cursor: default; }
-.home-submit:not(:disabled):hover { background: #263b94; transform: translateY(-1px); }
+.home-submit {
+  position: absolute;
+  right: 8px;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  background: linear-gradient(125deg, #2744b3 0%, #5b40cf 50%, #2468cc 100%);
+  background-size: 240% 240%;
+  color: white;
+  cursor: pointer;
+  transition: transform 160ms, filter 160ms;
+  animation: creaser-gradient-shift 8s ease-in-out infinite alternate;
+}
+.home-submit:disabled { background: #d5def5; color: #52659c; cursor: default; animation: none; }
+.home-submit:not(:disabled):hover { filter: brightness(1.08); transform: translateY(-1px); }
+@keyframes home-border-gradient-shift {
+  0% { background-position: 0 0, 0% 50%; }
+  50% { background-position: 0 0, 100% 50%; }
+  100% { background-position: 0 0, 15% 50%; }
+}
 .home-examples { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px 14px; font-size: 12px; color: #344362; }
 .home-example { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #7587b8; cursor: pointer; text-align: left; }
 html.dark .home-examples { color: #d4dfff; }
@@ -898,12 +954,13 @@ html.dark .home-discover-bar > button { background: #202d62e8; color: #f0f4ff; b
   .home-discover-bar > div:last-child { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .creaser-header-bg, .header-blob, .home-gradient, .home-blob, .home-fold, .home-guides, .home-title p, .home-title h1, .home-prompt, .home-discover { animation: none; clip-path: none; }
+  .creaser-header-bg, .header-blob, .home-gradient, .home-blob, .home-fold, .home-guides, .home-title p, .home-title h1, .home-input, .home-submit, .home-prompt, .home-discover { animation: none; clip-path: none; }
 }
 html.fc-reduce-motion .creaser-header-bg, html.fc-reduce-motion .header-blob,
 html.fc-reduce-motion .home-gradient, html.fc-reduce-motion .home-blob,
 html.fc-reduce-motion .home-fold, html.fc-reduce-motion .home-guides,
 html.fc-reduce-motion .home-title p, html.fc-reduce-motion .home-title h1,
+html.fc-reduce-motion .home-input, html.fc-reduce-motion .home-submit,
 html.fc-reduce-motion .home-prompt, html.fc-reduce-motion .home-discover { animation: none; clip-path: none; }
 /* Workbench navigation and restrained control feedback */
 .workspace-nav-wrap { position: fixed; z-index: 30; pointer-events: none; display: flex; }

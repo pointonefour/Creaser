@@ -100,6 +100,46 @@
       color: #304bb6;
       word-break: break-all;
     }
+    .import-card {
+      border: 1px solid #b8c6e4;
+      background: #eef2fb;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .import-row {
+      display: flex;
+      gap: 5px;
+    }
+    .import-row input {
+      flex: 1;
+      min-width: 0;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 11px;
+    }
+    .import-row .btn {
+      width: auto;
+      height: 28px;
+      padding: 0 11px;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+    .dropzone {
+      border: 1px dashed #8fa3cc;
+      background: #f8faff;
+      color: #344362;
+      padding: 8px 10px;
+      font-size: 11px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: #304bb6;
+      background: #e4ecfc;
+      color: #182139;
+    }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
     .check {
@@ -267,6 +307,18 @@
   <div class="content">
     <!-- STRUCTURE -->
     <div class="section active" id="tab-structure">
+      <div class="import-card" id="import-card">
+        <div class="group-title" style="margin-bottom:0; color:#304bb6;">Import from Creaser</div>
+        <div class="import-row">
+          <input id="import-code" type="text" placeholder="Paste bridge code or link" />
+          <button type="button" class="btn" id="btn-import-code">Load</button>
+        </div>
+        <button type="button" class="dropzone" id="btn-import">
+          Drop <strong>.creaser.json</strong> here or click to browse
+        </button>
+        <input type="file" id="import-file" accept=".json,.creaser.json,application/json" style="display:none;" />
+      </div>
+
       <div class="preview-box">
         <canvas class="preview-canvas" id="wireframe-canvas"></canvas>
         <div class="preview-hud-tl" id="preview-style-label">RSC 0201</div>
@@ -406,11 +458,6 @@
       <div class="group-title">Local offline file</div>
       <button class="btn secondary" id="btn-export">Export .creaser.json</button>
       <button class="btn secondary" id="btn-refresh">Check Selected Frame</button>
-
-      <div class="divider"></div>
-      <div class="group-title">Reopen existing file</div>
-      <button class="btn secondary" id="btn-import">Import .creaser.json to Canvas</button>
-      <input type="file" id="import-file" accept=".json,.creaser.json,application/json" style="display:none;" />
     </div>
   </div>
 
@@ -486,24 +533,127 @@
     });
 
     const importFile = document.getElementById('import-file');
-    document.getElementById('btn-import').addEventListener('click', () => importFile.click());
-    importFile.addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
-      importFile.value = '';
+    const importBtn = document.getElementById('btn-import');
+    const importCodeInput = document.getElementById('import-code');
+    const importCodeBtn = document.getElementById('btn-import-code');
+    const importCard = document.getElementById('import-card');
+
+    function extractHandoffId(raw) {
+      const trimmed = String(raw || '').trim();
+      if (!trimmed) return null;
+      if (/^[a-z0-9]{8,24}$/i.test(trimmed)) return trimmed.toLowerCase();
+      const m = trimmed.match(/[?&]import=([a-z0-9]{8,24})/i);
+      return m ? m[1].toLowerCase() : null;
+    }
+
+    function applyParamsToForm(p) {
+      if (!p || !p.style) return;
+      const unit = p.unit === 'in' ? 'in' : 'mm';
+      const fromMm = unit === 'in' ? 1 / 25.4 : 1;
+      const styleEl = document.getElementById('style');
+      if (styleEl && Array.from(styleEl.options).some((o) => o.value === p.style)) {
+        styleEl.value = p.style;
+      }
+      document.getElementById('unit').value = unit;
+      if (Number.isFinite(p.length)) document.getElementById('length').value = Math.round(p.length * fromMm * 100) / 100;
+      if (Number.isFinite(p.width)) document.getElementById('width').value = Math.round(p.width * fromMm * 100) / 100;
+      if (Number.isFinite(p.height)) document.getElementById('height').value = Math.round(p.height * fromMm * 100) / 100;
+      if (Number.isFinite(p.boardThickness)) document.getElementById('boardThickness').value = p.boardThickness;
+      if (Number.isFinite(p.wrapThickness)) document.getElementById('wrapThickness').value = p.wrapThickness;
+      if (p.creaseMethod === 'v-groove' || p.creaseMethod === 'double-crease') {
+        document.getElementById('creaseMethod').value = p.creaseMethod;
+      }
+      document.getElementById('windowEnabled').checked = Boolean(p.windowEnabled);
+      document.getElementById('cherryLocks').checked = p.reftLockType === 'cherry';
+      document.getElementById('rscHandHoldsEnabled').checked = Boolean(p.rscHandHoldsEnabled);
+      if (typeof renderWireframe === 'function') renderWireframe();
+    }
+
+    function spawnFromCreaserJson(parsed, sourceLabel) {
+      const params = parsed && parsed.params ? parsed.params : parsed;
+      if (!params || !params.style) {
+        showToast('Invalid .creaser.json payload.', true);
+        return false;
+      }
+      applyParamsToForm(params);
+      parent.postMessage({
+        pluginMessage: { type: 'import-creaser', params, wrapTarget: parsed.wrapTarget },
+      }, '*');
+      showToast('Spawning dieline from ' + sourceLabel + '...');
+      return true;
+    }
+
+    async function handleImportFile(file) {
       if (!file) return;
       try {
         const parsed = JSON.parse(await file.text());
-        const params = parsed && parsed.params ? parsed.params : parsed;
-        if (!params || !params.style) {
-          showToast('Invalid .creaser.json file.', true);
-          return;
-        }
-        parent.postMessage({
-          pluginMessage: { type: 'import-creaser', params, wrapTarget: parsed.wrapTarget },
-        }, '*');
-        showToast('Imported ' + file.name);
+        spawnFromCreaserJson(parsed, file.name);
       } catch {
         showToast('Could not read JSON file.', true);
+      }
+    }
+
+    importBtn.addEventListener('click', () => importFile.click());
+    importFile.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      importFile.value = '';
+      await handleImportFile(file);
+    });
+
+    ['dragenter', 'dragover'].forEach((evt) => {
+      importCard.addEventListener(evt, (e) => {
+        e.preventDefault();
+        importBtn.classList.add('dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach((evt) => {
+      importCard.addEventListener(evt, (e) => {
+        e.preventDefault();
+        if (evt === 'drop' || !importCard.contains(e.relatedTarget)) {
+          importBtn.classList.remove('dragover');
+        }
+      });
+    });
+    importCard.addEventListener('drop', async (e) => {
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      await handleImportFile(file);
+    });
+
+    async function loadFromBridgeCode() {
+      const id = extractHandoffId(importCodeInput.value);
+      if (!id) {
+        showToast('Paste a valid Creaser bridge code or ?import= link.', true);
+        return;
+      }
+      const base = (document.getElementById('app-url').value || 'https://creaser-rigid-box.vercel.app')
+        .trim()
+        .replace(/\/+$/, '');
+      importCodeBtn.disabled = true;
+      showToast('Loading dieline from Creaser...');
+      try {
+        const res = await fetch(base + '/api/handoff?id=' + encodeURIComponent(id), {
+          cache: 'no-store',
+        });
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}));
+          throw new Error(errBody.error || ('Load failed (HTTP ' + res.status + ').'));
+        }
+        const parsed = JSON.parse(await res.text());
+        if (spawnFromCreaserJson(parsed, 'Creaser (' + id + ')')) {
+          importCodeInput.value = '';
+        }
+      } catch (err) {
+        showToast(err && err.message ? err.message : 'Could not fetch Creaser bridge code.', true);
+      } finally {
+        importCodeBtn.disabled = false;
+      }
+    }
+
+    importCodeBtn.addEventListener('click', loadFromBridgeCode);
+    importCodeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        loadFromBridgeCode();
       }
     });
 
@@ -661,6 +811,14 @@
             ? 'Exported ' + msg.fileName + ' (dieline-clipped wrap artwork).'
             : 'Exported ' + msg.fileName + ' (structure only — no artwork layers found).'
         );
+      } else if (msg.type === 'imported') {
+        if (msg.params) applyParamsToForm(msg.params);
+        tabs.forEach((t) => t.classList.remove('active'));
+        sections.forEach((s) => s.classList.remove('active'));
+        const designTab = document.querySelector('[data-tab="design"]');
+        if (designTab) designTab.classList.add('active');
+        document.getElementById('tab-design').classList.add('active');
+        showToast('Dieline ready — style your wrap inside Panel Artwork.');
       } else if (msg.type === 'error') {
         handoffBtn.disabled = false;
         showToast(msg.message, true);
