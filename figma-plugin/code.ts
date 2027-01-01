@@ -35,7 +35,9 @@ const PLUGIN_KEY_PANEL_ID = 'creaserPanelId';
 const PLUGIN_KEY_PANEL_META = 'creaserPanelMeta';
 const PLUGIN_KEY_HANDOFF = 'creaserHandoffMeta';
 const STORAGE_KEY_APP_URL = 'creaserAppUrl';
+const STORAGE_KEY_THEME = 'creaserTheme';
 const DEFAULT_APP_URL = 'https://creaser-rigid-box.vercel.app';
+const DIELINE_MASK_NAME = 'Dieline Mask (Cut Line)';
 
 interface HandoffMeta {
   id: string;
@@ -235,7 +237,7 @@ function createDielineMaskVector(
   outline: Array<[number, number]>,
   sheetWidth: number,
   sheetHeight: number,
-  name = 'Dieline Mask (Cut Line)'
+  name = DIELINE_MASK_NAME
 ): VectorNode {
   const mask = figma.createVector();
   mask.name = name;
@@ -267,6 +269,106 @@ function clonePaints(paints: Paint[]): Paint[] {
     delete copy.boundVariables;
     return copy as unknown as Paint;
   });
+}
+
+function cloneEffects(effects: readonly Effect[]): Effect[] {
+  return effects
+    .filter((ef) => ef.visible !== false)
+    .map((ef) => {
+      const copy = JSON.parse(JSON.stringify(ef)) as Record<string, unknown>;
+      delete copy.boundVariables;
+      return copy as unknown as Effect;
+    });
+}
+
+function applyContainerStyle(src: FrameNode, dst: FrameNode | RectangleNode, includeStrokes = true) {
+  try {
+    dst.opacity = typeof src.opacity === 'number' ? src.opacity : 1;
+  } catch {
+    // ignore
+  }
+  try {
+    if ('blendMode' in src && src.blendMode) {
+      dst.blendMode = src.blendMode;
+    }
+  } catch {
+    // ignore
+  }
+  try {
+    if (Array.isArray(src.effects) && src.effects.length > 0) {
+      dst.effects = cloneEffects(src.effects);
+    }
+  } catch {
+    // ignore
+  }
+  if (includeStrokes) {
+    try {
+      if (Array.isArray(src.strokes) && src.strokes.length > 0) {
+        const visibleStrokes = src.strokes.filter((s) => s.visible !== false);
+        if (visibleStrokes.length > 0) {
+          dst.strokes = clonePaints(visibleStrokes);
+          if (typeof src.strokeWeight === 'number') dst.strokeWeight = src.strokeWeight;
+          if (src.strokeAlign) dst.strokeAlign = src.strokeAlign;
+          if (Array.isArray(src.dashPattern)) dst.dashPattern = [...src.dashPattern];
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+}
+
+interface AbsRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+function rectsOverlap(a: AbsRect, b: AbsRect): boolean {
+  return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+}
+
+function getSheetTransformInfo(root: FrameNode, sheetX: number, sheetY: number, sheetW: number, sheetH: number) {
+  const rt = root.absoluteTransform;
+  const sheetAbsX = rt[0][2] + sheetX;
+  const sheetAbsY = rt[1][2] + sheetY;
+  return {
+    rootAbsX: rt[0][2],
+    rootAbsY: rt[1][2],
+    sheetAbsRect: {
+      x: sheetAbsX,
+      y: sheetAbsY,
+      width: sheetW,
+      height: sheetH,
+    } as AbsRect,
+  };
+}
+
+function findOverlappingExternalLayers(
+  root: FrameNode,
+  sheetAbsRect: AbsRect
+): { behind: SceneNode[]; front: SceneNode[] } {
+  const parent = root.parent;
+  if (!parent || !('children' in parent)) return { behind: [], front: [] };
+  const rootIndex = parent.children.indexOf(root);
+  const behind: SceneNode[] = [];
+  const front: SceneNode[] = [];
+  for (let i = 0; i < parent.children.length; i++) {
+    if (i === rootIndex) continue;
+    const node = parent.children[i];
+    if (!node.visible) continue;
+    if ('isMask' in node && node.isMask) continue;
+    // Skip other Creaser dieline frames on the same page
+    if (node.type === 'FRAME' && node.getPluginData(PLUGIN_KEY_ROOT) === '1') continue;
+    const bb = node.absoluteBoundingBox;
+    if (!bb || bb.width <= 0 || bb.height <= 0) continue;
+    if (rectsOverlap(bb, sheetAbsRect)) {
+      if (i < rootIndex) behind.push(node);
+      else front.push(node);
+    }
+  }
+  return { behind, front };
 }
 
 function isDefaultWhiteFills(fills: Paint[]): boolean {
@@ -420,6 +522,31 @@ function inspectRoot(root: FrameNode) {
     params = null;
   }
 
+  let overlappingLayerCount = 0;
+  if (params) {
+    try {
+      const dieline = generateRigidBoxDieline(params);
+      const layout = getWrapTemplateLayout(params, wrapTarget);
+      const padMm = 18;
+      const minX = dieline.bounds.minX - padMm;
+      const minY = dieline.bounds.minY - padMm;
+      const placement =
+        dieline.wrapPlacements.find((p) => p.targetId === wrapTarget) ?? dieline.wrapPlacements[0];
+      const anchorX = placement ? placement.centerX : dieline.bounds.minX + dieline.bounds.width / 2;
+      const anchorY = placement ? placement.centerY : dieline.bounds.minY + dieline.bounds.height / 2;
+      const sheetX = (anchorX - layout.sheetWidth / 2 - minX) * MM_TO_PX;
+      const sheetY = (anchorY - layout.sheetHeight / 2 - minY) * MM_TO_PX;
+      const sheetW = Math.max(4, layout.sheetWidth * MM_TO_PX);
+      const sheetH = Math.max(4, layout.sheetHeight * MM_TO_PX);
+      const { sheetAbsRect } = getSheetTransformInfo(root, sheetX, sheetY, sheetW, sheetH);
+      const ext = findOverlappingExternalLayers(root, sheetAbsRect);
+      overlappingLayerCount = ext.behind.length + ext.front.length;
+      if (overlappingLayerCount > 0) hasSheetArtwork = true;
+    } catch {
+      overlappingLayerCount = 0;
+    }
+  }
+
   const handoff = readHandoffMeta(root);
   const handoffPreviewUrl = handoff ? `${handoff.appUrl}/?import=${handoff.id}` : null;
 
@@ -429,6 +556,7 @@ function inspectRoot(root: FrameNode) {
     wrapTarget,
     structureModified,
     hasSheetArtwork,
+    overlappingLayerCount,
     handoffPreviewUrl,
     handoffAppUrl: handoff ? handoff.appUrl : null,
     panels,
@@ -436,11 +564,12 @@ function inspectRoot(root: FrameNode) {
 }
 
 let cachedAppUrl = DEFAULT_APP_URL;
+let cachedTheme: 'light' | 'dark' = 'light';
 
 function postSelectionStatus() {
   const root = findActiveCreaserRoot();
   if (!root) {
-    figma.ui.postMessage({ type: 'status', hasRoot: false, appUrl: cachedAppUrl });
+    figma.ui.postMessage({ type: 'status', hasRoot: false, appUrl: cachedAppUrl, theme: cachedTheme });
     return;
   }
   const info = inspectRoot(root);
@@ -448,6 +577,7 @@ function postSelectionStatus() {
     type: 'status',
     hasRoot: true,
     appUrl: cachedAppUrl,
+    theme: cachedTheme,
     ...info,
   });
 }
@@ -726,37 +856,63 @@ async function exportCreaserJson(
     );
     exportFrame.appendChild(clipMask);
 
-    // 1. Preserve root frame background fill/gradient/image if changed from default pure white
+    // Discover visible page-level sibling layers that overlap the dieline sheet
+    // (preserves logos, backgrounds, textures, or text dropped over/behind a locked dieline!)
+    const { rootAbsX, rootAbsY, sheetAbsRect } = getSheetTransformInfo(root, sheetX, sheetY, sheetW, sheetH);
+    const externalLayers = findOverlappingExternalLayers(root, sheetAbsRect);
+
+    // 1. Preserve root frame background fill/gradient/image, effects, blend mode & custom stroke if modified
     const rootFills = getVisibleFills(root);
-    if (!isDefaultWhiteFills(rootFills)) {
+    const rootHasCustomStroke =
+      Array.isArray(root.strokes) &&
+      root.strokes.some((s) => s.visible !== false && !(s.type === 'SOLID' && s.color.r > 0.78 && s.color.g > 0.82 && s.color.b > 0.86));
+    if (!isDefaultWhiteFills(rootFills) || rootHasCustomStroke) {
       const rootBg = figma.createRectangle();
       rootBg.x = -sheetX;
       rootBg.y = -sheetY;
       rootBg.resize(root.width, root.height);
-      rootBg.fills = clonePaints(rootFills);
+      rootBg.fills = !isDefaultWhiteFills(rootFills) ? clonePaints(rootFills) : [];
       rootBg.strokes = [];
+      applyContainerStyle(root, rootBg, rootHasCustomStroke);
       exportFrame.appendChild(rootBg);
       hasExportContent = true;
     }
 
-    // 2. Preserve Panel Artwork frame background fill/gradient/image at its exact coordinates
+    // 1b. Insert overlapping page-level layers positioned behind the root frame
+    for (const extNode of externalLayers.behind) {
+      const clone = extNode.clone();
+      clone.locked = false;
+      const et = extNode.absoluteTransform;
+      clone.x = et[0][2] - rootAbsX - sheetX;
+      clone.y = et[1][2] - rootAbsY - sheetY;
+      exportFrame.appendChild(clone);
+      hasExportContent = true;
+    }
+
+    // 2. Preserve Panel Artwork inside its own sub-frame so user masks, blend modes, opacity,
+    //    effects, custom strokes, and fills all stay strictly scoped exactly as seen in Figma.
     if (artGroup && artGroup.type === 'FRAME') {
+      const artSubFrame = figma.createFrame();
+      artSubFrame.name = '__CreaserArtLayer__';
+      artSubFrame.x = artGroup.x - sheetX;
+      artSubFrame.y = artGroup.y - sheetY;
+      artSubFrame.resize(artGroup.width, artGroup.height);
+      artSubFrame.clipsContent = false;
       const artFills = getVisibleFills(artGroup);
-      if (artFills.length > 0) {
-        const artBg = figma.createRectangle();
-        artBg.x = artGroup.x - sheetX;
-        artBg.y = artGroup.y - sheetY;
-        artBg.resize(artGroup.width, artGroup.height);
-        artBg.fills = clonePaints(artFills);
-        artBg.strokes = [];
-        exportFrame.appendChild(artBg);
-        hasExportContent = true;
+      artSubFrame.fills = artFills.length > 0 ? clonePaints(artFills) : [];
+      artSubFrame.strokes = [];
+      applyContainerStyle(artGroup, artSubFrame, true);
+
+      let artHasContent = artFills.length > 0;
+      if (Array.isArray(artSubFrame.strokes) && artSubFrame.strokes.length > 0) {
+        artHasContent = true;
       }
 
-      // 3. Clone every visible layer inside Panel Artwork (preserving stacking order & unclipping panel bleeds)
       for (const child of artGroup.children) {
         if (!child.visible) continue;
-        if ('isMask' in child && child.isMask) continue;
+        // Skip only our structural cut-line mask (outer exportFrame already masks the cut contour).
+        // User-created masks inside Panel Artwork are preserved inside artSubFrame!
+        if (child.name === DIELINE_MASK_NAME) continue;
 
         if (child.type === 'FRAME' && child.getPluginData(PLUGIN_KEY_PANEL_ID)) {
           const panelFills = getVisibleFills(child);
@@ -764,19 +920,20 @@ async function exportCreaserJson(
             Array.isArray(child.strokes) &&
             child.strokes.length > 0 &&
             !isDefaultPanelGuideStroke(child);
-          if (child.children.length === 0 && panelFills.length === 0 && !hasCustomStroke) {
+          const hasEffects = Array.isArray(child.effects) && child.effects.some((ef) => ef.visible !== false);
+          if (child.children.length === 0 && panelFills.length === 0 && !hasCustomStroke && !hasEffects) {
             continue;
           }
           const clone = child.clone();
           clone.locked = false;
-          clone.x = artGroup.x + child.x - sheetX;
-          clone.y = artGroup.y + child.y - sheetY;
+          clone.x = child.x;
+          clone.y = child.y;
           clone.clipsContent = false;
           if (!hasCustomStroke) {
             clone.strokes = [];
           }
-          exportFrame.appendChild(clone);
-          hasExportContent = true;
+          artSubFrame.appendChild(clone);
+          artHasContent = true;
           continue;
         }
 
@@ -786,17 +943,24 @@ async function exportCreaserJson(
 
         const clone = child.clone();
         clone.locked = false;
-        clone.x = artGroup.x + child.x - sheetX;
-        clone.y = artGroup.y + child.y - sheetY;
-        exportFrame.appendChild(clone);
+        clone.x = child.x;
+        clone.y = child.y;
+        artSubFrame.appendChild(clone);
+        artHasContent = true;
+      }
+
+      if (artHasContent) {
+        exportFrame.appendChild(artSubFrame);
         hasExportContent = true;
+      } else {
+        artSubFrame.remove();
       }
     }
 
-    // 4. Preserve any extra user layers dropped directly onto the root frame outside structural groups
+    // 3. Preserve any extra user layers dropped directly onto the root frame outside structural groups
     for (const child of root.children) {
       if (!child.visible || RESERVED_GROUP_NAMES.has(child.name)) continue;
-      if ('isMask' in child && child.isMask) continue;
+      if (child.name === DIELINE_MASK_NAME) continue;
       const clone = child.clone();
       clone.locked = false;
       clone.x = child.x - sheetX;
@@ -805,21 +969,44 @@ async function exportCreaserJson(
       hasExportContent = true;
     }
 
+    // 4. Preserve visible page-level sibling layers sitting on top of the dieline sheet
+    for (const extNode of externalLayers.front) {
+      const clone = extNode.clone();
+      clone.locked = false;
+      const et = extNode.absoluteTransform;
+      clone.x = et[0][2] - rootAbsX - sheetX;
+      clone.y = et[1][2] - rootAbsY - sheetY;
+      exportFrame.appendChild(clone);
+      hasExportContent = true;
+    }
+
     if (hasExportContent) {
       let imageDataUrl = '';
       let isSvg = false;
       if (format === 'SVG') {
-        const svgStr = await exportFrame.exportAsync({ format: 'SVG_STRING' });
+        const svgStr = await exportFrame.exportAsync({
+          format: 'SVG_STRING',
+          svgOutlineText: true,
+          svgIdAttribute: false,
+        });
         imageDataUrl = `data:image/svg+xml;base64,${utf8ToBase64(svgStr)}`;
         isSvg = true;
       } else {
         const maxSide = Math.max(exportFrame.width, exportFrame.height, 1);
-        const scale = Math.max(1, Math.min(2, 2400 / maxSide));
-        const pngBytes = await exportFrame.exportAsync({
-          format: 'PNG',
-          constraint: { type: 'SCALE', value: scale },
-        });
-        imageDataUrl = `data:image/png;base64,${bytesToBase64(pngBytes)}`;
+        const capTargets = mode === 'handoff' ? [2400, 1700, 1280] : [2400];
+        for (let i = 0; i < capTargets.length; i++) {
+          const cap = capTargets[i];
+          const scale = Math.max(0.5, Math.min(2, cap / maxSide));
+          const pngBytes = await exportFrame.exportAsync({
+            format: 'PNG',
+            constraint: { type: 'SCALE', value: scale },
+          });
+          imageDataUrl = `data:image/png;base64,${bytesToBase64(pngBytes)}`;
+          // Stay safely under Vercel's 4.2 MB serverless upload cap on cloud handoff
+          if (mode !== 'handoff' || imageDataUrl.length < 3_900_000 || i === capTargets.length - 1) {
+            break;
+          }
+        }
         isSvg = false;
       }
 
@@ -887,11 +1074,15 @@ async function exportCreaserJson(
 figma.showUI(__html__, { width: 320, height: 640, title: 'Creaser' });
 void (async () => {
   try {
-    const stored = await figma.clientStorage.getAsync(STORAGE_KEY_APP_URL);
-    const valid = typeof stored === 'string' ? normalizeAppUrl(stored) : null;
+    const storedUrl = await figma.clientStorage.getAsync(STORAGE_KEY_APP_URL);
+    const valid = typeof storedUrl === 'string' ? normalizeAppUrl(storedUrl) : null;
     if (valid) cachedAppUrl = valid;
+    const storedTheme = await figma.clientStorage.getAsync(STORAGE_KEY_THEME);
+    if (storedTheme === 'dark' || storedTheme === 'light') {
+      cachedTheme = storedTheme;
+    }
   } catch {
-    // Keep default URL
+    // Keep defaults
   }
   postSelectionStatus();
 })();
@@ -906,12 +1097,18 @@ figma.ui.onmessage = async (msg: {
   locked?: boolean;
   format?: 'SVG' | 'PNG';
   appUrl?: string;
+  theme?: 'light' | 'dark';
   id?: string;
   editToken?: string;
   previewUrl?: string;
   updated?: boolean;
 }) => {
   try {
+    if (msg.type === 'set-theme' && (msg.theme === 'light' || msg.theme === 'dark')) {
+      cachedTheme = msg.theme;
+      await figma.clientStorage.setAsync(STORAGE_KEY_THEME, msg.theme).catch(() => {});
+      return;
+    }
     if (msg.type === 'generate' && msg.params) {
       await generateDielineFrame(msg.params, msg.wrapTarget, msg.includeGuides !== false);
     } else if (msg.type === 'refresh-status') {

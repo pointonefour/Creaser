@@ -4,12 +4,68 @@
   <meta charset="UTF-8" />
   <title>Creaser</title>
   <style>
+    :root {
+      --bg: #f5f7fc;
+      --surface: #ffffff;
+      --surface-soft: #eef2fb;
+      --surface-hover: #e9eef9;
+      --header-bg: linear-gradient(108deg, #eef2fc 0%, #dbe5fb 60%, #cfdcf8 100%);
+      --border: #d5ddec;
+      --border-strong: #cbd4e5;
+      --border-soft: #e1e7f2;
+      --text: #182139;
+      --text-2: #2c3a57;
+      --text-muted: #43516a;
+      --text-subtle: #596982;
+      --text-faint: #8594ac;
+      --accent: #304bb6;
+      --accent-hover: #263b94;
+      --accent-text: #304bb6;
+      --card-bg: #eef2fb;
+      --card-border: #b8c6e4;
+      --drop-bg: #f8faff;
+      --drop-border: #8fa3cc;
+      --drop-hover-bg: #e4ecfc;
+      --ok: #15803d;
+      --warn-bg: #fef2f2;
+      --warn-text: #991b1b;
+      --warn-border: #dc2626;
+      --grid-dot: #dce3f0;
+    }
+    html.dark {
+      --bg: #111726;
+      --surface: #182136;
+      --surface-soft: #1d2842;
+      --surface-hover: #253352;
+      --header-bg: linear-gradient(108deg, #171f36 0%, #1c284a 60%, #1f2e58 100%);
+      --border: #2b3856;
+      --border-strong: #37476b;
+      --border-soft: #232e47;
+      --text: #eef3ff;
+      --text-2: #d3ddf2;
+      --text-muted: #b1bfd9;
+      --text-subtle: #8fa1c2;
+      --text-faint: #6f81a3;
+      --accent: #4c6ef5;
+      --accent-hover: #3b5bdb;
+      --accent-text: #91a7ff;
+      --card-bg: #18233b;
+      --card-border: #33466f;
+      --drop-bg: #131b2e;
+      --drop-border: #485f8f;
+      --drop-hover-bg: #1f2d4c;
+      --ok: #4ade80;
+      --warn-bg: #36191b;
+      --warn-text: #fca5a5;
+      --warn-border: #ef4444;
+      --grid-dot: #263350;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: 12px;
-      color: #182139;
-      background: #f5f7fc;
+      color: var(--text);
+      background: var(--bg);
       display: flex;
       flex-direction: column;
       height: 100vh;
@@ -19,16 +75,42 @@
       align-items: center;
       justify-content: space-between;
       padding: 10px 14px;
-      border-bottom: 1px solid #d5ddec;
-      background: linear-gradient(108deg, #eef2fc 0%, #dbe5fb 60%, #cfdcf8 100%);
+      border-bottom: 1px solid var(--border);
+      background: var(--header-bg);
     }
-    .brand { font-size: 13px; font-weight: 600; letter-spacing: -0.02em; color: #182139; }
-    .brand span { font-weight: 400; color: #43516a; font-size: 11px; margin-left: 4px; }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .theme-toggle {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-2);
+      cursor: pointer;
+      padding: 0;
+    }
+    .theme-toggle:hover {
+      border-color: var(--accent);
+      color: var(--accent-text);
+      background: var(--surface-soft);
+    }
+    .theme-toggle svg { width: 13px; height: 13px; }
+    .theme-toggle .icon-sun { display: none; }
+    html.dark .theme-toggle .icon-moon { display: none; }
+    html.dark .theme-toggle .icon-sun { display: block; }
+    .brand { font-size: 13px; font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
+    .brand span { font-weight: 400; color: var(--text-muted); font-size: 11px; margin-left: 4px; }
     .tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      border-bottom: 1px solid #d5ddec;
-      background: #f5f7fc;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
     }
     .tab {
       border: 0;
@@ -37,16 +119,16 @@
       font: inherit;
       font-size: 11px;
       font-weight: 500;
-      color: #596982;
+      color: var(--text-subtle);
       cursor: pointer;
       border-bottom: 2px solid transparent;
     }
-    .tab:hover { color: #182139; }
+    .tab:hover { color: var(--text); }
     .tab.active {
-      color: #182139;
+      color: var(--text);
       font-weight: 600;
-      border-bottom-color: #304bb6;
-      background: #eef2fb;
+      border-bottom-color: var(--accent);
+      background: var(--surface-soft);
     }
     .content {
       flex: 1;
@@ -64,7 +146,7 @@
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: #596982;
+      color: var(--text-subtle);
       margin-bottom: 4px;
     }
     label.field {
@@ -72,37 +154,40 @@
       flex-direction: column;
       gap: 4px;
       font-size: 11px;
-      color: #43516a;
+      color: var(--text-muted);
     }
     input[type="number"], input[type="url"], input[type="text"], select {
       width: 100%;
       height: 28px;
       padding: 0 7px;
-      border: 1px solid #cbd4e5;
-      background: #ffffff;
-      color: #182139;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
       font: inherit;
       font-size: 12px;
       outline: none;
     }
-    input[type="number"]:focus, input[type="url"]:focus, input[type="text"]:focus, select:focus { border-color: #304bb6; }
+    input[type="number"]::placeholder, input[type="url"]::placeholder, input[type="text"]::placeholder {
+      color: var(--text-faint);
+    }
+    input[type="number"]:focus, input[type="url"]:focus, input[type="text"]:focus, select:focus { border-color: var(--accent); }
     .handoff-link-box {
       display: none;
       flex-direction: column;
       gap: 6px;
       padding: 8px 9px;
-      border: 1px solid #cbd4e5;
-      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
     }
     .handoff-url-text {
       font-size: 10px;
       font-family: ui-monospace, SFMono-Regular, monospace;
-      color: #304bb6;
+      color: var(--accent-text);
       word-break: break-all;
     }
     .import-card {
-      border: 1px solid #b8c6e4;
-      background: #eef2fb;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
       padding: 9px 10px;
       display: flex;
       flex-direction: column;
@@ -126,9 +211,9 @@
       flex-shrink: 0;
     }
     .dropzone {
-      border: 1px dashed #8fa3cc;
-      background: #f8faff;
-      color: #344362;
+      border: 1px dashed var(--drop-border);
+      background: var(--drop-bg);
+      color: var(--text-2);
       padding: 8px 10px;
       font-size: 11px;
       text-align: center;
@@ -136,9 +221,9 @@
       transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
     }
     .dropzone:hover, .dropzone.dragover {
-      border-color: #304bb6;
-      background: #e4ecfc;
-      color: #182139;
+      border-color: var(--accent);
+      background: var(--drop-hover-bg);
+      color: var(--text);
     }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
@@ -147,31 +232,32 @@
       align-items: center;
       gap: 7px;
       font-size: 11px;
-      color: #2c3a57;
+      color: var(--text-2);
       cursor: pointer;
     }
-    .divider { border-top: 1px solid #e1e7f2; margin: 2px 0; }
+    .divider { border-top: 1px solid var(--border-soft); margin: 2px 0; }
     .btn {
       width: 100%;
       height: 32px;
-      border: 1px solid #304bb6;
-      background: #304bb6;
+      border: 1px solid var(--accent);
+      background: var(--accent);
       color: #ffffff;
       font: inherit;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
-    .btn:hover { background: #263b94; }
+    .btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn:disabled { opacity: 0.6; cursor: default; }
     .btn.secondary {
       background: transparent;
-      color: #182139;
-      border-color: #cbd4e5;
+      color: var(--text);
+      border-color: var(--border-strong);
       font-weight: 500;
     }
-    .btn.secondary:hover { background: #e9eef9; border-color: #8ea0c7; }
+    .btn.secondary:hover { background: var(--surface-hover); border-color: var(--accent); }
     .layer-list {
-      border-top: 1px solid #d5ddec;
+      border-top: 1px solid var(--border);
     }
     .layer-row {
       display: flex;
@@ -180,15 +266,15 @@
       width: 100%;
       padding: 7px 4px;
       border: 0;
-      border-bottom: 1px solid #e3e8f2;
+      border-bottom: 1px solid var(--border-soft);
       background: transparent;
       font: inherit;
       font-size: 12px;
-      color: #2c3a57;
+      color: var(--text-2);
       cursor: pointer;
       text-align: left;
     }
-    .layer-row:hover { background: #e9eef9; color: #182139; }
+    .layer-row:hover { background: var(--surface-hover); color: var(--text); }
     .dot {
       display: inline-block;
       width: 7px;
@@ -198,42 +284,42 @@
     .note {
       font-size: 11px;
       line-height: 1.45;
-      color: #43516a;
+      color: var(--text-muted);
       padding: 8px 10px;
-      border-left: 2px solid #304bb6;
-      background: #eef2fb;
+      border-left: 2px solid var(--accent);
+      background: var(--surface-soft);
     }
     .note.warn {
-      border-left-color: #dc2626;
-      background: #fef2f2;
-      color: #991b1b;
+      border-left-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
     }
     .badge {
       font-size: 10px;
       font-family: ui-monospace, SFMono-Regular, monospace;
-      color: #596982;
+      color: var(--text-subtle);
     }
-    .badge.ok { color: #15803d; font-weight: 600; }
+    .badge.ok { color: var(--ok); font-weight: 600; }
     .footer {
       padding: 10px 14px;
-      border-top: 1px solid #d5ddec;
-      background: #f5f7fc;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
     }
     .toast {
-      margin-top: 6px;
+      margin-top: 2px;
       font-size: 11px;
-      color: #15803d;
+      color: var(--ok);
       min-height: 15px;
     }
-    .toast.err { color: #dc2626; }
+    .toast.err { color: var(--warn-border); }
     .preview-box {
       position: relative;
       width: 100%;
       height: 144px;
-      border: 1px solid #cbd4e5;
+      border: 1px solid var(--border-strong);
       background:
-        radial-gradient(circle at 1px 1px, #dce3f0 1px, transparent 0) 0 0 / 12px 12px,
-        #ffffff;
+        radial-gradient(circle at 1px 1px, var(--grid-dot) 1px, transparent 0) 0 0 / 12px 12px,
+        var(--surface);
       overflow: hidden;
       user-select: none;
     }
@@ -254,7 +340,7 @@
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: #43516a;
+      color: var(--text-muted);
     }
     .preview-hud-tr {
       position: absolute;
@@ -268,34 +354,40 @@
       pointer-events: none;
       font-size: 9px;
       font-family: ui-monospace, SFMono-Regular, monospace;
-      color: #304bb6;
+      color: var(--accent-text);
       font-weight: 600;
     }
     .preview-reset {
-      border: 1px solid #cbd4e5;
-      background: #f5f7fc;
-      color: #2c3a57;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text-2);
       font: inherit;
       font-size: 9px;
       font-weight: 600;
       padding: 1px 5px;
       cursor: pointer;
     }
-    .preview-reset:hover { border-color: #304bb6; color: #304bb6; background: #eef2fb; }
+    .preview-reset:hover { border-color: var(--accent); color: var(--accent-text); background: var(--surface-soft); }
     .preview-hud-br {
       position: absolute;
       bottom: 5px;
       right: 7px;
       pointer-events: none;
       font-size: 9px;
-      color: #8594ac;
+      color: var(--text-faint);
     }
   </style>
 </head>
 <body>
   <div class="header">
     <div class="brand">Creaser <span>for Figma</span></div>
-    <span class="badge">LOCAL v1</span>
+    <div class="header-actions">
+      <button type="button" class="theme-toggle" id="btn-theme-toggle" title="Switch light / dark mode" aria-label="Switch light or dark mode">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+      <span class="badge">LOCAL v1</span>
+    </div>
   </div>
 
   <div class="tabs">
@@ -308,7 +400,7 @@
     <!-- STRUCTURE -->
     <div class="section active" id="tab-structure">
       <div class="import-card" id="import-card">
-        <div class="group-title" style="margin-bottom:0; color:#304bb6;">Import from Creaser</div>
+        <div class="group-title" style="margin-bottom:0; color:var(--accent-text);">Import from Creaser</div>
         <div class="import-row">
           <input id="import-code" type="text" placeholder="Paste bridge code or link" />
           <button type="button" class="btn" id="btn-import-code">Load</button>
@@ -423,7 +515,7 @@
     <!-- PREVIEW -->
     <div class="section" id="tab-preview">
       <div class="note">
-        Exports a native <strong>.creaser.json</strong> package clipped cleanly to the dieline cut contour — preserving frame fills, gradients, textures, and panel bleeds while excluding everything outside the cut line.
+        Exports a native <strong>.creaser.json</strong> package clipped cleanly to the dieline cut contour — preserving <strong>fills, gradients, shadows, blurs, blend modes, masks, custom fonts, and overlapping page layers</strong>.
       </div>
 
       <div id="struct-warning" class="note warn" style="display:none;">
@@ -433,8 +525,8 @@
       <label class="field">
         <span>Artwork export format</span>
         <select id="export-format">
-          <option value="SVG">SVG (crisp vector artwork)</option>
-          <option value="PNG">PNG (2× raster artwork)</option>
+          <option value="PNG" selected>PNG (all styles, shadows &amp; fonts — recommended)</option>
+          <option value="SVG">SVG (flat vectors, outlined text)</option>
         </select>
       </label>
 
@@ -708,10 +800,25 @@
       }
     });
 
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      if (typeof renderWireframe === 'function') renderWireframe();
+    }
+
+    document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+      const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+      applyTheme(next);
+      parent.postMessage({ pluginMessage: { type: 'set-theme', theme: next } }, '*');
+    });
+
     window.onmessage = (event) => {
       const msg = event.data && event.data.pluginMessage;
       if (!msg) return;
       if (msg.type === 'status') {
+        if (msg.theme === 'dark' || msg.theme === 'light') {
+          applyTheme(msg.theme);
+        }
         if (msg.appUrl && !appUrlEdited) {
           appUrlInput.value = msg.appUrl;
         }
@@ -737,7 +844,10 @@
           const sheetRow = document.createElement('div');
           sheetRow.className = 'layer-row';
           const sheetLeft = document.createElement('span');
-          sheetLeft.textContent = 'Full Wrap Sheet (clipped to cut line)';
+          sheetLeft.textContent =
+            msg.overlappingLayerCount > 0
+              ? 'Full Wrap Sheet (+' + msg.overlappingLayerCount + ' page layer' + (msg.overlappingLayerCount === 1 ? '' : 's') + ')'
+              : 'Full Wrap Sheet (clipped to cut line)';
           const sheetRight = document.createElement('span');
           sheetRight.className = 'badge ok';
           sheetRight.textContent = 'READY';
@@ -1176,6 +1286,18 @@
       wfCtx.lineCap = 'round';
       wfCtx.lineJoin = 'round';
 
+      const isDark = document.documentElement.classList.contains('dark');
+      const colSolid = isDark ? '#e6edff' : '#182139';
+      const colAccent = isDark ? '#8ea6ff' : '#304bb6';
+      const colBack = isDark ? 'rgba(143, 161, 194, 0.42)' : 'rgba(133, 148, 172, 0.55)';
+      const colBackAccent = isDark ? 'rgba(142, 166, 255, 0.35)' : 'rgba(48, 75, 182, 0.36)';
+      const colTint = isDark ? 'rgba(230, 237, 255, 0.045)' : 'rgba(24, 33, 57, 0.028)';
+      const colTintAccent = isDark ? 'rgba(142, 166, 255, 0.09)' : 'rgba(48, 75, 182, 0.055)';
+      const colSubtle = isDark ? 'rgba(177, 191, 217, 0.5)' : 'rgba(89, 105, 130, 0.55)';
+      const colMuted = isDark ? '#b1bfd9' : '#43516a';
+      const colDimLine = isDark ? 'rgba(142, 166, 255, 0.5)' : 'rgba(48, 75, 182, 0.45)';
+      const colDimBg = isDark ? 'rgba(24, 33, 54, 0.9)' : 'rgba(255, 255, 255, 0.88)';
+
       // Subtle architectural fill on front-facing base quads so volumes read cleanly
       for (const v of vols) {
         const vis = v.faces.map((f) => rotatePoint(f.n, cy, sy, cp, sp)[2] > 0);
@@ -1192,7 +1314,7 @@
         });
 
         // Draw faint tint on visible faces
-        wfCtx.fillStyle = v.accent ? 'rgba(48, 75, 182, 0.055)' : 'rgba(24, 33, 57, 0.028)';
+        wfCtx.fillStyle = v.accent ? colTintAccent : colTint;
         v.faces.forEach((f, fi) => {
           if (!vis[fi]) return;
           wfCtx.beginPath();
@@ -1208,7 +1330,7 @@
         // Back/hidden edges (dashed)
         wfCtx.save();
         wfCtx.setLineDash([3, 3]);
-        wfCtx.strokeStyle = v.accent ? 'rgba(48, 75, 182, 0.36)' : 'rgba(133, 148, 172, 0.55)';
+        wfCtx.strokeStyle = v.accent ? colBackAccent : colBack;
         wfCtx.lineWidth = 0.85;
         wfCtx.beginPath();
         edgeMap.forEach((e) => {
@@ -1223,7 +1345,7 @@
 
         // Front/silhouette edges (crisp solid)
         wfCtx.save();
-        wfCtx.strokeStyle = v.accent ? '#304bb6' : '#182139';
+        wfCtx.strokeStyle = v.accent ? colAccent : colSolid;
         wfCtx.lineWidth = v.accent ? 1.25 : 1.15;
         wfCtx.beginPath();
         edgeMap.forEach((e) => {
@@ -1243,21 +1365,21 @@
         const p1 = toScreen(ln.b);
         wfCtx.save();
         if (ln.style === 'accent') {
-          wfCtx.strokeStyle = '#304bb6';
+          wfCtx.strokeStyle = colAccent;
           wfCtx.lineWidth = 1.2;
         } else if (ln.style === 'window') {
-          wfCtx.strokeStyle = '#304bb6';
+          wfCtx.strokeStyle = colAccent;
           wfCtx.lineWidth = 1;
           wfCtx.setLineDash([3, 2]);
         } else if (ln.style === 'subtle') {
-          wfCtx.strokeStyle = 'rgba(89, 105, 130, 0.55)';
+          wfCtx.strokeStyle = colSubtle;
           wfCtx.lineWidth = 0.85;
           wfCtx.setLineDash([2.5, 2.5]);
         } else if (ln.style === 'solid') {
-          wfCtx.strokeStyle = '#182139';
+          wfCtx.strokeStyle = colSolid;
           wfCtx.lineWidth = 1.15;
         } else {
-          wfCtx.strokeStyle = '#43516a';
+          wfCtx.strokeStyle = colMuted;
           wfCtx.lineWidth = 0.9;
         }
         wfCtx.beginPath();
@@ -1272,22 +1394,21 @@
         const p0 = toScreen(a);
         const p1 = toScreen(b);
         wfCtx.save();
-        wfCtx.strokeStyle = 'rgba(48, 75, 182, 0.45)';
+        wfCtx.strokeStyle = colDimLine;
         wfCtx.lineWidth = 0.8;
         wfCtx.beginPath();
         wfCtx.moveTo(p0[0], p0[1]);
         wfCtx.lineTo(p1[0], p1[1]);
         wfCtx.stroke();
-        wfCtx.fillStyle = '#304bb6';
         wfCtx.font = '600 8.5px ui-monospace, SFMono-Regular, monospace';
         wfCtx.textAlign = 'center';
         wfCtx.textBaseline = 'middle';
         const mx = (p0[0] + p1[0]) / 2;
         const my = (p0[1] + p1[1]) / 2;
         const tw = wfCtx.measureText(label).width + 4;
-        wfCtx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        wfCtx.fillStyle = colDimBg;
         wfCtx.fillRect(mx - tw / 2, my - 5, tw, 10);
-        wfCtx.fillStyle = '#304bb6';
+        wfCtx.fillStyle = colAccent;
         wfCtx.fillText(label, mx, my);
         wfCtx.restore();
       };
