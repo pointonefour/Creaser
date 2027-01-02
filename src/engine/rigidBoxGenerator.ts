@@ -14,8 +14,10 @@ import {
 } from '../types/dieline';
 import {
   computeBagMetrics,
+  computeCherryWingShoulderR,
   computeCrashLockMetrics,
   computeDrawerMetrics,
+  computeGableHornRadii,
   computeGableMetrics,
   computePanelWindowCutout,
   computeReftMetrics,
@@ -3801,11 +3803,7 @@ function buildRollEndFrontTuckBox(
   const tabTipR = Math.min(3.5, m.frontLockTabDepth * 0.55, m.frontLockTabW * 0.2);
   const flapCornerR = Math.min(3.0, Math.abs(tabL0 - flapL) * 0.35);
   const yCherryTop = m.yLidEnd - m.cherryTopClear;
-  const cherryShR = Math.min(
-    3.5,
-    m.cherryLockW * 0.22,
-    Math.max(2.0, (yCherryTop - m.yFrontFlapEnd) * 0.22)
-  );
+  const cherryShR = computeCherryWingShoulderR(m);
 
   // 1. Continuous Outer CUT Perimeter
   // Front Tuck Panel & Locking Tabs / Side Cherry Lock Wings
@@ -3816,16 +3814,16 @@ function buildRollEndFrontTuckBox(
       [X(flapL), Y(yCherryTop)],
       [X(flapL - m.cherryLockW + cherryShR), Y(yCherryTop)],
     ];
-    for (let i = 1; i <= 4; i++) {
-      const ang = Math.PI / 2 + (Math.PI / 2) * (i / 4);
+    for (let i = 1; i <= 8; i++) {
+      const ang = Math.PI / 2 + (Math.PI / 2) * (i / 8);
       leftCherryPts.push([
         X(flapL - m.cherryLockW + cherryShR + cherryShR * Math.cos(ang)),
         Y(yCherryTop - cherryShR + cherryShR * Math.sin(ang)),
       ]);
     }
     const cherryArcH = Math.max(2, yCherryTop - cherryShR - m.yFrontFlapEnd);
-    for (let i = 1; i <= 10; i++) {
-      const t = (Math.PI / 2) * (i / 10);
+    for (let i = 1; i <= 14; i++) {
+      const t = (Math.PI / 2) * (i / 14);
       leftCherryPts.push([
         X(flapL - m.cherryLockW * Math.cos(t)),
         Y(yCherryTop - cherryShR - cherryArcH * Math.sin(t)),
@@ -3833,15 +3831,15 @@ function buildRollEndFrontTuckBox(
     }
 
     const rightCherryPts: Array<[number, number]> = [];
-    for (let i = 1; i <= 10; i++) {
-      const t = (Math.PI / 2) * (1 - i / 10);
+    for (let i = 1; i <= 14; i++) {
+      const t = (Math.PI / 2) * (1 - i / 14);
       rightCherryPts.push([
         X(flapR + m.cherryLockW * Math.cos(t)),
         Y(yCherryTop - cherryShR - cherryArcH * Math.sin(t)),
       ]);
     }
-    for (let i = 1; i <= 4; i++) {
-      const ang = (Math.PI / 2) * (i / 4);
+    for (let i = 1; i <= 8; i++) {
+      const ang = (Math.PI / 2) * (i / 8);
       rightCherryPts.push([
         X(flapR + m.cherryLockW - cherryShR + cherryShR * Math.cos(ang)),
         Y(yCherryTop - cherryShR + cherryShR * Math.sin(ang)),
@@ -4457,9 +4455,10 @@ function buildGableBox(
       [X(ridgeR), Y(m.yRidgeTop)],
       [X(panelR), Y(m.yEavesTop)],
     ];
-    const radii = [0, 0, 1.8, 3.8, 2.2, 2.2, 3.8, 1.8, 0, 0];
+    const { neckR, tipR, valleyR } = computeGableHornRadii(m);
+    const radii = [0, 0, neckR, tipR, valleyR, valleyR, tipR, neckR, 0, 0];
     addFilletedPolyline(entities, 'CUT', pts, radii, false);
-    return sampleFilletedPolylinePoints(pts, radii, false, 6);
+    return sampleFilletedPolylinePoints(pts, radii, false, 10);
   };
 
   // 1. Top Roofs & Side Triangles (Front, Right, Back, Left)

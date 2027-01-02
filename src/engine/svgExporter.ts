@@ -227,7 +227,8 @@ export function exportToSvg(
         if (el.hidden) return;
         const absX = placement.centerX + el.x;
         const absY = placement.centerY + el.y;
-        const tf = `translate(${fmt(absX)} ${fmt(absY)}) rotate(${fmt(el.rotation || 0)})`;
+        const flipScale = el.flipX || el.flipY ? ` scale(${el.flipX ? -1 : 1} ${el.flipY ? -1 : 1})` : '';
+        const tf = `translate(${fmt(absX)} ${fmt(absY)}) rotate(${fmt(el.rotation || 0)})${flipScale}`;
         const op = el.opacity ?? 1;
 
         if (el.kind === 'rect') {

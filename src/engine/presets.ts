@@ -1513,6 +1513,17 @@ export function computeReftMetrics(params: BoxParams): ReftMetrics {
   };
 }
 
+/**
+ * Shared corner radius for REFT cherry lock wings.
+ * Generously rounds the outer catch corner while strictly preserving >50% flat
+ * horizontal locking shoulder along yCherryTop so the wing stays locked in the side slot.
+ */
+export function computeCherryWingShoulderR(m: ReftMetrics): number {
+  const yCherryTop = m.yLidEnd - m.cherryTopClear;
+  const wingSpanH = Math.max(4, yCherryTop - m.yFrontFlapEnd);
+  return Math.min(9.5, m.cherryLockW * 0.48, Math.max(2.5, wingSpanH * 0.36));
+}
+
 export interface GableMetrics {
   innerL: number;
   innerW: number;
@@ -1735,6 +1746,26 @@ export function computeGableMetrics(params: BoxParams): GableMetrics {
     yBotCrease,
     yBotMainEdge,
     yBotSideEdge,
+  };
+}
+
+/**
+ * Shared corner radii for Gable box carry-handle lock horns.
+ * Rounds outer horn tips, root shoulders, and inner handle valleys organically while
+ * keeping straight angled shoulder engagement and hand-hole strap clearance intact.
+ */
+export function computeGableHornRadii(m: GableMetrics): {
+  neckR: number;
+  tipR: number;
+  valleyR: number;
+} {
+  const legShoulder = Math.hypot(m.earStepOut, Math.max(1, m.handleH - m.hornShoulderH));
+  const legTop = Math.hypot(m.earStepOut + m.notchInset, Math.max(1, m.yHandleBar - m.yHandleTop));
+  const barHalf = Math.max(4, (m.ridgeW - 2 * m.notchInset) * 0.45);
+  return {
+    neckR: Math.min(5.2, m.hornShoulderH * 0.36, legShoulder * 0.28),
+    tipR: Math.min(10.0, legShoulder * 0.40, legTop * 0.40),
+    valleyR: Math.min(6.0, legTop * 0.32, barHalf * 0.45),
   };
 }
 

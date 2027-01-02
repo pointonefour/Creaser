@@ -133,6 +133,9 @@ export function renderWrapTextureToCanvas(
     ctx.globalAlpha = Math.max(0, Math.min(1, el.opacity ?? 1));
     ctx.translate(el.x, el.y);
     ctx.rotate(((el.rotation || 0) * Math.PI) / 180);
+    if (el.flipX || el.flipY) {
+      ctx.scale(el.flipX ? -1 : 1, el.flipY ? -1 : 1);
+    }
 
     if (el.kind === 'rect') {
       const hw = el.width / 2;
@@ -443,6 +446,9 @@ export function renderWrapPrintMaskToCanvas(
     ctx.globalAlpha = Math.max(0, Math.min(1, el.opacity ?? 1));
     ctx.translate(el.x, el.y);
     ctx.rotate(((el.rotation || 0) * Math.PI) / 180);
+    if (el.flipX || el.flipY) {
+      ctx.scale(el.flipX ? -1 : 1, el.flipY ? -1 : 1);
+    }
 
     if (el.hidden) {
       ctx.restore();

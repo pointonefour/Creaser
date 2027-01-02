@@ -1027,6 +1027,11 @@
       yFrontEnd
     };
   }
+  function computeCherryWingShoulderR(m) {
+    const yCherryTop = m.yLidEnd - m.cherryTopClear;
+    const wingSpanH = Math.max(4, yCherryTop - m.yFrontFlapEnd);
+    return Math.min(9.5, m.cherryLockW * 0.48, Math.max(2.5, wingSpanH * 0.36));
+  }
   function computeGableMetrics(params) {
     var _a, _b, _c, _d;
     const innerL = params.length;
@@ -1166,6 +1171,16 @@
       yBotCrease,
       yBotMainEdge,
       yBotSideEdge
+    };
+  }
+  function computeGableHornRadii(m) {
+    const legShoulder = Math.hypot(m.earStepOut, Math.max(1, m.handleH - m.hornShoulderH));
+    const legTop = Math.hypot(m.earStepOut + m.notchInset, Math.max(1, m.yHandleBar - m.yHandleTop));
+    const barHalf = Math.max(4, (m.ridgeW - 2 * m.notchInset) * 0.45);
+    return {
+      neckR: Math.min(5.2, m.hornShoulderH * 0.36, legShoulder * 0.28),
+      tipR: Math.min(10, legShoulder * 0.4, legTop * 0.4),
+      valleyR: Math.min(6, legTop * 0.32, barHalf * 0.45)
     };
   }
   function getDefaultWindowPanel(style) {
@@ -4386,11 +4401,7 @@
     const tabTipR = Math.min(3.5, m.frontLockTabDepth * 0.55, m.frontLockTabW * 0.2);
     const flapCornerR = Math.min(3, Math.abs(tabL0 - flapL) * 0.35);
     const yCherryTop = m.yLidEnd - m.cherryTopClear;
-    const cherryShR = Math.min(
-      3.5,
-      m.cherryLockW * 0.22,
-      Math.max(2, (yCherryTop - m.yFrontFlapEnd) * 0.22)
-    );
+    const cherryShR = computeCherryWingShoulderR(m);
     let sampledTuck;
     let bleedTuck;
     if (isCherry) {
@@ -4398,31 +4409,31 @@
         [X(flapL), Y(yCherryTop)],
         [X(flapL - m.cherryLockW + cherryShR), Y(yCherryTop)]
       ];
-      for (let i2 = 1; i2 <= 4; i2++) {
-        const ang = Math.PI / 2 + Math.PI / 2 * (i2 / 4);
+      for (let i2 = 1; i2 <= 8; i2++) {
+        const ang = Math.PI / 2 + Math.PI / 2 * (i2 / 8);
         leftCherryPts.push([
           X(flapL - m.cherryLockW + cherryShR + cherryShR * Math.cos(ang)),
           Y(yCherryTop - cherryShR + cherryShR * Math.sin(ang))
         ]);
       }
       const cherryArcH = Math.max(2, yCherryTop - cherryShR - m.yFrontFlapEnd);
-      for (let i2 = 1; i2 <= 10; i2++) {
-        const t2 = Math.PI / 2 * (i2 / 10);
+      for (let i2 = 1; i2 <= 14; i2++) {
+        const t2 = Math.PI / 2 * (i2 / 14);
         leftCherryPts.push([
           X(flapL - m.cherryLockW * Math.cos(t2)),
           Y(yCherryTop - cherryShR - cherryArcH * Math.sin(t2))
         ]);
       }
       const rightCherryPts = [];
-      for (let i2 = 1; i2 <= 10; i2++) {
-        const t2 = Math.PI / 2 * (1 - i2 / 10);
+      for (let i2 = 1; i2 <= 14; i2++) {
+        const t2 = Math.PI / 2 * (1 - i2 / 14);
         rightCherryPts.push([
           X(flapR + m.cherryLockW * Math.cos(t2)),
           Y(yCherryTop - cherryShR - cherryArcH * Math.sin(t2))
         ]);
       }
-      for (let i2 = 1; i2 <= 4; i2++) {
-        const ang = Math.PI / 2 * (i2 / 4);
+      for (let i2 = 1; i2 <= 8; i2++) {
+        const ang = Math.PI / 2 * (i2 / 8);
         rightCherryPts.push([
           X(flapR + m.cherryLockW - cherryShR + cherryShR * Math.cos(ang)),
           Y(yCherryTop - cherryShR + cherryShR * Math.sin(ang))
@@ -4984,9 +4995,10 @@
         [X(ridgeR), Y(m.yRidgeTop)],
         [X(panelR), Y(m.yEavesTop)]
       ];
-      const radii = [0, 0, 1.8, 3.8, 2.2, 2.2, 3.8, 1.8, 0, 0];
+      const { neckR, tipR, valleyR } = computeGableHornRadii(m);
+      const radii = [0, 0, neckR, tipR, valleyR, valleyR, tipR, neckR, 0, 0];
       addFilletedPolyline(entities, "CUT", pts, radii, false);
-      return sampleFilletedPolylinePoints(pts, radii, false, 6);
+      return sampleFilletedPolylinePoints(pts, radii, false, 10);
     };
     const frontTopPts = addMainTopLoop(m.x1, m.x2);
     const rightTriPts = [
@@ -8447,39 +8459,35 @@
       const tabR0 = m.frontSlotCenterX - m.frontLockTabW / 2;
       const tabR1 = m.frontSlotCenterX + m.frontLockTabW / 2;
       const yCherryTop = m.yLidEnd - m.cherryTopClear;
-      const cherryShR = Math.min(
-        3.5,
-        m.cherryLockW * 0.22,
-        Math.max(2, (yCherryTop - m.yFrontFlapEnd) * 0.22)
-      );
+      const cherryShR = computeCherryWingShoulderR(m);
       const tuckOutline = [];
       if (isCherry) {
         tuckOutline.push([m.xBaseLeft, m.yLidEnd], [flapL, m.yLidEnd], [flapL, yCherryTop]);
         tuckOutline.push([flapL - m.cherryLockW + cherryShR, yCherryTop]);
-        for (let i2 = 1; i2 <= 4; i2++) {
-          const ang = Math.PI / 2 + Math.PI / 2 * (i2 / 4);
+        for (let i2 = 1; i2 <= 8; i2++) {
+          const ang = Math.PI / 2 + Math.PI / 2 * (i2 / 8);
           tuckOutline.push([
             flapL - m.cherryLockW + cherryShR + cherryShR * Math.cos(ang),
             yCherryTop - cherryShR + cherryShR * Math.sin(ang)
           ]);
         }
         const cherryArcH = Math.max(2, yCherryTop - cherryShR - m.yFrontFlapEnd);
-        for (let i2 = 1; i2 <= 10; i2++) {
-          const t2 = Math.PI / 2 * (i2 / 10);
+        for (let i2 = 1; i2 <= 14; i2++) {
+          const t2 = Math.PI / 2 * (i2 / 14);
           tuckOutline.push([
             flapL - m.cherryLockW * Math.cos(t2),
             yCherryTop - cherryShR - cherryArcH * Math.sin(t2)
           ]);
         }
-        for (let i2 = 1; i2 <= 10; i2++) {
-          const t2 = Math.PI / 2 * (1 - i2 / 10);
+        for (let i2 = 1; i2 <= 14; i2++) {
+          const t2 = Math.PI / 2 * (1 - i2 / 14);
           tuckOutline.push([
             flapR + m.cherryLockW * Math.cos(t2),
             yCherryTop - cherryShR - cherryArcH * Math.sin(t2)
           ]);
         }
-        for (let i2 = 1; i2 <= 4; i2++) {
-          const ang = Math.PI / 2 * (i2 / 4);
+        for (let i2 = 1; i2 <= 8; i2++) {
+          const ang = Math.PI / 2 * (i2 / 8);
           tuckOutline.push([
             flapR + m.cherryLockW - cherryShR + cherryShR * Math.cos(ang),
             yCherryTop - cherryShR + cherryShR * Math.sin(ang)
@@ -8703,10 +8711,72 @@
     if (params.style === "gable") {
       const m = computeGableMetrics(params);
       const hornBaseY = m.yRidgeTop - m.hornShoulderH;
+      const { neckR, tipR, valleyR } = computeGableHornRadii(m);
+      const sampleOpenFillet = (pts, radii, segs = 8) => {
+        var _a;
+        const out = [pts[0]];
+        for (let i2 = 1; i2 < pts.length - 1; i2++) {
+          const prev = pts[i2 - 1];
+          const curr = pts[i2];
+          const next = pts[i2 + 1];
+          const r2 = (_a = radii[i2]) != null ? _a : 0;
+          const v1x = prev[0] - curr[0];
+          const v1y = prev[1] - curr[1];
+          const v2x = next[0] - curr[0];
+          const v2y = next[1] - curr[1];
+          const l1 = Math.hypot(v1x, v1y);
+          const l2 = Math.hypot(v2x, v2y);
+          if (r2 < 0.05 || l1 < 0.05 || l2 < 0.05) {
+            out.push(curr);
+            continue;
+          }
+          const u1x = v1x / l1;
+          const u1y = v1y / l1;
+          const u2x = v2x / l2;
+          const u2y = v2y / l2;
+          const dot = Math.max(-0.9999, Math.min(0.9999, u1x * u2x + u1y * u2y));
+          const half = Math.acos(dot) / 2;
+          const tanHalf = Math.tan(half);
+          if (tanHalf < 1e-4) {
+            out.push(curr);
+            continue;
+          }
+          const maxT = Math.min(l1, l2) * 0.45;
+          const t2 = Math.min(r2 / tanHalf, maxT);
+          const effR = t2 * tanHalf;
+          const dCenter = effR / Math.sin(half);
+          let bx = u1x + u2x;
+          let by = u1y + u2y;
+          const bl = Math.hypot(bx, by);
+          if (bl < 1e-5) {
+            out.push(curr);
+            continue;
+          }
+          bx /= bl;
+          by /= bl;
+          const cx = curr[0] + bx * dCenter;
+          const cy = curr[1] + by * dCenter;
+          const p1x = curr[0] + u1x * t2;
+          const p1y = curr[1] + u1y * t2;
+          const p2x = curr[0] + u2x * t2;
+          const p2y = curr[1] + u2y * t2;
+          const a1 = Math.atan2(p1y - cy, p1x - cx);
+          const a2 = Math.atan2(p2y - cy, p2x - cx);
+          let dAng = a2 - a1;
+          while (dAng > Math.PI) dAng -= Math.PI * 2;
+          while (dAng < -Math.PI) dAng += Math.PI * 2;
+          for (let s2 = 0; s2 <= segs; s2++) {
+            const ang = a1 + dAng * (s2 / segs);
+            out.push([cx + Math.cos(ang) * effR, cy + Math.sin(ang) * effR]);
+          }
+        }
+        out.push(pts[pts.length - 1]);
+        return out;
+      };
       const topLoop = (panelL, panelR) => {
         const ridgeL = panelL + m.roofTaper;
         const ridgeR = panelR - m.roofTaper;
-        return [
+        const pts = [
           [panelL, m.yEavesTop],
           [ridgeL, m.yRidgeTop],
           [ridgeL, hornBaseY],
@@ -8718,6 +8788,7 @@
           [ridgeR, m.yRidgeTop],
           [panelR, m.yEavesTop]
         ];
+        return sampleOpenFillet(pts, [0, 0, neckR, tipR, valleyR, valleyR, tipR, neckR, 0, 0], 8);
       };
       const rightMidX = (m.x2 + m.x3) / 2;
       const leftMidX = (m.x4 + m.x5) / 2;

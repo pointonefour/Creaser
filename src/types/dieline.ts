@@ -391,6 +391,10 @@ export interface WrapElement {
   height: number;
   /** Rotation in degrees clockwise */
   rotation: number;
+  /** Mirror horizontally across the element's local Y axis */
+  flipX?: boolean;
+  /** Mirror vertically across the element's local X axis */
+  flipY?: boolean;
   opacity: number;
   color: string;
   /** Optional advanced fill (gradient or progressive Bezier spline) for shapes, text, and lines */

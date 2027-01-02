@@ -1,8 +1,10 @@
 import { BoxParams, WrapTargetId } from '../types/dieline';
 import {
   computeBagMetrics,
+  computeCherryWingShoulderR,
   computeCrashLockMetrics,
   computeDrawerMetrics,
+  computeGableHornRadii,
   computeGableMetrics,
   computePanelWindowCutout,
   computeReftMetrics,
@@ -3973,27 +3975,22 @@ export function buildBox3DScene(
     const lockShiftY = (m.T + zSep) * pLockLift;
     const lockOutwardClear = -m.T * Math.sin(frontLockRad) * (1 - pLockSlide);
     if (isCherry) {
-      const yCherryTop = m.yLidEnd - m.cherryTopClear;
-      const cherryShR = Math.min(
-        3.5,
-        m.cherryLockW * 0.22,
-        Math.max(2.0, (yCherryTop - m.yFrontFlapEnd) * 0.22)
-      );
+      const cherryShR = computeCherryWingShoulderR(m);
       const cherryArcH = Math.max(2, m.frontFlapH - m.cherryTopClear - cherryShR);
 
       const leftCherryPolyXZ: Array<[number, number]> = [
         [0, -m.cherryTopClear],
         [-m.cherryLockW + cherryShR, -m.cherryTopClear],
       ];
-      for (let i = 1; i <= 4; i++) {
-        const ang = Math.PI / 2 + (Math.PI / 2) * (i / 4);
+      for (let i = 1; i <= 8; i++) {
+        const ang = Math.PI / 2 + (Math.PI / 2) * (i / 8);
         leftCherryPolyXZ.push([
           -m.cherryLockW + cherryShR + cherryShR * Math.cos(ang),
           -m.cherryTopClear - cherryShR + cherryShR * Math.sin(ang),
         ]);
       }
-      for (let i = 1; i <= 10; i++) {
-        const t = (Math.PI / 2) * (i / 10);
+      for (let i = 1; i <= 14; i++) {
+        const t = (Math.PI / 2) * (i / 14);
         leftCherryPolyXZ.push([
           -m.cherryLockW * Math.cos(t),
           -m.cherryTopClear - cherryShR - cherryArcH * Math.sin(t),
@@ -4026,15 +4023,15 @@ export function buildBox3DScene(
       });
 
       const rightCherryPolyXZ: Array<[number, number]> = [[0, -m.frontFlapH]];
-      for (let i = 1; i <= 10; i++) {
-        const t = (Math.PI / 2) * (1 - i / 10);
+      for (let i = 1; i <= 14; i++) {
+        const t = (Math.PI / 2) * (1 - i / 14);
         rightCherryPolyXZ.push([
           m.cherryLockW * Math.cos(t),
           -m.cherryTopClear - cherryShR - cherryArcH * Math.sin(t),
         ]);
       }
-      for (let i = 1; i <= 4; i++) {
-        const ang = (Math.PI / 2) * (i / 4);
+      for (let i = 1; i <= 8; i++) {
+        const ang = (Math.PI / 2) * (i / 8);
         rightCherryPolyXZ.push([
           m.cherryLockW - cherryShR + cherryShR * Math.cos(ang),
           -m.cherryTopClear - cherryShR + cherryShR * Math.sin(ang),
@@ -4682,8 +4679,9 @@ export function buildBox3DScene(
         [ridgeL - m.earStepOut, m.yHandleTop],
         [ridgeL, hornBaseY],
       ];
-      const handleRadii = [0, 0, 1.8, 3.8, 2.2, 2.2, 3.8, 1.8];
-      const handleFilleted = sampleGableFillet(handleRaw, handleRadii, true, 6);
+      const { neckR, tipR, valleyR } = computeGableHornRadii(m);
+      const handleRadii = [0, 0, neckR, tipR, valleyR, valleyR, tipR, neckR];
+      const handleFilleted = sampleGableFillet(handleRaw, handleRadii, true, 10);
       const handleSlab = makeSheetPolySlab({
         sheetPts: handleFilleted,
         xRef,

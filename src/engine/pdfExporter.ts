@@ -483,6 +483,9 @@ export function exportToPdf(
         const cosA = Math.cos(rad);
         const sinA = Math.sin(rad);
 
+        const sx = el.flipX ? -1 : 1;
+        const sy = el.flipY ? -1 : 1;
+
         if (el.kind === 'rect') {
           const [er, eg, eb] = hexToRgb(el.color || '#0F172A');
           const hwPt = toPdfLen(el.width) / 2;
@@ -492,7 +495,7 @@ export function exportToPdf(
           cmds.push(`/${gsName} gs`);
           cmds.push(`${f(er)} ${f(eg)} ${f(eb)} rg`);
           cmds.push(
-            `${f(cosA)} ${f(sinA)} ${f(-sinA)} ${f(cosA)} ${f(toPdfX(absX))} ${f(toPdfY(absY))} cm`
+            `${f(cosA * sx)} ${f(sinA * sx)} ${f(-sinA * sy)} ${f(cosA * sy)} ${f(toPdfX(absX))} ${f(toPdfY(absY))} cm`
           );
           cmds.push(emitRoundedRectPath(hwPt, hhPt, rPt));
           cmds.push('f');
@@ -510,7 +513,7 @@ export function exportToPdf(
           cmds.push('q');
           cmds.push(`/${gsName} gs`);
           cmds.push(
-            `${f(cosA)} ${f(sinA)} ${f(-sinA)} ${f(cosA)} ${f(toPdfX(absX))} ${f(toPdfY(absY))} cm`
+            `${f(cosA * sx)} ${f(sinA * sx)} ${f(-sinA * sy)} ${f(cosA * sy)} ${f(toPdfX(absX))} ${f(toPdfY(absY))} cm`
           );
           cmds.push(`${f(wPt)} 0 0 ${f(hPt)} ${f(-wPt / 2)} ${f(-hPt / 2)} cm`);
           cmds.push(`/${entry.name} Do`);
@@ -518,21 +521,34 @@ export function exportToPdf(
         } else if (el.kind === 'text' && el.text) {
           const rgb = hexToRgb(el.color || '#0F172A');
           const { key, avgEm } = pickWrapPdfFont(el.fontFamily, el.fontWeight);
-          cmds.push(
-            emitTextCommand(
-              absX,
-              absY,
-              el.text,
-              el.fontSize ?? 10,
-              rgb,
-              'center',
-              rot,
-              gsName,
-              key,
-              avgEm,
-              el.letterSpacing ?? 0
-            )
+          const textCmd = emitTextCommand(
+            absX,
+            absY,
+            el.text,
+            el.fontSize ?? 10,
+            rgb,
+            'center',
+            rot,
+            gsName,
+            key,
+            avgEm,
+            el.letterSpacing ?? 0
           );
+          if (el.flipX || el.flipY) {
+            const cxPt = toPdfX(absX);
+            const cyPt = toPdfY(absY);
+            const ma = sx * cosA * cosA + sy * sinA * sinA;
+            const mb = (sx - sy) * sinA * cosA;
+            const md = sx * sinA * sinA + sy * cosA * cosA;
+            const me = cxPt - (ma * cxPt + mb * cyPt);
+            const mf = cyPt - (mb * cxPt + md * cyPt);
+            cmds.push('q');
+            cmds.push(`${f(ma)} ${f(mb)} ${f(mb)} ${f(md)} ${f(me)} ${f(mf)} cm`);
+            cmds.push(textCmd);
+            cmds.push('Q');
+          } else {
+            cmds.push(textCmd);
+          }
         }
       }
 

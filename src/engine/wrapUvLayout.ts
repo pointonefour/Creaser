@@ -16,8 +16,10 @@ import {
 import { computeContentBlockGeometry } from './wrapBlockGeometry';
 import {
   computeBagMetrics,
+  computeCherryWingShoulderR,
   computeCrashLockMetrics,
   computeDrawerMetrics,
+  computeGableHornRadii,
   computeGableMetrics,
   computePanelWindowCutout,
   computeReftMetrics,
@@ -1133,40 +1135,36 @@ export function getWrapTemplateLayout(
     const tabR0 = m.frontSlotCenterX - m.frontLockTabW / 2;
     const tabR1 = m.frontSlotCenterX + m.frontLockTabW / 2;
     const yCherryTop = m.yLidEnd - m.cherryTopClear;
-    const cherryShR = Math.min(
-      3.5,
-      m.cherryLockW * 0.22,
-      Math.max(2.0, (yCherryTop - m.yFrontFlapEnd) * 0.22)
-    );
+    const cherryShR = computeCherryWingShoulderR(m);
 
     const tuckOutline: Array<[number, number]> = [];
     if (isCherry) {
       tuckOutline.push([m.xBaseLeft, m.yLidEnd], [flapL, m.yLidEnd], [flapL, yCherryTop]);
       tuckOutline.push([flapL - m.cherryLockW + cherryShR, yCherryTop]);
-      for (let i = 1; i <= 4; i++) {
-        const ang = Math.PI / 2 + (Math.PI / 2) * (i / 4);
+      for (let i = 1; i <= 8; i++) {
+        const ang = Math.PI / 2 + (Math.PI / 2) * (i / 8);
         tuckOutline.push([
           flapL - m.cherryLockW + cherryShR + cherryShR * Math.cos(ang),
           yCherryTop - cherryShR + cherryShR * Math.sin(ang),
         ]);
       }
       const cherryArcH = Math.max(2, yCherryTop - cherryShR - m.yFrontFlapEnd);
-      for (let i = 1; i <= 10; i++) {
-        const t = (Math.PI / 2) * (i / 10);
+      for (let i = 1; i <= 14; i++) {
+        const t = (Math.PI / 2) * (i / 14);
         tuckOutline.push([
           flapL - m.cherryLockW * Math.cos(t),
           yCherryTop - cherryShR - cherryArcH * Math.sin(t),
         ]);
       }
-      for (let i = 1; i <= 10; i++) {
-        const t = (Math.PI / 2) * (1 - i / 10);
+      for (let i = 1; i <= 14; i++) {
+        const t = (Math.PI / 2) * (1 - i / 14);
         tuckOutline.push([
           flapR + m.cherryLockW * Math.cos(t),
           yCherryTop - cherryShR - cherryArcH * Math.sin(t),
         ]);
       }
-      for (let i = 1; i <= 4; i++) {
-        const ang = (Math.PI / 2) * (i / 4);
+      for (let i = 1; i <= 8; i++) {
+        const ang = (Math.PI / 2) * (i / 8);
         tuckOutline.push([
           flapR + m.cherryLockW - cherryShR + cherryShR * Math.cos(ang),
           yCherryTop - cherryShR + cherryShR * Math.sin(ang),
@@ -1395,10 +1393,75 @@ export function getWrapTemplateLayout(
   if (params.style === 'gable') {
     const m = computeGableMetrics(params);
     const hornBaseY = m.yRidgeTop - m.hornShoulderH;
+    const { neckR, tipR, valleyR } = computeGableHornRadii(m);
+    const sampleOpenFillet = (
+      pts: Array<[number, number]>,
+      radii: number[],
+      segs = 8
+    ): Array<[number, number]> => {
+      const out: Array<[number, number]> = [pts[0]];
+      for (let i = 1; i < pts.length - 1; i++) {
+        const prev = pts[i - 1];
+        const curr = pts[i];
+        const next = pts[i + 1];
+        const r = radii[i] ?? 0;
+        const v1x = prev[0] - curr[0];
+        const v1y = prev[1] - curr[1];
+        const v2x = next[0] - curr[0];
+        const v2y = next[1] - curr[1];
+        const l1 = Math.hypot(v1x, v1y);
+        const l2 = Math.hypot(v2x, v2y);
+        if (r < 0.05 || l1 < 0.05 || l2 < 0.05) {
+          out.push(curr);
+          continue;
+        }
+        const u1x = v1x / l1;
+        const u1y = v1y / l1;
+        const u2x = v2x / l2;
+        const u2y = v2y / l2;
+        const dot = Math.max(-0.9999, Math.min(0.9999, u1x * u2x + u1y * u2y));
+        const half = Math.acos(dot) / 2;
+        const tanHalf = Math.tan(half);
+        if (tanHalf < 1e-4) {
+          out.push(curr);
+          continue;
+        }
+        const maxT = Math.min(l1, l2) * 0.45;
+        const t = Math.min(r / tanHalf, maxT);
+        const effR = t * tanHalf;
+        const dCenter = effR / Math.sin(half);
+        let bx = u1x + u2x;
+        let by = u1y + u2y;
+        const bl = Math.hypot(bx, by);
+        if (bl < 1e-5) {
+          out.push(curr);
+          continue;
+        }
+        bx /= bl;
+        by /= bl;
+        const cx = curr[0] + bx * dCenter;
+        const cy = curr[1] + by * dCenter;
+        const p1x = curr[0] + u1x * t;
+        const p1y = curr[1] + u1y * t;
+        const p2x = curr[0] + u2x * t;
+        const p2y = curr[1] + u2y * t;
+        const a1 = Math.atan2(p1y - cy, p1x - cx);
+        const a2 = Math.atan2(p2y - cy, p2x - cx);
+        let dAng = a2 - a1;
+        while (dAng > Math.PI) dAng -= Math.PI * 2;
+        while (dAng < -Math.PI) dAng += Math.PI * 2;
+        for (let s = 0; s <= segs; s++) {
+          const ang = a1 + dAng * (s / segs);
+          out.push([cx + Math.cos(ang) * effR, cy + Math.sin(ang) * effR]);
+        }
+      }
+      out.push(pts[pts.length - 1]);
+      return out;
+    };
     const topLoop = (panelL: number, panelR: number): Array<[number, number]> => {
       const ridgeL = panelL + m.roofTaper;
       const ridgeR = panelR - m.roofTaper;
-      return [
+      const pts: Array<[number, number]> = [
         [panelL, m.yEavesTop],
         [ridgeL, m.yRidgeTop],
         [ridgeL, hornBaseY],
@@ -1410,6 +1473,7 @@ export function getWrapTemplateLayout(
         [ridgeR, m.yRidgeTop],
         [panelR, m.yEavesTop],
       ];
+      return sampleOpenFillet(pts, [0, 0, neckR, tipR, valleyR, valleyR, tipR, neckR, 0, 0], 8);
     };
     const rightMidX = (m.x2 + m.x3) / 2;
     const leftMidX = (m.x4 + m.x5) / 2;

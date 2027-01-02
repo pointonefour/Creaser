@@ -19,6 +19,8 @@ import {
   FileCode2,
   FileText,
   RotateCcw,
+  FlipHorizontal2,
+  FlipVertical2,
   Circle,
   Lock,
   Unlock,
@@ -586,6 +588,21 @@ export function WrapDesignView({
     }));
   };
 
+  const toggleFlip = (id: string, axis: 'x' | 'y') => {
+    const target = design.elements.find((el) => el.id === id);
+    if (!target || target.locked) return;
+    const key = axis === 'x' ? 'flipX' : 'flipY';
+    updateDesign(
+      (prev) => ({
+        ...prev,
+        elements: prev.elements.map((el) =>
+          el.id === id ? { ...el, [key]: !el[key] } : el
+        ),
+      }),
+      true
+    );
+  };
+
   // Keyboard shortcuts: Esc cancels sampling, Undo/Redo, Duplicate, Delete, Arrow Nudge
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -624,6 +641,19 @@ export function WrapDesignView({
         updateDesign((prev) => ({ ...prev, elements: [...prev.elements, dup] }), true);
         setSelectedId(dup.id);
         return;
+      }
+      if (!mod && e.shiftKey && !e.altKey && !sel.locked) {
+        const lower = e.key.toLowerCase();
+        if (lower === 'h') {
+          e.preventDefault();
+          toggleFlip(sel.id, 'x');
+          return;
+        }
+        if (lower === 'v') {
+          e.preventDefault();
+          toggleFlip(sel.id, 'y');
+          return;
+        }
       }
       if ((e.key === 'Delete' || e.key === 'Backspace') && !sel.locked) {
         e.preventDefault();
@@ -2763,6 +2793,43 @@ export function WrapDesignView({
               </label>
             </div>
 
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={Boolean(selectedEl.locked)}
+                aria-pressed={Boolean(selectedEl.flipX)}
+                title={selectedEl.locked ? 'Unlock element to flip' : 'Flip Horizontal (Shift+H)'}
+                onClick={() => toggleFlip(selectedEl.id, 'x')}
+                className={`h-8 px-2 inline-flex items-center justify-center gap-1.5 text-[11px] font-medium rounded border transition-colors ${
+                  selectedEl.locked
+                    ? 'opacity-45 cursor-not-allowed bg-[#e3e9f5] dark:bg-[#23272e] border-[#b7c3d9]/38 dark:border-[#343a44] text-[#46546e] dark:text-[#e0e7f4]'
+                    : selectedEl.flipX
+                      ? 'cursor-pointer bg-[#304bb6] dark:bg-[#344ec0] border-[#304bb6] dark:border-[#4b67de] text-white'
+                      : 'cursor-pointer bg-[#e3e9f5] dark:bg-[#23272e] border-[#b7c3d9]/38 dark:border-[#343a44] text-[#28354e] dark:text-[#e0e7f4] hover:bg-[#d5def0] dark:hover:bg-[#2d333d]'
+                }`}
+              >
+                <FlipHorizontal2 className="w-3.5 h-3.5 shrink-0" />
+                <span>Flip Horizontal</span>
+              </button>
+              <button
+                type="button"
+                disabled={Boolean(selectedEl.locked)}
+                aria-pressed={Boolean(selectedEl.flipY)}
+                title={selectedEl.locked ? 'Unlock element to flip' : 'Flip Vertical (Shift+V)'}
+                onClick={() => toggleFlip(selectedEl.id, 'y')}
+                className={`h-8 px-2 inline-flex items-center justify-center gap-1.5 text-[11px] font-medium rounded border transition-colors ${
+                  selectedEl.locked
+                    ? 'opacity-45 cursor-not-allowed bg-[#e3e9f5] dark:bg-[#23272e] border-[#b7c3d9]/38 dark:border-[#343a44] text-[#46546e] dark:text-[#e0e7f4]'
+                    : selectedEl.flipY
+                      ? 'cursor-pointer bg-[#304bb6] dark:bg-[#344ec0] border-[#304bb6] dark:border-[#4b67de] text-white'
+                      : 'cursor-pointer bg-[#e3e9f5] dark:bg-[#23272e] border-[#b7c3d9]/38 dark:border-[#343a44] text-[#28354e] dark:text-[#e0e7f4] hover:bg-[#d5def0] dark:hover:bg-[#2d333d]'
+                }`}
+              >
+                <FlipVertical2 className="w-3.5 h-3.5 shrink-0" />
+                <span>Flip Vertical</span>
+              </button>
+            </div>
+
             <label className="block">
               <div className="flex items-center justify-between text-[11px] text-[#46546e] dark:text-[#e0e7f4] mb-1">
                 <span>
@@ -3624,7 +3691,8 @@ export function WrapDesignView({
                     {/* User Design Elements */}
                     {design.elements.map((el) => {
                       if (el.hidden) return null;
-                      const transform = `translate(${el.x} ${el.y}) rotate(${el.rotation || 0})`;
+                      const flipScale = el.flipX || el.flipY ? ` scale(${el.flipX ? -1 : 1} ${el.flipY ? -1 : 1})` : '';
+                      const transform = `translate(${el.x} ${el.y}) rotate(${el.rotation || 0})${flipScale}`;
                       const startDrag = (e: React.PointerEvent) => {
                         if (activePointersRef.current.size >= 1) {
                           activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -4361,6 +4429,40 @@ export function WrapDesignView({
                 className="p-1.5 text-[#303e59] dark:text-[#f2f0ec] hover:bg-[#dce4f2] dark:hover:bg-[#223055] cursor-pointer"
               >
                 <Copy className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                disabled={Boolean(selectedEl.locked)}
+                aria-pressed={Boolean(selectedEl.flipX)}
+                aria-label="Flip element horizontally"
+                title={selectedEl.locked ? 'Unlock element to flip' : 'Flip Horizontal (Shift+H)'}
+                onClick={() => toggleFlip(selectedEl.id, 'x')}
+                className={`p-1.5 ${
+                  selectedEl.locked
+                    ? 'text-[#303e59]/35 dark:text-[#f2f0ec]/35 cursor-not-allowed'
+                    : selectedEl.flipX
+                      ? 'bg-[#304bb6] text-white cursor-pointer'
+                      : 'text-[#303e59] dark:text-[#f2f0ec] hover:bg-[#dce4f2] dark:hover:bg-[#223055] cursor-pointer'
+                }`}
+              >
+                <FlipHorizontal2 className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                disabled={Boolean(selectedEl.locked)}
+                aria-pressed={Boolean(selectedEl.flipY)}
+                aria-label="Flip element vertically"
+                title={selectedEl.locked ? 'Unlock element to flip' : 'Flip Vertical (Shift+V)'}
+                onClick={() => toggleFlip(selectedEl.id, 'y')}
+                className={`p-1.5 ${
+                  selectedEl.locked
+                    ? 'text-[#303e59]/35 dark:text-[#f2f0ec]/35 cursor-not-allowed'
+                    : selectedEl.flipY
+                      ? 'bg-[#304bb6] text-white cursor-pointer'
+                      : 'text-[#303e59] dark:text-[#f2f0ec] hover:bg-[#dce4f2] dark:hover:bg-[#223055] cursor-pointer'
+                }`}
+              >
+                <FlipVertical2 className="w-3.5 h-3.5" />
               </button>
               <button
                 type="button"

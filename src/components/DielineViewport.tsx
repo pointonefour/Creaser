@@ -1029,7 +1029,8 @@ export function DielineViewport({
 
       const renderedEls = design.elements.map((el) => {
         if (el.hidden) return null;
-        const tf = `translate(${p.centerX + el.x} ${p.centerY + el.y}) rotate(${el.rotation || 0})`;
+        const flipScale = el.flipX || el.flipY ? ` scale(${el.flipX ? -1 : 1} ${el.flipY ? -1 : 1})` : '';
+        const tf = `translate(${p.centerX + el.x} ${p.centerY + el.y}) rotate(${el.rotation || 0})${flipScale}`;
         if (el.kind === 'rect') {
           const fillRes = renderFillDef(`cad-wrap-el-${idx}-${el.id}`, el.fill, el.color);
           if (fillRes.defNode) localDefs.push(fillRes.defNode);
